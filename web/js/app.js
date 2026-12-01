@@ -10,7 +10,7 @@ import {
   makePlayer, formatNum, formatDuration
 } from "./engine.js";
 import { MT19937, parseSeed, dailyRunDateString, dailyRunSeedForToday, randomSeed } from "./rng.js";
-import { WebStore, getCodexMilestones, isEndingUnlocked, isPrequelUnlocked, unlockedEndingCount, mergeCodex } from "./storage.js";
+import { WebStore, getCodexMilestones, isEndingUnlocked, isPrequelUnlocked, unlockedEndingCount, mergeCodex, buildRunStatsSnapshot } from "./storage.js";
 import { GameApiClient } from "./api.js";
 import {
   PrequelRun, PrequelAct, PrequelPhase, PrequelCoda,
@@ -39,7 +39,8 @@ const Overlay = Object.freeze({
   Map: "map",
   Settings: "settings",
   Stats: "stats",
-  Account: "account"
+  Account: "account",
+  RunStats: "run_stats"
 });
 
 function escHtml(str) {
@@ -167,6 +168,10 @@ class DungeonWebApp {
     // Riddle Gauntlet state
     this.gauntlet = null;
     this.gauntletRng = new MT19937(randomSeed());
+
+    // Inspected leaderboard run modal state
+    this.inspectedRun = null;
+    this.visibleLeaderboardRows = [];
 
     this.lastFrameTs = performance.now();
     this.tickHandle = null;
@@ -1958,6 +1963,7 @@ class DungeonWebApp {
     let totalPages = 1;
     let totalCount = 0;
     let rowsHtml = "";
+    this.visibleLeaderboardRows = [];
 
     if (isGlobal) {
       if (this.globalLbLoading && !this.globalLbData) {
@@ -1984,10 +1990,23 @@ class DungeonWebApp {
           const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
           const isJustSubmitted = this.lastGlobalEntryId !== null && entry.id === this.lastGlobalEntryId;
           const isMine = user && entry.userId === user.id;
-          const rowClass = isJustSubmitted ? "own-row" : (isMine ? "mine-row" : "");
+          const rowClass = `${isJustSubmitted ? "own-row" : (isMine ? "mine-row" : "")} lb-row-clickable`.trim();
           const entryDiff = Number.isInteger(entry.difficulty) ? entry.difficulty : Math.max(0, this.lbDifficulty);
+          const rowIdx = this.visibleLeaderboardRows.length;
+          this.visibleLeaderboardRows.push({
+            rank: entry.rank,
+            playerName: entry.username,
+            score: entry.score,
+            difficulty: entryDiff,
+            hero: entry.hero,
+            ending: entry.ending,
+            durationSeconds: entry.durationSeconds,
+            seed: entry.seed,
+            runStats: entry.runStats || null,
+            isMine
+          });
           return `
-            <tr class="${rowClass}">
+            <tr class="${rowClass}" data-inspect-row="${rowIdx}" title="Click to view full run stats">
               <td>#${entry.rank}</td>
               <td><strong>${escHtml(entry.username)}</strong>${isMine ? ` <span class="you-tag">YOU</span>` : ""}</td>
               <td>${entry.score}</td>
@@ -2030,8 +2049,21 @@ class DungeonWebApp {
         const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
         const own = entry.id === this.lastEntryId;
         const playerName = entry.username || entry.initials || "Guest";
+        const rowIdx = this.visibleLeaderboardRows.length;
+        this.visibleLeaderboardRows.push({
+          rank,
+          playerName,
+          score: entry.score,
+          difficulty: entry.difficulty,
+          hero: entry.hero,
+          ending: entry.ending,
+          durationSeconds: entry.durationSeconds,
+          seed: entry.seed,
+          runStats: entry.runStats || null,
+          isMine: own
+        });
         return `
-          <tr class="${own ? "own-row" : ""}">
+          <tr class="${own ? "own-row " : ""}lb-row-clickable" data-inspect-row="${rowIdx}" title="Click to view full run stats">
             <td>#${rank}</td>
             <td><strong>${escHtml(playerName)}</strong></td>
             <td>${entry.score}</td>
@@ -2139,8 +2171,8 @@ class DungeonWebApp {
             <div class="top-header-left">
               <h1 class="page-title">${isResults ? "DESCENT RESULTS" : "HIGH SCORES"}</h1>
               <p class="subtitle">${isGlobal
-                ? "Global rankings across all players by difficulty, hero, and ending — click Replay to challenge any seed."
-                : "Local browser scores saved on this device — switch to Global to compete worldwide."}</p>
+                ? "Global rankings across all players — click any run to view its full stats, or click Replay to challenge its seed."
+                : "Local browser scores saved on this device — click any run to view its full stats, or switch to Global."}</p>
             </div>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
@@ -2203,19 +2235,21 @@ class DungeonWebApp {
       try {
         const durationSeconds = Math.round(this.playTimeSeconds);
         const finalScore = this.run.score(durationSeconds);
+        const runStats = buildRunStatsSnapshot(this.run, durationSeconds);
         const res = await this.api.submitScore({
           difficulty: this.run.difficulty,
           score: finalScore,
           hero: this.run.player.hero,
           ending: this.run.ending,
           seed: this.run.seed,
-          durationSeconds
+          durationSeconds,
+          runStats
         });
         // Also save a local backup copy under the player's username
         try {
           const localRes = this.store.submitLeaderboard(
             this.run.difficulty, this.api.getUser().username, finalScore,
-            this.run.player.hero, this.run.ending, this.run.seed, durationSeconds
+            this.run.player.hero, this.run.ending, this.run.seed, durationSeconds, runStats
           );
           this.leaderboards = localRes.tables;
           this.lastEntryId = localRes.entryId;
@@ -2247,9 +2281,10 @@ class DungeonWebApp {
         return;
       }
       const durationSeconds = Math.round(this.playTimeSeconds);
+      const runStats = buildRunStatsSnapshot(this.run, durationSeconds);
       const res = this.store.submitLeaderboard(
         this.run.difficulty, name, this.run.score(durationSeconds),
-        this.run.player.hero, this.run.ending, this.run.seed, durationSeconds
+        this.run.player.hero, this.run.ending, this.run.seed, durationSeconds, runStats
       );
       this.leaderboards = res.tables;
       this.lastEntryId = res.entryId;
@@ -2333,7 +2368,8 @@ class DungeonWebApp {
       this.audio.playSfx("click");
       reloadBoard();
     });
-    this.root.querySelectorAll("[data-replay-seed]").forEach((b) => b.addEventListener("click", () => {
+    this.root.querySelectorAll("[data-replay-seed]").forEach((b) => b.addEventListener("click", (e) => {
+      e.stopPropagation();
       this.selectedHero = Number(b.dataset.replayHero);
       this.selectedDifficulty = Number(b.dataset.replayDiff);
       this.seedInput = String(b.dataset.replaySeed);
@@ -2341,6 +2377,16 @@ class DungeonWebApp {
       this.choosingSecondFloor = false;
       this.audio.playSfx("click");
       this.enter(Screen.Biomes);
+    }));
+    this.root.querySelectorAll("[data-inspect-row]").forEach((tr) => tr.addEventListener("click", (e) => {
+      if (e.target.closest("[data-replay-seed]")) return;
+      const idx = Number(tr.dataset.inspectRow);
+      const item = this.visibleLeaderboardRows[idx];
+      if (!item) return;
+      this.inspectedRun = item;
+      this.overlay = Overlay.RunStats;
+      this.audio.playSfx("click");
+      this.renderOverlay();
     }));
   }
 
@@ -3074,6 +3120,86 @@ class DungeonWebApp {
             </form>
           </div>`;
       }
+    } else if (this.overlay === Overlay.RunStats && this.inspectedRun) {
+      const r = this.inspectedRun;
+      const rs = r.runStats;
+      const lockedReplay = this.screen === Screen.Results && this.entryPending;
+      const endTitle = r.ending !== Ending.None ? endingName(r.ending) : "Fallen in the Depths";
+      const endColor = r.ending === Ending.Perfect ? "var(--gold)" : r.ending === Ending.True ? "var(--positive)" : r.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
+
+      let detailsHtml = "";
+      if (rs) {
+        const bd = rs.scoreBreakdown || {};
+        const routeParts = [];
+        if (Number.isInteger(rs.firstBiome) && rs.firstBiome >= 0 && rs.firstBiome <= 4) routeParts.push(biomeName(rs.firstBiome));
+        if (Number.isInteger(rs.secondBiome) && rs.secondBiome >= 0 && rs.secondBiome <= 4) routeParts.push(biomeName(rs.secondBiome));
+        if (rs.floorReached >= 3) routeParts.push(biomeName(Biome.Lava));
+        const routeLabel = routeParts.length ? routeParts.join(" -> ") : "—";
+        const statIds = [Stat.Strength, Stat.Wisdom, Stat.Observation, Stat.Agility, Stat.Health, Stat.Accuracy];
+        const attrsHtml = statIds.map((sid) => `
+          <div class="panel-inset run-stats-attr">
+            <span>${escHtml(statName(sid))}</span>
+            <strong>${formatNum(rs.stats?.[sid] ?? 0)}</strong>
+          </div>`).join("");
+
+        detailsHtml = `
+          <div class="panel-inset run-stats-breakdown">
+            <div class="run-stats-breakdown-item"><span style="color:var(--muted);">Stats Points</span><span>+${bd.statsPoints ?? 0}</span></div>
+            <div class="run-stats-breakdown-item"><span style="color:var(--muted);">Health Points</span><span>+${bd.healthPoints ?? 0}</span></div>
+            <div class="run-stats-breakdown-item"><span style="color:var(--muted);">Strikes Leftover</span><span>+${bd.strikesPoints ?? 0}</span></div>
+            <div class="run-stats-breakdown-item"><span style="color:var(--muted);">Time Bonus</span><span style="color:${(bd.timePoints ?? 0) > 0 ? "var(--ink)" : "var(--muted)"};">+${bd.timePoints ?? 0}</span></div>
+          </div>
+          <div class="kicker" style="margin-bottom:8px;">Final Hero Attributes</div>
+          <div class="run-stats-grid">${attrsHtml}</div>
+          <div class="kv-list" style="margin-bottom:16px;">
+            <div class="kv-row"><span>Route</span><span style="text-align:right;">${escHtml(routeLabel)}</span></div>
+            <div class="kv-row"><span>Floor Reached</span><span>${rs.floorReached} / 3</span></div>
+            <div class="kv-row"><span>Battles Won</span><span>${rs.battlesWon} / ${rs.battlesFought}</span></div>
+            <div class="kv-row"><span>Strikes Leftover</span><span>${rs.strikesLeftover ?? 0}</span></div>
+            <div class="kv-row"><span>Riddles Solved</span><span>${rs.riddlesCorrect} / ${rs.riddlesAnswered}</span></div>
+            <div class="kv-row"><span>Best Riddle Streak</span><span>${rs.bestRiddleStreak ?? 0}</span></div>
+            <div class="kv-row"><span>Reputation</span><span>${rs.reputation} / 9</span></div>
+            <div class="kv-row"><span>Class Abilities Used</span><span>${rs.classAbilitiesUsed ?? 0}</span></div>
+            <div class="kv-row"><span>Playtime</span><span>${formatDuration(r.durationSeconds)}</span></div>
+            <div class="kv-row"><span>Run Seed</span><span>#${r.seed}</span></div>
+          </div>`;
+      } else {
+        detailsHtml = `
+          <div class="kv-list" style="margin-bottom:14px;">
+            <div class="kv-row"><span>Difficulty</span><span>${escHtml(difficultyName(r.difficulty))}</span></div>
+            <div class="kv-row"><span>Hero</span><span>${escHtml(heroName(r.hero))}</span></div>
+            <div class="kv-row"><span>Ending</span><span style="color:${endColor};font-weight:600;">${escHtml(endTitle)}</span></div>
+            <div class="kv-row"><span>Playtime</span><span>${formatDuration(r.durationSeconds)}</span></div>
+            <div class="kv-row"><span>Run Seed</span><span>#${r.seed}</span></div>
+          </div>
+          <div class="panel-inset" style="padding:10px 12px;margin-bottom:16px;font-size:0.86rem;color:var(--muted);">
+            Detailed attribute and score breakdowns were not stored for runs recorded before this update. All newly saved runs include full statistics.
+          </div>`;
+      }
+
+      html = `
+        <div class="panel overlay-card">
+          <div class="top-header" style="margin-bottom:10px;">
+            <div>
+              <span class="kicker">Recorded Descent &middot; Rank #${r.rank}</span>
+              <h2 class="section-title" style="color:${endColor};">${escHtml(endTitle)}</h2>
+            </div>
+            <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+          </div>
+          <div class="run-stats-head">
+            <img class="run-stats-portrait" src="${this.assets.assetUrl(portraitImage(r.hero))}" alt="${escHtml(heroName(r.hero))}">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:1.05rem;font-weight:700;color:var(--ink);">${escHtml(r.playerName)}${r.isMine ? ` <span class="you-tag">YOU</span>` : ""}</div>
+              <div style="font-size:0.88rem;color:var(--muted);margin-top:2px;">${escHtml(heroName(r.hero))} &middot; ${escHtml(difficultyName(r.difficulty))}</div>
+              <div style="font-size:1.12rem;font-weight:700;color:var(--gold);margin-top:4px;">Final Score: ${r.score}</div>
+            </div>
+          </div>
+          ${detailsHtml}
+          <div class="overlay-actions" style="flex-direction:row;justify-content:flex-end;gap:10px;">
+            ${r.seed ? `<button class="btn btn-primary" id="ov-replay-run" ${lockedReplay ? "disabled" : ""}>Replay Seed #${r.seed}</button>` : ""}
+            <button class="btn" id="ov-close-bottom">Close</button>
+          </div>
+        </div>`;
     }
 
     this.overlayRoot.innerHTML = html;
@@ -3087,6 +3213,18 @@ class DungeonWebApp {
     };
 
     document.getElementById("ov-close")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
+    document.getElementById("ov-close-bottom")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
+    document.getElementById("ov-replay-run")?.addEventListener("click", () => {
+      if (!this.inspectedRun) return;
+      this.selectedHero = this.inspectedRun.hero;
+      this.selectedDifficulty = this.inspectedRun.difficulty;
+      this.seedInput = String(this.inspectedRun.seed);
+      this.dailyRunSelected = false;
+      this.choosingSecondFloor = false;
+      this.overlay = Overlay.None;
+      this.audio.playSfx("click");
+      this.enter(Screen.Biomes);
+    });
     document.getElementById("ov-resume")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
     document.getElementById("ov-settings")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.Settings; this.renderOverlay(); });
     document.getElementById("ov-suspend")?.addEventListener("click", () => {

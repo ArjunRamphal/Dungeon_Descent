@@ -187,14 +187,30 @@ try {
   assert.equal(lbMine.data.totalEntries, 1);
   assert.equal(lbMine.data.entries[0].username, "Arjun");
 
-  // Submit a Hard run and verify All Difficulties (-1 / "all") combines and ranks across difficulties
+  // Submit a Hard run WITH full runStats snapshot and verify All Difficulties (-1 / "all") combines and ranks across difficulties
+  const sampleRunStats = {
+    stats: [14.5, 58.25, 36.0, 29.0, 122.5, 33.0],
+    floorReached: 3,
+    battlesWon: 9,
+    battlesFought: 9,
+    riddlesCorrect: 24,
+    riddlesAnswered: 24,
+    bestRiddleStreak: 18,
+    reputation: 8,
+    strikesLeftover: 17,
+    classAbilitiesUsed: 2,
+    firstBiome: 0,
+    secondBiome: 3,
+    scoreBreakdown: { statsPoints: 850, healthPoints: 1220, strikesPoints: 170, timePoints: 3120 }
+  };
   const s3 = await api("/api/leaderboard", {
     method: "POST",
     token: login1.data.token,
-    body: { difficulty: 2, score: 7100, hero: 2, ending: 2, seed: 999, durationSeconds: 240 }
+    body: { difficulty: 2, score: 7100, hero: 2, ending: 2, seed: 999, durationSeconds: 240, runStats: sampleRunStats }
   });
   assert.equal(s3.status, 201);
   assert.equal(s3.data.rank, 1);
+  assert.deepEqual(s3.data.entry.runStats, sampleRunStats);
 
   const lbAllDiffs = await api("/api/leaderboard?difficulty=-1");
   assert.equal(lbAllDiffs.status, 200);
@@ -208,6 +224,8 @@ try {
       [3, "Arjun", 0, 4200]
     ]
   );
+  assert.deepEqual(lbAllDiffs.data.entries[0].runStats, sampleRunStats, "Global leaderboard returns full runStats snapshot");
+  assert.equal(lbAllDiffs.data.entries[1].runStats, null, "Legacy entries without runStats cleanly return null");
 
   const lbAllDiffsHero = await api("/api/leaderboard?difficulty=all&hero=3");
   assert.equal(lbAllDiffsHero.status, 200);

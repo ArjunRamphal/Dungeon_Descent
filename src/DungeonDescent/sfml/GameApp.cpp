@@ -480,9 +480,15 @@ void GameApp::handle(const sf::Event& event) {
     if (const auto* moved = event.getIf<sf::Event::MouseMoved>()) {
         const auto pt = pointer(moved->position);
         hoveredStat_.reset();
+        hoveredLeaderboardRow_.reset();
         if (pt && screen_ == Screen::Game && overlay_ == Overlay::None) {
             for (const auto& target : statHoverTargets_) {
                 if (target.bounds.contains(*pt)) { hoveredStat_ = target.stat; break; }
+            }
+        } else if (pt && overlay_ == Overlay::None &&
+                   (screen_ == Screen::Leaderboard || (screen_ == Screen::Results && !entryPending_))) {
+            for (const auto& target : leaderboardRowTargets_) {
+                if (target.bounds.contains(*pt)) { hoveredLeaderboardRow_ = target.entry.id; break; }
             }
         }
         return;
@@ -612,11 +618,27 @@ void GameApp::handle(const sf::Event& event) {
                 }
             }
         }
+        bool hitButton = false;
         for (const auto& button : buttons_) if (button.enabled && button.bounds.contains(*point)) {
             const auto id = button.id;
             if (editingSeed_ && id != "seed-edit") editingSeed_ = false;
             action(id);
+            hitButton = true;
             break;
+        }
+        if (!hitButton && overlay_ == Overlay::None &&
+            (screen_ == Screen::Leaderboard || (screen_ == Screen::Results && !entryPending_))) {
+            for (const auto& target : leaderboardRowTargets_) {
+                if (target.bounds.contains(*point)) {
+                    inspectedRun_ = {target.difficulty, target.entry};
+                    inspectedRunRank_ = target.rank;
+                    overlay_ = Overlay::RunStats;
+                    buttons_.clear();
+                    selectedButton_ = 0;
+                    sfx_.play(SfxId::UiClick, muted_);
+                    return;
+                }
+            }
         }
     }
     if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>()) {
@@ -712,9 +734,26 @@ void GameApp::submitScore() {
     if (screen_ != Screen::Results || overlay_ != Overlay::None || !hasEndingResult() || !entryPending_ || !Leaderboards::validInitials(initials_)) return;
     try {
         const int playSeconds = static_cast<int>(playTime_);
-        const auto result = leaderboards_.submit(floor_.difficulty(), initials_, floor_.score(playSeconds),
-                                                 floor_.player().hero, floor_.ending(),
-                                                 floor_.seed(), playSeconds);
+        const auto& p = floor_.player();
+        RunStatsSnapshot snapshot;
+        snapshot.available = true;
+        snapshot.stats = p.stats;
+        snapshot.floorReached = floor_.floorNumber();
+        snapshot.battlesWon = p.battlesWon;
+        snapshot.battlesFought = p.battlesFought;
+        snapshot.riddlesCorrect = p.riddlesCorrect;
+        snapshot.riddlesAnswered = p.riddlesAnswered;
+        snapshot.bestRiddleStreak = p.bestRiddleStreak;
+        snapshot.reputation = p.reputation;
+        snapshot.strikesLeftover = p.strikesLeftover;
+        snapshot.classAbilitiesUsed = p.classAbilitiesUsed;
+        snapshot.firstBiome = static_cast<int>(floor_.firstBiome());
+        snapshot.secondBiome = floor_.secondBiome().has_value() ? static_cast<int>(*floor_.secondBiome()) : -1;
+        snapshot.breakdown = floor_.scoreBreakdown(playSeconds);
+
+        const auto result = leaderboards_.submit(floor_.difficulty(), initials_, snapshot.breakdown.total,
+                                                 p.hero, floor_.ending(),
+                                                 floor_.seed(), playSeconds, snapshot);
         leaderboardTables_ = result.tables;
         leaderboardEntryId_ = result.id;
         entryPending_ = false;
@@ -738,8 +777,32 @@ void GameApp::action(const std::string& id) {
     // and lore. A new hero can only be chosen before a run or after it ends.
     if (floor_.inProgress() && (id == "menu" || id == "start" || id == "heroes" || id == "restart" ||
                                 id == "difficulty" || id == "resume-run" || id == "codex" || id == "gauntlet" ||
-                                id == "prequel" || id.rfind("replay-", 0) == 0)) return;
+                                id == "prequel" || id.rfind("replay-", 0) == 0 || id == "inspect-run-replay")) return;
     if (timedRiddle() && (id == "pause" || id == "map" || id == "lore" || id == "suspend-run" || id == "abandon-to-menu" || id == "settings")) return;
+    if (id == "inspect-run-close") {
+        if (overlay_ == Overlay::RunStats) {
+            overlay_ = Overlay::None;
+            buttons_.clear();
+            selectedButton_ = 0;
+            sfx_.play(SfxId::UiClick, muted_);
+        }
+        return;
+    }
+    if (id == "inspect-run-replay") {
+        if (overlay_ == Overlay::RunStats && inspectedRun_.has_value() &&
+            inspectedRun_->second.seed != 0 && !floor_.inProgress()) {
+            selectedHero_ = inspectedRun_->second.hero;
+            selectedDifficulty_ = inspectedRun_->first;
+            seedInput_ = std::to_string(inspectedRun_->second.seed);
+            dailyRunSelected_ = false;
+            editingSeed_ = false;
+            choosingSecondFloor_ = false;
+            overlay_ = Overlay::None;
+            sfx_.play(SfxId::UiClick, muted_);
+            enter(Screen::Biomes);
+        }
+        return;
+    }
     if (id == "save-score") { submitScore(); return; }
     if (id == "skip-score") {
         if (screen_ == Screen::Results && hasEndingResult() && entryPending_) {
@@ -1997,6 +2060,7 @@ void GameApp::drawEnding() {
 }
 
 void GameApp::drawLeaderboard(bool readOnlyBrowse, bool drawBackground) {
+    leaderboardRowTargets_.clear();
     if (drawBackground) {
         image("images/startscreen.jpg", {{0, 0}, {Width, Height}}, true, {65, 75, 88});
         panel({{0, 0}, {Width, Height}}, {6, 11, 18, 170}, sf::Color::Transparent);
@@ -2063,7 +2127,7 @@ void GameApp::drawLeaderboard(bool readOnlyBrowse, bool drawBackground) {
         const std::string boardLabel = leaderboardAllDifficulties_ ? "All Difficulties" : DungeonRun::difficultyName(leaderboardDifficulty_);
         const std::string statusText = leaderboardStatus_.empty()
             ? ("Viewing " + std::to_string(rawEntries.size()) + " recorded descent" +
-               (rawEntries.size() == 1 ? "" : "s") + " for " + boardLabel + ".")
+               (rawEntries.size() == 1 ? "" : "s") + " for " + boardLabel + " - click any run for full stats.")
             : leaderboardStatus_;
         paragraph(statusText, {{panelX + 32, 296}, {848, 34}}, 17);
     }
@@ -2106,7 +2170,11 @@ void GameApp::drawLeaderboard(bool readOnlyBrowse, bool drawBackground) {
         const bool filled = idx < filtered.size();
         const bool own = !drawBackground && filled && leaderboardEntryId_ == filtered[idx].second.entry.id &&
                          (leaderboardAllDifficulties_ || leaderboardDifficulty_ == floor_.difficulty());
-        panel({{panelX + 28, y - 2}, {856, 36}}, own ? sf::Color(61, 54, 37) : Surface, own ? Gold : sf::Color::Transparent);
+        const bool hovered = filled && (readOnlyBrowse || !entryPending_) &&
+                             hoveredLeaderboardRow_.has_value() && *hoveredLeaderboardRow_ == filtered[idx].second.entry.id;
+        const sf::Color rowFill = own ? sf::Color(61, 54, 37) : (hovered ? sf::Color(31, 44, 58) : Surface);
+        const sf::Color rowOutline = (own || hovered) ? Gold : sf::Color::Transparent;
+        panel({{panelX + 28, y - 2}, {856, 36}}, rowFill, rowOutline);
         const std::size_t shownRank = filled ? filtered[idx].first : (pageStart + i + 1);
         const float nameX = leaderboardAllDifficulties_ ? panelX + 96 : panelX + 104;
         const float scoreX = leaderboardAllDifficulties_ ? panelX + 194 : panelX + 216;
@@ -2128,18 +2196,27 @@ void GameApp::drawLeaderboard(bool readOnlyBrowse, bool drawBackground) {
                 label(endText, {panelX + 452, y + 2}, 17, ending == Ending::Perfect ? Gold : Muted);
                 label(entry.seed != 0 ? ("#" + std::to_string(entry.seed)) : "-", {panelX + 584, y + 3}, 16, Muted);
             }
-            if ((readOnlyBrowse || !entryPending_) && entry.seed != 0 && !floor_.inProgress()) {
+            const bool hasReplayBtn = (readOnlyBrowse || !entryPending_) && entry.seed != 0 && !floor_.inProgress();
+            if (hasReplayBtn) {
                 button("replay-" + std::to_string(entry.id), "Replay seed", {{panelX + 746, y + 1}, {130, 30}});
+            }
+            if (readOnlyBrowse || !entryPending_) {
+                leaderboardRowTargets_.push_back({
+                    {{panelX + 28, y - 2}, {hasReplayBtn ? 710.f : 856.f, 36.f}},
+                    row.difficulty,
+                    shownRank,
+                    entry
+                });
             }
         }
     }
     if (drawBackground) {
         button("leaderboard-back", "Back to menu [Esc]", {{panelX + 32, 766}, {240, 46}});
         label("Showing " + std::to_string(filtered.size()) + " record" + (filtered.size() == 1 ? "" : "s") +
-              ". Ties keep earlier run.", {panelX + 286, 777}, 16, Muted);
+              ". Click any run for stats.", {panelX + 286, 777}, 16, Muted);
     } else {
         label("Showing " + std::to_string(filtered.size()) + " record" + (filtered.size() == 1 ? "" : "s") +
-              ". Equal scores keep earlier entry.", {panelX + 32, 777}, 16, Muted);
+              ". Click any run for stats.", {panelX + 32, 777}, 16, Muted);
     }
     button("board-prev", "<", {{panelX + 676, 766}, {48, 46}}, leaderboardPage_ > 0);
     label("Page " + std::to_string(leaderboardPage_ + 1) + " / " + std::to_string(leaderboardPageCount_), {panelX + 734, 777}, 16, Ink);
@@ -2360,6 +2437,94 @@ void GameApp::drawOverlay() {
         button("sound", muted_ ? "Audio: Muted [V]" : "Audio: Enabled [V]", {{404, 540}, {296, 52}});
         button("toggle-fullscreen", fullscreen_ ? "Display: Fullscreen [F11]" : "Display: Windowed [F11]", {{724, 540}, {296, 52}});
         button("settings-close", "Done [Esc]", {{404, 624}, {616, 54}});
+    } else if (overlay_ == Overlay::RunStats && inspectedRun_.has_value()) {
+        const Difficulty diff = inspectedRun_->first;
+        const LeaderboardEntry& entry = inspectedRun_->second;
+        const auto& rs = entry.runStats;
+        panel({{260, 56}, {920, 788}}, Background, Border);
+        label("RECORDED DESCENT  |  RANK #" + std::to_string(inspectedRunRank_), {296, 80}, 15, Gold);
+        const sf::Color endCol = entry.ending == Ending::Perfect ? Gold :
+            entry.ending == Ending::True ? PositiveGreen :
+            entry.ending == Ending::Bad ? NegativeRed : Ink;
+        label(DungeonRun::endingName(entry.ending), {296, 106}, 32, endCol, true);
+
+        // Hero portrait + headline summary
+        panel({{296, 158}, {848, 108}}, {14, 22, 33, 240}, Border);
+        image(DungeonRun::portrait(entry.hero), {{312, 168}, {76, 88}}, true);
+        label(entry.initials, {408, 170}, 28, Gold, true);
+        label(DungeonRun::heroName(entry.hero) + "  /  " + DungeonRun::difficultyName(diff), {408, 208}, 18, Ink);
+        label("Playtime: " + formatDuration(entry.playTimeSeconds) + "   |   Seed: " +
+              (entry.seed != 0 ? ("#" + std::to_string(entry.seed)) : std::string("-")), {408, 234}, 15, Muted);
+        label("FINAL SCORE", {960, 174}, 14, Muted);
+        label(std::to_string(entry.score), {960, 198}, 34, Gold, true);
+
+        if (rs.available) {
+            // Score breakdown strip
+            panel({{296, 282}, {848, 54}}, {14, 22, 33, 230}, Border);
+            label("Stats +" + std::to_string(rs.breakdown.statsPoints), {318, 298}, 17, Ink);
+            label("Health +" + std::to_string(rs.breakdown.healthPoints), {518, 298}, 17, Ink);
+            label("Strikes +" + std::to_string(rs.breakdown.strikesPoints), {726, 298}, 17, Ink);
+            label("Time +" + std::to_string(rs.breakdown.timePoints), {940, 298}, 17, rs.breakdown.timePoints > 0 ? Ink : Muted);
+
+            // Final Hero Attributes (6 stats in 3x2 grid)
+            label("FINAL HERO ATTRIBUTES", {296, 352}, 15, Gold);
+            const std::array<Stat, 6> statOrder = {Stat::Strength, Stat::Wisdom, Stat::Observation, Stat::Agility, Stat::Health, Stat::Accuracy};
+            for (std::size_t si = 0; si < statOrder.size(); ++si) {
+                const float sx = 296.f + static_cast<float>(si % 3) * 288.f;
+                const float sy = 378.f + static_cast<float>(si / 3) * 58.f;
+                panel({{sx, sy}, {272, 48}}, Surface, Border);
+                label(DungeonRun::statName(static_cast<std::size_t>(statOrder[si])), {sx + 16.f, sy + 13.f}, 16, Muted);
+                label(num(rs.stats[static_cast<std::size_t>(statOrder[si])]), {sx + 178.f, sy + 11.f}, 20, Ink, true);
+            }
+
+            // Route + Descent Record (2 columns x 4 rows)
+            std::string routeStr;
+            if (rs.firstBiome >= 0 && rs.firstBiome <= 4) routeStr += DungeonRun::biomeName(static_cast<Biome>(rs.firstBiome));
+            if (rs.secondBiome >= 0 && rs.secondBiome <= 4) {
+                if (!routeStr.empty()) routeStr += " -> ";
+                routeStr += DungeonRun::biomeName(static_cast<Biome>(rs.secondBiome));
+            }
+            if (rs.floorReached >= 3) {
+                if (!routeStr.empty()) routeStr += " -> ";
+                routeStr += DungeonRun::biomeName(Biome::Lava);
+            }
+            if (routeStr.empty()) routeStr = "-";
+
+            label("DESCENT RECORD", {296, 510}, 15, Gold);
+            panel({{296, 536}, {848, 212}}, {14, 22, 33, 230}, Border);
+            label("Route", {318, 550}, 16, Muted);
+            label(routeStr, {442, 550}, 16, Ink);
+
+            const std::array<std::pair<std::string, std::string>, 8> rows = {{
+                {"Floor reached", std::to_string(rs.floorReached) + " / 3"},
+                {"Battles won", std::to_string(rs.battlesWon) + " / " + std::to_string(rs.battlesFought)},
+                {"Strikes leftover", std::to_string(rs.strikesLeftover)},
+                {"Riddles solved", std::to_string(rs.riddlesCorrect) + " / " + std::to_string(rs.riddlesAnswered)},
+                {"Best riddle streak", std::to_string(rs.bestRiddleStreak)},
+                {"Reputation", std::to_string(rs.reputation) + " / 9"},
+                {"Abilities used", std::to_string(rs.classAbilitiesUsed)},
+                {"Ending health", num(rs.stats[Stat::Health])}
+            }};
+            for (std::size_t ri = 0; ri < rows.size(); ++ri) {
+                const float rx = (ri % 2 == 0) ? 318.f : 744.f;
+                const float ry = 588.f + static_cast<float>(ri / 2) * 38.f;
+                label(rows[ri].first, {rx, ry}, 16, Muted);
+                label(rows[ri].second, {rx + 210.f, ry}, 17, Ink);
+            }
+        } else {
+            panel({{296, 292}, {848, 176}}, {14, 22, 33, 230}, Border);
+            label("LEGACY RUN RECORD", {320, 314}, 16, Gold);
+            paragraph("Detailed attribute and score breakdowns were not stored for runs recorded before this update. All newly saved runs include full statistics.",
+                      {{320, 350}, {800, 96}}, 18);
+        }
+
+        const bool canReplay = entry.seed != 0 && !floor_.inProgress() && !(screen_ == Screen::Results && entryPending_);
+        if (canReplay) {
+            button("inspect-run-replay", "Replay seed #" + std::to_string(entry.seed), {{296, 768}, {410, 52}});
+            button("inspect-run-close", "Close [Esc]", {{734, 768}, {410, 52}});
+        } else {
+            button("inspect-run-close", "Close [Esc]", {{296, 768}, {848, 52}});
+        }
     } else if (overlay_ == Overlay::Pause && screen_ == Screen::Gauntlet && !gauntlet_.finished) {
         panel({{430, 155}, {580, 560}}, Background, Border);
         label("GAUNTLET PAUSED", {468, 184}, 33, Gold, true);

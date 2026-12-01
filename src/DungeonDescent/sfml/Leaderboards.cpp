@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <iomanip>
 #include <limits>
 #include <set>
 #include <sstream>
@@ -62,16 +64,21 @@ bool Leaderboards::validInitials(const std::string& initials) {
     return initials.size() == 3 && std::all_of(initials.begin(), initials.end(), [](char c) { return c >= 'A' && c <= 'Z'; });
 }
 
+namespace {
+constexpr int LatestFormatVersion = 3;
+}
+
 Leaderboards::Data Leaderboards::read() const {
     Data data;
     if (!std::filesystem::exists(file_)) return data;
-    if (std::filesystem::file_size(file_) > 4 * 1024 * 1024) throw std::runtime_error("The local leaderboard file is too large.");
+    if (std::filesystem::file_size(file_) > 8 * 1024 * 1024) throw std::runtime_error("The local leaderboard file is too large.");
     std::ifstream input(file_, std::ios::binary);
     std::string line, format, extra;
     int version = 0;
     if (!std::getline(input, line)) throw std::runtime_error("Cannot read the local leaderboard file.");
     std::istringstream header(line);
-    if (!(header >> format >> version >> data.nextId) || (header >> extra) || format != Format || (version != 1 && version != 2) ||
+    if (!(header >> format >> version >> data.nextId) || (header >> extra) || format != Format ||
+        version < 1 || version > LatestFormatVersion ||
         data.nextId == 0 || data.nextId == std::numeric_limits<std::uint64_t>::max())
         throw std::runtime_error("The local leaderboard header is invalid.");
     std::set<std::uint64_t> ids;
@@ -82,9 +89,39 @@ Leaderboards::Data Leaderboards::read() const {
         int difficulty = -1, hero = -1, ending = 0;
         if (!(row >> difficulty >> entry.id >> entry.score >> entry.initials >> hero >> ending))
             throw std::runtime_error("The local leaderboard contains an invalid entry.");
-        if (version == 2) {
+        if (version >= 2) {
             if (!(row >> entry.seed >> entry.playTimeSeconds) || entry.playTimeSeconds < 0)
                 throw std::runtime_error("The local leaderboard contains an invalid v2 entry.");
+        }
+        if (version >= 3) {
+            int hasStats = 0;
+            if (!(row >> hasStats) || (hasStats != 0 && hasStats != 1))
+                throw std::runtime_error("The local leaderboard contains an invalid v3 stats flag.");
+            if (hasStats == 1) {
+                auto& rs = entry.runStats;
+                rs.available = true;
+                for (float& s : rs.stats) {
+                    if (!(row >> s) || !std::isfinite(s) || s < 0.f)
+                        throw std::runtime_error("The local leaderboard contains an invalid hero stat.");
+                }
+                if (!(row >> rs.floorReached >> rs.battlesWon >> rs.battlesFought >>
+                      rs.riddlesCorrect >> rs.riddlesAnswered >> rs.bestRiddleStreak >>
+                      rs.reputation >> rs.strikesLeftover >> rs.classAbilitiesUsed >>
+                      rs.firstBiome >> rs.secondBiome >>
+                      rs.breakdown.statsPoints >> rs.breakdown.healthPoints >>
+                      rs.breakdown.strikesPoints >> rs.breakdown.timePoints) ||
+                    rs.floorReached < 1 || rs.floorReached > 3 ||
+                    rs.battlesWon < 0 || rs.battlesFought < rs.battlesWon ||
+                    rs.riddlesCorrect < 0 || rs.riddlesAnswered < rs.riddlesCorrect ||
+                    rs.bestRiddleStreak < 0 || rs.reputation < 0 || rs.reputation > 9 ||
+                    rs.strikesLeftover < 0 || rs.classAbilitiesUsed < 0 ||
+                    rs.firstBiome < -1 || rs.firstBiome > 4 || rs.secondBiome < -1 || rs.secondBiome > 4 ||
+                    rs.breakdown.statsPoints < 0 || rs.breakdown.healthPoints < 0 ||
+                    rs.breakdown.strikesPoints < 0 || rs.breakdown.timePoints < 0)
+                    throw std::runtime_error("The local leaderboard contains invalid v3 run statistics.");
+                rs.breakdown.total = rs.breakdown.statsPoints + rs.breakdown.healthPoints +
+                                     rs.breakdown.strikesPoints + rs.breakdown.timePoints;
+            }
         }
         if ((row >> extra) ||
             difficulty < 0 || difficulty > 3 || hero < 0 || hero > 3 || ending < 1 || ending > 4 || entry.score < 0 ||
@@ -103,12 +140,35 @@ void Leaderboards::write(const Data& data) const {
     Pending pending{pendingDirectory(file_.parent_path())};
     const auto temporary = pending.directory / "leaderboards.tsv";
     std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-    output << Format << " 2 " << data.nextId << '\n';
+    output << std::setprecision(6);
+    output << Format << " " << LatestFormatVersion << " " << data.nextId << '\n';
     for (std::size_t mode = 0; mode < data.tables.size(); ++mode)
-        for (const auto& entry : data.tables[mode])
+        for (const auto& entry : data.tables[mode]) {
             output << mode << '\t' << entry.id << '\t' << entry.score << '\t' << entry.initials << '\t'
                    << static_cast<int>(entry.hero) << '\t' << static_cast<int>(entry.ending) << '\t'
-                   << entry.seed << '\t' << std::max(0, entry.playTimeSeconds) << '\n';
+                   << entry.seed << '\t' << std::max(0, entry.playTimeSeconds) << '\t'
+                   << (entry.runStats.available ? 1 : 0);
+            if (entry.runStats.available) {
+                const auto& rs = entry.runStats;
+                for (float s : rs.stats) output << '\t' << std::max(0.f, s);
+                output << '\t' << std::clamp(rs.floorReached, 1, 3)
+                       << '\t' << std::max(0, rs.battlesWon)
+                       << '\t' << std::max(rs.battlesWon, rs.battlesFought)
+                       << '\t' << std::max(0, rs.riddlesCorrect)
+                       << '\t' << std::max(rs.riddlesCorrect, rs.riddlesAnswered)
+                       << '\t' << std::max(0, rs.bestRiddleStreak)
+                       << '\t' << std::clamp(rs.reputation, 0, 9)
+                       << '\t' << std::max(0, rs.strikesLeftover)
+                       << '\t' << std::max(0, rs.classAbilitiesUsed)
+                       << '\t' << std::clamp(rs.firstBiome, -1, 4)
+                       << '\t' << std::clamp(rs.secondBiome, -1, 4)
+                       << '\t' << std::max(0, rs.breakdown.statsPoints)
+                       << '\t' << std::max(0, rs.breakdown.healthPoints)
+                       << '\t' << std::max(0, rs.breakdown.strikesPoints)
+                       << '\t' << std::max(0, rs.breakdown.timePoints);
+            }
+            output << '\n';
+        }
     output.close();
     if (!output) throw std::runtime_error("Cannot write the local leaderboard file.");
 #ifdef _WIN32
@@ -126,7 +186,7 @@ Leaderboards::Tables Leaderboards::load() const {
 }
 
 Leaderboards::Submission Leaderboards::submit(Difficulty difficulty, std::string initials, int score, Hero hero, Ending ending,
-                                              std::uint32_t seed, int playTimeSeconds) const {
+                                              std::uint32_t seed, int playTimeSeconds, RunStatsSnapshot runStats) const {
     for (auto& letter : initials) if (letter >= 'a' && letter <= 'z') letter = static_cast<char>(letter - 'a' + 'A');
     if (!validInitials(initials) || score < 0 || playTimeSeconds < 0 || difficulty < Difficulty::Easy || difficulty > Difficulty::Impossible ||
         hero < Hero::Warrior || hero > Hero::Rogue || ending < Ending::Good || ending > Ending::Perfect)
@@ -137,7 +197,7 @@ Leaderboards::Submission Leaderboards::submit(Difficulty difficulty, std::string
     const auto id = data.nextId++;
     if (data.nextId == std::numeric_limits<std::uint64_t>::max()) throw std::runtime_error("The local leaderboard is full.");
     auto& table = data.tables[static_cast<std::size_t>(difficulty)];
-    table.push_back({id, std::move(initials), score, hero, ending, seed, playTimeSeconds});
+    table.push_back({id, std::move(initials), score, hero, ending, seed, playTimeSeconds, runStats});
     std::sort(table.begin(), table.end(), better);
     const auto position = std::find_if(table.begin(), table.end(), [id](const auto& entry) { return entry.id == id; }) - table.begin();
     const auto rank = std::optional<std::size_t>(static_cast<std::size_t>(position) + 1);

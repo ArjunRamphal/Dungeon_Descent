@@ -487,15 +487,53 @@ class GameAppTests {
         GameApp app(options);
         check(app.sfx_.audioEnabled() && app.sfx_.initialized(), "Procedural SFX engine initializes all 9 sound buffers");
 
-        // 1. Leaderboards QoL from Main Menu & Multi-Page Pagination (>10 records)
+        // 1. Leaderboards QoL from Main Menu, Multi-Page Pagination (>10 records) & Clickable Run Stats Overlay
         Leaderboards seededStore(dataDirectory / "leaderboards.tsv");
-        for (int idx = 0; idx < 14; ++idx) {
+        for (int idx = 0; idx < 13; ++idx) {
             seededStore.submit(Difficulty::Easy, "PG" + std::string(1, static_cast<char>('A' + idx)), 100 + idx, Hero::Warrior, Ending::Good);
         }
+        RunStatsSnapshot featuredStats;
+        featuredStats.available = true;
+        featuredStats.stats = {48.5f, 22.f, 34.f, 27.f, 114.5f, 31.f};
+        featuredStats.floorReached = 3;
+        featuredStats.battlesWon = 9;
+        featuredStats.battlesFought = 9;
+        featuredStats.riddlesCorrect = 24;
+        featuredStats.riddlesAnswered = 24;
+        featuredStats.bestRiddleStreak = 24;
+        featuredStats.reputation = 9;
+        featuredStats.strikesLeftover = 21;
+        featuredStats.classAbilitiesUsed = 3;
+        featuredStats.firstBiome = static_cast<int>(Biome::Ice);
+        featuredStats.secondBiome = static_cast<int>(Biome::Ghost);
+        featuredStats.breakdown = {810, 1140, 210, 3100, 5260};
+        seededStore.submit(Difficulty::Hard, "PRO", 5260, Hero::Warrior, Ending::Perfect, 77777u, 250, featuredStats);
+
         click(app, "leaderboards");
         check(app.screen_ == GameApp::Screen::Leaderboard && app.leaderboardAllDifficulties_ && app.leaderboardPageCount_ == 2 && app.leaderboardPage_ == 0,
               "Main menu High Scores button defaults to All Difficulties and opens paginated Leaderboard screen with 2 pages for 14 records");
         capture(app, captures, "Main_Menu_Leaderboards_Page1");
+
+        // Clicking any recorded run row opens the Run Stats inspection overlay.
+        check(!app.leaderboardRowTargets_.empty(), "Leaderboard rows register clickable run-inspection hitboxes");
+        {
+            const auto targetPoint = app.leaderboardRowTargets_.front().bounds.position + app.leaderboardRowTargets_.front().bounds.size / 2.f;
+            const auto winSize = app.window_.getSize();
+            const float sc = std::min(winSize.x / 1440.f, winSize.y / 900.f);
+            const sf::Vector2i px{static_cast<int>(targetPoint.x * sc + (winSize.x - 1440 * sc) / 2),
+                                  static_cast<int>(targetPoint.y * sc + (winSize.y - 900 * sc) / 2)};
+            app.handle(sf::Event::MouseButtonPressed{sf::Mouse::Button::Left, px});
+            app.render();
+            check(app.overlay_ == GameApp::Overlay::RunStats && app.inspectedRun_.has_value() &&
+                  app.inspectedRun_->second.initials == "PRO" && app.inspectedRun_->second.runStats.available &&
+                  app.inspectedRun_->second.runStats.battlesWon == 9 && app.inspectedRun_->second.runStats.riddlesCorrect == 24,
+                  "Clicking a leaderboard row opens Overlay::RunStats with complete recorded statistics");
+            capture(app, captures, "Leaderboard_Run_Stats");
+            key(app, sf::Keyboard::Key::Escape);
+            check(app.overlay_ == GameApp::Overlay::None && app.screen_ == GameApp::Screen::Leaderboard,
+                  "Escape closes Run Stats overlay and returns to Leaderboard");
+        }
+
         click(app, "board-next");
         check(app.leaderboardPage_ == 1, "Clicking > advances leaderboard to page 2 (ranks 11-14)");
         capture(app, captures, "Main_Menu_Leaderboards_Page2");

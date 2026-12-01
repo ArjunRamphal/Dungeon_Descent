@@ -1537,6 +1537,74 @@ table.lb-table tr.mine-row {
   background: rgba(31, 47, 58, 0.42);
 }
 
+table.lb-table tbody tr.lb-row-clickable {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+table.lb-table tbody tr.lb-row-clickable:hover {
+  background: rgba(212, 175, 102, 0.14);
+}
+
+.run-stats-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.run-stats-portrait {
+  width: 64px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-dim);
+  flex-shrink: 0;
+}
+
+.run-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.run-stats-attr {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.run-stats-attr span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.run-stats-attr strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-stats-breakdown {
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+
+.run-stats-breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .you-tag {
   display: inline-block;
   margin-left: 6px;

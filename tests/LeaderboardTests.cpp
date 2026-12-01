@@ -92,8 +92,45 @@ int main() {
               upgraded.tables[0][1].initials == "OLD",
               "Submitting to a legacy v1 file upgrades to v2 preserving prior entries and storing seed & playtime");
         const auto reloadedV2 = Leaderboards(v1File).load();
-        check(reloadedV2[0][0].seed == 777888u && reloadedV2[0][0].playTimeSeconds == 425,
-              "v2 seed and playtime survive reload");
+        check(reloadedV2[0][0].seed == 777888u && reloadedV2[0][0].playTimeSeconds == 425 && !reloadedV2[0][0].runStats.available,
+              "v2/v3 seed and playtime survive reload cleanly without stats");
+
+        const auto v2File = temp.root / "legacy_v2/leaderboards.tsv";
+        write(v2File, "DUNGEON_DESCENT_SCORES 2 2\n2\t1\t3450\tARC\t2\t2\t54321\t280\n");
+        const auto loadedV2 = Leaderboards(v2File).load();
+        check(loadedV2[2].size() == 1 && loadedV2[2][0].seed == 54321u && loadedV2[2][0].playTimeSeconds == 280 &&
+              !loadedV2[2][0].runStats.available, "Legacy v2 leaderboard files load cleanly");
+
+        RunStatsSnapshot snap;
+        snap.available = true;
+        snap.stats = {42.5f, 18.f, 34.f, 29.5f, 118.25f, 31.f};
+        snap.floorReached = 3;
+        snap.battlesWon = 9;
+        snap.battlesFought = 9;
+        snap.riddlesCorrect = 24;
+        snap.riddlesAnswered = 24;
+        snap.bestRiddleStreak = 24;
+        snap.reputation = 9;
+        snap.strikesLeftover = 19;
+        snap.classAbilitiesUsed = 2;
+        snap.firstBiome = static_cast<int>(Biome::Ice);
+        snap.secondBiome = static_cast<int>(Biome::Ghost);
+        snap.breakdown = {770, 1180, 190, 2960, 5100};
+        const auto v3Sub = Leaderboards(v2File).submit(Difficulty::Hard, "PRO", 5100, Hero::Warrior, Ending::Perfect, 999001u, 320, snap);
+        check(v3Sub.rank == 1 && v3Sub.tables[2].size() == 2 && v3Sub.tables[2][0].runStats.available,
+              "Submitting with RunStatsSnapshot upgrades v2 file to v3");
+        const auto reloadedV3 = Leaderboards(v2File).load();
+        const auto& savedSnap = reloadedV3[2][0].runStats;
+        check(savedSnap.available && savedSnap.floorReached == 3 && savedSnap.battlesWon == 9 &&
+              savedSnap.battlesFought == 9 && savedSnap.riddlesCorrect == 24 && savedSnap.riddlesAnswered == 24 &&
+              savedSnap.bestRiddleStreak == 24 && savedSnap.reputation == 9 && savedSnap.strikesLeftover == 19 &&
+              savedSnap.classAbilitiesUsed == 2 && savedSnap.firstBiome == static_cast<int>(Biome::Ice) &&
+              savedSnap.secondBiome == static_cast<int>(Biome::Ghost) &&
+              savedSnap.breakdown.statsPoints == 770 && savedSnap.breakdown.healthPoints == 1180 &&
+              savedSnap.breakdown.strikesPoints == 190 && savedSnap.breakdown.timePoints == 2960 &&
+              savedSnap.breakdown.total == 5100 && savedSnap.stats[Health] == 118.25f &&
+              !reloadedV3[2][1].runStats.available,
+              "v3 RunStatsSnapshot fields round-trip accurately alongside legacy entries");
 
         const auto damaged = temp.root / "damaged/leaderboards.tsv";
         for (const auto& bad : {"DUNGEON_DESCENT_SCORES 99 1\n", "DUNGEON_DESCENT_SCORES 1 2\n0 1 100 AB 0 1\n",

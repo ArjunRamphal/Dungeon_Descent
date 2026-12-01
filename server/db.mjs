@@ -47,6 +47,59 @@ export function validatePassword(password) {
   return raw;
 }
 
+function sanitizeRunStats(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const clampInt = (v, lo, hi, def = 0) => {
+    const n = Math.trunc(Number(v));
+    if (!Number.isFinite(n)) return def;
+    return Math.max(lo, Math.min(hi, n));
+  };
+  const clampFloat = (v, lo, hi, def = 0) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return def;
+    return Math.round(Math.max(lo, Math.min(hi, n)) * 100) / 100;
+  };
+  const statsArr = Array.isArray(raw.stats) && raw.stats.length === 6
+    ? raw.stats.map((v) => clampFloat(v, 0, 10000, 0))
+    : [0, 0, 0, 0, 0, 0];
+  const bdRaw = raw.scoreBreakdown && typeof raw.scoreBreakdown === "object" ? raw.scoreBreakdown : {};
+  const battlesFought = clampInt(raw.battlesFought, 0, 30, 0);
+  const battlesWon = clampInt(raw.battlesWon, 0, battlesFought, 0);
+  const riddlesAnswered = clampInt(raw.riddlesAnswered, 0, 40, 0);
+  const riddlesCorrect = clampInt(raw.riddlesCorrect, 0, riddlesAnswered, 0);
+  const firstBiome = raw.firstBiome === null || raw.firstBiome === undefined ? -1 : clampInt(raw.firstBiome, -1, 4, -1);
+  const secondBiome = raw.secondBiome === null || raw.secondBiome === undefined ? -1 : clampInt(raw.secondBiome, -1, 4, -1);
+  return {
+    stats: statsArr,
+    floorReached: clampInt(raw.floorReached, 1, 3, 1),
+    battlesWon,
+    battlesFought,
+    riddlesCorrect,
+    riddlesAnswered,
+    bestRiddleStreak: clampInt(raw.bestRiddleStreak, 0, 40, 0),
+    reputation: clampInt(raw.reputation, 0, 9, 0),
+    strikesLeftover: clampInt(raw.strikesLeftover, 0, 1000, 0),
+    classAbilitiesUsed: clampInt(raw.classAbilitiesUsed, 0, 50, 0),
+    firstBiome,
+    secondBiome,
+    scoreBreakdown: {
+      statsPoints: clampInt(bdRaw.statsPoints, 0, 50000, 0),
+      healthPoints: clampInt(bdRaw.healthPoints, 0, 50000, 0),
+      strikesPoints: clampInt(bdRaw.strikesPoints, 0, 50000, 0),
+      timePoints: clampInt(bdRaw.timePoints, 0, 50000, 0)
+    }
+  };
+}
+
+function parseRunStats(jsonText) {
+  if (!jsonText || typeof jsonText !== "string") return null;
+  try {
+    return sanitizeRunStats(JSON.parse(jsonText));
+  } catch {
+    return null;
+  }
+}
+
 export class GameDatabase {
   constructor(dbPath) {
     if (dbPath !== ":memory:") {
@@ -88,6 +141,7 @@ export class GameDatabase {
         ending INTEGER NOT NULL CHECK (ending BETWEEN 0 AND 4),
         seed INTEGER NOT NULL CHECK (seed >= 0),
         duration_seconds INTEGER NOT NULL CHECK (duration_seconds BETWEEN 0 AND 86400),
+        run_stats_json TEXT,
         created_at INTEGER NOT NULL
       );
 
@@ -100,6 +154,12 @@ export class GameDatabase {
       CREATE INDEX IF NOT EXISTS idx_sessions_exp
         ON sessions(expires_at);
     `);
+
+    // Non-destructive migration for existing databases created prior to run_stats_json.
+    const lbCols = this.db.prepare("PRAGMA table_info(leaderboard_entries)").all();
+    if (!lbCols.some((c) => c.name === "run_stats_json")) {
+      this.db.exec("ALTER TABLE leaderboard_entries ADD COLUMN run_stats_json TEXT");
+    }
 
     this.stmts = {
       findUserByLower: this.db.prepare("SELECT * FROM users WHERE username_lower = ?"),
@@ -128,8 +188,8 @@ export class GameDatabase {
         LIMIT 1
       `),
       insertLeaderboard: this.db.prepare(`
-        INSERT INTO leaderboard_entries (user_id, username, difficulty, score, hero, ending, seed, duration_seconds, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO leaderboard_entries (user_id, username, difficulty, score, hero, ending, seed, duration_seconds, run_stats_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `),
       findEntryById: this.db.prepare("SELECT * FROM leaderboard_entries WHERE id = ?"),
       countHigherRank: this.db.prepare(`
@@ -279,6 +339,9 @@ export class GameDatabase {
       throw Object.assign(new Error("Invalid duration."), { status: 400 });
     }
 
+    const runStats = sanitizeRunStats(payload?.runStats);
+    const runStatsJson = runStats ? JSON.stringify(runStats) : null;
+
     const now = Date.now();
     const dup = this.stmts.findRecentDuplicate.get(
       user.id, difficulty, score, hero, ending, seed, durationSeconds, now - 15000
@@ -288,7 +351,7 @@ export class GameDatabase {
       entryId = Number(dup.id);
     } else {
       const info = this.stmts.insertLeaderboard.run(
-        user.id, user.username, difficulty, score, hero, ending, seed, durationSeconds, now
+        user.id, user.username, difficulty, score, hero, ending, seed, durationSeconds, runStatsJson, now
       );
       entryId = Number(info.lastInsertRowid);
     }
@@ -316,6 +379,7 @@ export class GameDatabase {
         ending: Number(row.ending),
         seed: Number(row.seed),
         durationSeconds: Number(row.duration_seconds),
+        runStats: parseRunStats(row.run_stats_json),
         createdAt: Number(row.created_at)
       }
     };
@@ -365,7 +429,7 @@ export class GameDatabase {
     const rows = this.db.prepare(`
       WITH ranked AS (
         SELECT
-          id, user_id, username, difficulty, score, hero, ending, seed, duration_seconds, created_at,
+          id, user_id, username, difficulty, score, hero, ending, seed, duration_seconds, run_stats_json, created_at,
           ROW_NUMBER() OVER (
             ORDER BY score DESC, duration_seconds ASC, created_at ASC, id ASC
           ) AS global_rank
@@ -398,6 +462,7 @@ export class GameDatabase {
         ending: Number(r.ending),
         seed: Number(r.seed),
         durationSeconds: Number(r.duration_seconds),
+        runStats: parseRunStats(r.run_stats_json),
         createdAt: Number(r.created_at)
       }))
     };

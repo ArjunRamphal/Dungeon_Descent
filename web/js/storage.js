@@ -154,6 +154,33 @@ export function mergeCodex(aRaw, bRaw) {
   };
 }
 
+export function buildRunStatsSnapshot(run, durationSeconds) {
+  if (!run || !run.player) return null;
+  const p = run.player;
+  const secs = Math.max(0, Math.round(Number(durationSeconds) || 0));
+  const bd = run.scoreBreakdown(secs);
+  return {
+    stats: p.stats.map((v) => Math.round(Number(v || 0) * 100) / 100),
+    floorReached: run.floorNumber,
+    battlesWon: p.battlesWon,
+    battlesFought: p.battlesFought,
+    riddlesCorrect: p.riddlesCorrect,
+    riddlesAnswered: p.riddlesAnswered,
+    bestRiddleStreak: p.bestRiddleStreak,
+    reputation: p.reputation,
+    strikesLeftover: p.strikesLeftover || 0,
+    classAbilitiesUsed: p.classAbilitiesUsed || 0,
+    firstBiome: run.firstBiome,
+    secondBiome: run.secondBiome === null || run.secondBiome === undefined ? -1 : run.secondBiome,
+    scoreBreakdown: {
+      statsPoints: bd.statsPoints,
+      healthPoints: bd.healthPoints,
+      strikesPoints: bd.strikesPoints,
+      timePoints: bd.timePoints
+    }
+  };
+}
+
 export class WebStore {
   constructor(customStorage = null) {
     this.storage = getStorage(customStorage);
@@ -286,7 +313,7 @@ export class WebStore {
     }
   }
 
-  submitLeaderboard(difficulty, playerLabel, score, hero, ending, seed, durationSeconds) {
+  submitLeaderboard(difficulty, playerLabel, score, hero, ending, seed, durationSeconds, runStats = null) {
     const cleanName = String(playerLabel || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20);
     if (!cleanName) throw new Error("Player name must be 1 to 20 letters, digits, _ or -.");
     const tables = this.loadLeaderboards();
@@ -300,6 +327,7 @@ export class WebStore {
       ending,
       seed: seed >>> 0,
       durationSeconds: Math.max(0, Math.round(durationSeconds)),
+      runStats: runStats || null,
       timestamp: Date.now()
     };
     const board = tables[difficulty];

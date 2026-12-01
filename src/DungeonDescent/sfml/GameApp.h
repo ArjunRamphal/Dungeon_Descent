@@ -35,9 +35,10 @@ public:
     int run();
 private:
     enum class Screen { Intro, Menu, Introduction, Heroes, Difficulty, Biomes, Game, Lore, Results, Leaderboard, Codex, Gauntlet, Prequel };
-    enum class Overlay { None, Pause, Map, Quit, Settings };
+    enum class Overlay { None, Pause, Map, Quit, Settings, RunStats };
     struct Button { sf::FloatRect bounds; std::string id; bool enabled; };
     struct StatHoverTarget { sf::FloatRect bounds; Stat stat; };
+    struct LeaderboardRowTarget { sf::FloatRect bounds; Difficulty difficulty; std::size_t rank; LeaderboardEntry entry; };
     struct FloatingBadge {
         std::string text;
         sf::Color color;
@@ -206,6 +207,12 @@ private:
     std::vector<StatHoverTarget> statHoverTargets_;
     std::optional<Stat> hoveredStat_;
     std::optional<Stat> focusedStat_;
+
+    // Clickable leaderboard row inspection state.
+    std::vector<LeaderboardRowTarget> leaderboardRowTargets_;
+    std::optional<std::uint64_t> hoveredLeaderboardRow_;
+    std::optional<std::pair<Difficulty, LeaderboardEntry>> inspectedRun_;
+    std::size_t inspectedRunRank_ = 0;
 
     // Visual combat feedback & stat change indicators.
     float flash_ = 0.f;

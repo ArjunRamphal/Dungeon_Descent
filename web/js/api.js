@@ -198,11 +198,11 @@ export class GameApiClient {
     });
   }
 
-  async submitScore({ difficulty, score, hero, ending, seed, durationSeconds }) {
+  async submitScore({ difficulty, score, hero, ending, seed, durationSeconds, runStats = null }) {
     return this.request("/api/leaderboard", {
       method: "POST",
       auth: true,
-      body: { difficulty, score, hero, ending, seed, durationSeconds }
+      body: { difficulty, score, hero, ending, seed, durationSeconds, runStats }
     });
   }
 }

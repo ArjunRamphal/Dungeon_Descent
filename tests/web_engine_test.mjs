@@ -10,7 +10,7 @@ import {
   endingMusicFile
 } from "../web/js/engine.js";
 import { parseSeed, dailyRunSeed } from "../web/js/rng.js";
-import { WebStore, getCodexMilestones, isEndingUnlocked, isPrequelUnlocked } from "../web/js/storage.js";
+import { WebStore, getCodexMilestones, isEndingUnlocked, isPrequelUnlocked, buildRunStatsSnapshot } from "../web/js/storage.js";
 import {
   PrequelRun, PrequelAct, PrequelPhase, PrequelCoda,
   PREQUEL_ART_FILES, PREQUEL_MUSIC_FILES
@@ -228,11 +228,15 @@ async function main() {
   assert.equal(clonedRun.player.strikesLeftover, perfectRun.player.strikesLeftover);
   assert.equal(clonedRun.score(195), perfectRun.score(195));
 
-  // Verify Leaderboard submission & sorting
-  const lb = store.submitLeaderboard(Difficulty.Easy, "ACE", perfectRun.score(195), Hero.Mage, Ending.Perfect, perfectRun.seed, 195);
+  // Verify Leaderboard submission, sorting & runStats snapshot persistence
+  const runSnap = buildRunStatsSnapshot(perfectRun, 195);
+  assert.ok(runSnap && runSnap.stats.length === 6 && runSnap.battlesWon === 9 && runSnap.riddlesCorrect === 24 && runSnap.reputation === 9);
+  assert.equal(runSnap.scoreBreakdown.timePoints, (1800 - 195) * 2);
+  const lb = store.submitLeaderboard(Difficulty.Easy, "ACE", perfectRun.score(195), Hero.Mage, Ending.Perfect, perfectRun.seed, 195, runSnap);
   assert.equal(lb.tables[Difficulty.Easy].length, 1);
   assert.equal(lb.tables[Difficulty.Easy][0].initials, "ACE");
   assert.equal(lb.tables[Difficulty.Easy][0].score, perfectBdFast.total);
+  assert.deepEqual(lb.tables[Difficulty.Easy][0].runStats, runSnap);
 
   // Verify all 11 candle intro animation frames exist on disk
   for (let i = 1; i <= 11; i++) {
