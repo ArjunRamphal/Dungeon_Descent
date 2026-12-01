@@ -1,0 +1,61 @@
+name: Build & Attach Release Binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing GitHub Release tag to build and attach binaries to (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows-standalone:
+    name: Windows Standalone x64 EXE
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Resolve release tag
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}"
+          if (-not $tag) { throw "Could not determine release tag." }
+          echo "value=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.value }}
+
+      - name: Build & verify standalone Windows executable
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-Standalone.ps1
+
+      - name: Prepare release asset and SHA-256 checksum
+        shell: pwsh
+        run: |
+          $src = "dist\Dungeon_Descent.exe"
+          if (-not (Test-Path -LiteralPath $src)) {
+            throw "Expected standalone executable at $src"
+          }
+          $outExe = "dist\Dungeon_Descent-Windows-x64.exe"
+          Copy-Item -LiteralPath $src -Destination $outExe -Force
+          $hash = (Get-FileHash -LiteralPath $outExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Dungeon_Descent-Windows-x64.exe" | Set-Content -LiteralPath "dist\Dungeon_Descent-Windows-x64.exe.sha256" -Encoding ascii
+          Get-Item -LiteralPath $outExe, "dist\Dungeon_Descent-Windows-x64.exe.sha256" | Format-Table Name, Length
+
+      - name: Upload standalone EXE and checksum to GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.tag.outputs.value }}" `
+            "dist\Dungeon_Descent-Windows-x64.exe" `
+            "dist\Dungeon_Descent-Windows-x64.exe.sha256" `
+            --clobber

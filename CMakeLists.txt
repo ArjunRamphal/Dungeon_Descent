@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(DungeonDescent VERSION 0.1.0 LANGUAGES CXX)
+project(DungeonDescent VERSION 1.0.0 LANGUAGES CXX)
 include(CTest)
 option(DD_BUILD_GAME "Build the SFML game (disable for rules-only tests)" ON)
 option(DD_FETCH_SFML "Build SFML 3.0.0 from source" OFF)
