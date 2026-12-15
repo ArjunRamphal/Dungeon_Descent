@@ -1,4 +1,4 @@
-// Browser localStorage persistence for Settings, Codex (19 Milestones), Leaderboards, and Suspend Save.
+// Browser localStorage persistence for Settings, Codex (22 Milestones), Leaderboards, and Suspend Save.
 
 import { Ending, Hero, Difficulty, Phase } from "./engine.js";
 
@@ -36,12 +36,17 @@ export function endingBit(ending) {
 }
 
 export function defaultSettings() {
+  const prefersReduced = typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
     musicVolume: 25,
     sfxVolume: 80,
     narrationVolume: 60,
     muted: false,
-    fullscreen: false
+    fullscreen: false,
+    reducedMotion: Boolean(prefersReduced),
+    disableHotkeys: false
   };
 }
 
@@ -198,7 +203,9 @@ export class WebStore {
         sfxVolume: clamp(Number(parsed.sfxVolume ?? def.sfxVolume), 0, 100),
         narrationVolume: clamp(Number(parsed.narrationVolume ?? def.narrationVolume), 0, 100),
         muted: Boolean(parsed.muted),
-        fullscreen: Boolean(parsed.fullscreen)
+        fullscreen: Boolean(parsed.fullscreen),
+        reducedMotion: parsed.reducedMotion === undefined ? def.reducedMotion : Boolean(parsed.reducedMotion),
+        disableHotkeys: Boolean(parsed.disableHotkeys)
       };
     } catch {
       return def;
@@ -211,7 +218,9 @@ export class WebStore {
       sfxVolume: clamp(Math.round(Number(settings.sfxVolume) || 0), 0, 100),
       narrationVolume: clamp(Math.round(Number(settings.narrationVolume) || 0), 0, 100),
       muted: Boolean(settings.muted),
-      fullscreen: Boolean(settings.fullscreen)
+      fullscreen: Boolean(settings.fullscreen),
+      reducedMotion: Boolean(settings.reducedMotion),
+      disableHotkeys: Boolean(settings.disableHotkeys)
     };
     this.storage.setItem(KEYS.settings, JSON.stringify(clean));
     return clean;

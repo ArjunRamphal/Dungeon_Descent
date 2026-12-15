@@ -13,10 +13,10 @@
   --surface-alt: #162230;
   --surface-hover: #213140;
   --surface-active: #352d20;
-  --border: #30414e;
-  --border-subtle: #22303c;
+  --border: #536b7d;
+  --border-subtle: #2e4050;
   --gold: #dfbb77;
-  --gold-dim: #a88a52;
+  --gold-dim: #c4a464;
   --ink: #e2e7e9;
   --muted: #99abb5;
   --ice: #7bc6e0;
@@ -25,7 +25,7 @@
   --mist: #a9c0d3;
   --lava: #ee8559;
   --positive: #70d690;
-  --negative: #ea6c6c;
+  --negative: #f27e7e;
   --guard: #72cae8;
   --warning: #eab354;
   --font-display: "Cinzel", "Viking", Georgia, serif;
@@ -217,7 +217,11 @@ h2.section-title {
 .btn:focus-visible:not(:disabled) {
   background: linear-gradient(180deg, #243647 0%, #1a2836 100%);
   border-color: var(--gold);
-  outline: none;
+}
+
+.btn:focus-visible:not(:disabled) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .btn:active:not(:disabled) {
@@ -693,7 +697,8 @@ h2.section-title {
 }
 
 .seed-input:focus {
-  outline: none;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
   border-color: var(--gold);
 }
 
@@ -1466,7 +1471,8 @@ h2.section-title {
 }
 
 .player-name-input:focus {
-  outline: none;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
   border-color: var(--gold);
 }
 
@@ -1667,7 +1673,8 @@ table.lb-table tbody tr.lb-row-clickable:hover {
 }
 
 .auth-input:focus {
-  outline: none;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
   border-color: var(--gold);
 }
 
@@ -2026,4 +2033,112 @@ table.lb-table tbody tr.lb-row-clickable:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Accessibility: Skip Link, Screen-Reader Announcer, Keyboard Focus, Touch Targets & Reduced Motion */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 2000;
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+#app:focus {
+  outline: none;
+}
+
+table.lb-table tbody tr.lb-row-clickable:focus-visible {
+  background: rgba(212, 175, 102, 0.22);
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.run-stats-attr span,
+.you-tag,
+.thread-pill {
+  font-size: max(0.78rem, 12px);
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .btn-sm {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+  input[type="range"] {
+    min-height: 36px;
+  }
+}
+
+/* Reduced Motion (OS preference + in-game toggle) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .stage-shake,
+  .stage-flash,
+  .screen-fade.active {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0 !important;
+  }
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+body.reduced-motion .stage-shake,
+body.reduced-motion .stage-flash,
+body.reduced-motion .screen-fade.active {
+  animation: none !important;
+  transform: none !important;
+  opacity: 0 !important;
+}
+
 

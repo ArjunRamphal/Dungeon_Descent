@@ -10,6 +10,7 @@
 #include <SFML/Graphics.hpp>
 #include <array>
 #include <deque>
+#include <future>
 #include <map>
 #include <memory>
 #include <optional>
@@ -126,6 +127,7 @@ private:
     std::optional<sf::Vector2f> pointer(sf::Vector2i pixel) const;
     sf::Texture& texture(const std::string& name);
     sf::Texture& animationTexture(const std::string& name);
+    void scheduleAnimationPrefetch(const std::string& nextName);
     static bool isAnimationFramePath(const std::string& name);
     static sf::String utf8(const std::string& text);
 
@@ -164,6 +166,8 @@ private:
     std::deque<std::string> textureOrder_;
     sf::Texture animationFrameTexture_;
     std::string animationFrameName_;
+    std::string prefetchFrameName_;
+    std::future<std::optional<sf::Image>> prefetchFrameFuture_;
     std::uint64_t persistentTextureLoads_ = 0;
     std::uint64_t persistentTextureHits_ = 0;
     std::uint64_t persistentTextureEvictions_ = 0;

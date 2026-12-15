@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# One-command installer for Dungeon Descent (Web Edition + Global Leaderboard & Accounts API)
+# Installer for Dungeon Descent (Web Edition + Global Leaderboard & Accounts API)
 # on an Oracle Cloud Free Tier Micro VM using a SINGLE DuckDNS domain (dungeondescent.duckdns.org).
 # Supports Ubuntu 22.04/24.04 and Oracle Linux 8/9 (x86_64 or ARM64).
 #
-# Usage on the Oracle VM (129.151.172.132):
-#   curl -fsSL https://raw.githubusercontent.com/ArjunRamphal/Dungeon_Descent/main/server/deploy/install_oracle_vm.sh | sudo bash
-#
-# Optional override:
-#   SITE_DOMAIN=dungeondescent.duckdns.org sudo -E bash install_oracle_vm.sh
+# Usage on the Oracle VM (inspect script before executing):
+#   git clone --depth 1 https://github.com/ArjunRamphal/Dungeon_Descent.git /tmp/dd-setup
+#   SITE_DOMAIN=dungeondescent.duckdns.org sudo -E bash /tmp/dd-setup/server/deploy/install_oracle_vm.sh
 
 set -euo pipefail
 
@@ -24,15 +22,18 @@ fi
 
 echo "==> Installing Dungeon Descent Web Edition + Global API for https://${SITE_DOMAIN}"
 
-# 1. Install git, curl, Node.js 22 LTS, and Caddy
+# 1. Install git, curl, Node.js 22 LTS, and Caddy via signed distro/vendor keyrings
 if command -v apt-get >/dev/null 2>&1; then
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -y
   apt-get install -y curl git ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https
 
   if ! command -v node >/dev/null 2>&1 || [[ "$(node -v | sed 's/^v//' | cut -d. -f1)" -lt 22 ]]; then
-    echo "==> Installing Node.js 22 LTS..."
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    echo "==> Installing Node.js 22 LTS via signed NodeSource APT keyring..."
+    install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+    apt-get update -y
     apt-get install -y nodejs
   fi
 
@@ -46,8 +47,9 @@ if command -v apt-get >/dev/null 2>&1; then
 elif command -v dnf >/dev/null 2>&1; then
   dnf install -y curl git ca-certificates
   if ! command -v node >/dev/null 2>&1 || [[ "$(node -v | sed 's/^v//' | cut -d. -f1)" -lt 22 ]]; then
-    echo "==> Installing Node.js 22 LTS..."
-    curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+    echo "==> Installing Node.js 22 LTS via dnf module..."
+    dnf module reset -y nodejs || true
+    dnf module enable -y nodejs:22 || true
     dnf install -y nodejs
   fi
   if ! command -v caddy >/dev/null 2>&1; then
@@ -71,7 +73,7 @@ mkdir -p "$DATA_DIR"
 chown -R dungeondescent:dungeondescent "$DATA_DIR"
 chmod 750 "$DATA_DIR"
 
-# 3. Clone or update repository
+# 3. Clone or update repository (owned by dungeondescent so updater does not need root)
 if [[ -d "${INSTALL_DIR}/.git" ]]; then
   echo "==> Updating ${INSTALL_DIR}..."
   git -C "$INSTALL_DIR" fetch origin main
@@ -81,6 +83,7 @@ else
   git clone --depth 1 --branch main "$REPO_URL" "$INSTALL_DIR"
 fi
 chmod +x "${INSTALL_DIR}/server/deploy/update_from_github.sh"
+chown -R dungeondescent:dungeondescent "$INSTALL_DIR"
 
 # 4. Stage static Web Edition bundle into /var/www/dungeon-descent
 echo "==> Staging Web Edition into ${WEB_ROOT}..."
@@ -88,9 +91,19 @@ mkdir -p "$WEB_ROOT"
 find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name 'assets' -exec rm -rf {} +
 cp -r "${INSTALL_DIR}/web/." "$WEB_ROOT/"
 ln -sfn "${INSTALL_DIR}/assets" "${WEB_ROOT}/assets"
+if [[ -f "${INSTALL_DIR}/tools/build_text_bundle.mjs" ]]; then
+  node "${INSTALL_DIR}/tools/build_text_bundle.mjs" "${INSTALL_DIR}/assets" "${WEB_ROOT}/text-bundle.json" || true
+fi
+chown -R dungeondescent:dungeondescent "$WEB_ROOT"
 
-# 5. Install API systemd service + automatic 2-minute GitHub sync timer
-sed "s|ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://${SITE_DOMAIN},https://arjunramphal.github.io,http://localhost:8000,http://127.0.0.1:8000|" \
+# 5. Grant unprivileged updater scoped permission to restart only the API service
+cat > /etc/sudoers.d/dungeon-descent-updater <<'EOF'
+dungeondescent ALL=(root) NOPASSWD: /usr/bin/systemctl restart dungeon-descent-api.service
+EOF
+chmod 0440 /etc/sudoers.d/dungeon-descent-updater
+
+# 6. Install API systemd service + automatic 2-minute GitHub sync timer
+sed "s|ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://${SITE_DOMAIN},https://arjunramphal.github.io|" \
   "${INSTALL_DIR}/server/deploy/dungeon-descent-api.service" \
   > /etc/systemd/system/dungeon-descent-api.service
 
@@ -102,7 +115,7 @@ systemctl enable --now dungeon-descent-api.service
 systemctl restart dungeon-descent-api.service
 systemctl enable --now dungeon-descent-update.timer
 
-# 6. Open ports 80 & 443 in OS firewall (Oracle Cloud Ubuntu images block them in iptables by default!)
+# 7. Open ports 80 & 443 in OS firewall (Oracle Cloud Ubuntu images block them in iptables by default!)
 if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
   echo "==> Opening HTTP/HTTPS in firewalld..."
   firewall-cmd --permanent --add-service=http
@@ -127,35 +140,14 @@ if command -v iptables >/dev/null 2>&1; then
   fi
 fi
 
-# 7. Configure and start Caddy for single-domain automatic Let's Encrypt HTTPS
-cat > /etc/caddy/Caddyfile <<EOF
-${SITE_DOMAIN} {
-    encode zstd gzip
-
-    handle /api/* {
-        reverse_proxy 127.0.0.1:8787 {
-            header_up X-Forwarded-For {remote_host}
-        }
-    }
-
-    handle /assets/* {
-        root * ${WEB_ROOT}
-        header Cache-Control "public, max-age=604800"
-        file_server
-    }
-
-    handle {
-        root * ${WEB_ROOT}
-        header Cache-Control "no-cache"
-        file_server
-    }
-}
-EOF
+# 8. Configure and start Caddy for single-domain automatic Let's Encrypt HTTPS + security headers
+sed "s|dungeondescent.duckdns.org|${SITE_DOMAIN}|g; s|/var/www/dungeon-descent|${WEB_ROOT}|g" \
+  "${INSTALL_DIR}/server/deploy/Caddyfile" > /etc/caddy/Caddyfile
 
 systemctl enable --now caddy
 systemctl reload caddy || systemctl restart caddy
 
-# 8. Verify local API health & staged static bundle
+# 9. Verify local API health & staged static bundle
 sleep 2
 echo "==> Local API healthcheck:"
 curl -fsS http://127.0.0.1:8787/api/health
@@ -171,5 +163,5 @@ echo " SQLite DB:       ${DATA_DIR}/dungeon_descent.sqlite"
 echo " Auto-sync timer: checks GitHub main every 2 minutes"
 echo "================================================================="
 echo "Make sure:"
-echo "  1) DuckDNS has '${SITE_DOMAIN}' pointing to 129.151.172.132"
+echo "  1) DuckDNS has '${SITE_DOMAIN}' pointing to your VM's public IP"
 echo "  2) Oracle Cloud Console -> VCN -> Security List allows Ingress TCP 80 and TCP 443 from 0.0.0.0/0"

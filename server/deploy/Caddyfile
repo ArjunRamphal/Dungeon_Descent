@@ -1,18 +1,36 @@
 # Single-domain automatic Let's Encrypt HTTPS for Dungeon Descent Web Edition + Global API.
-# Point dungeondescent.duckdns.org -> 129.151.172.132 in DuckDNS (only 1 DuckDNS domain needed!).
+# Point your DuckDNS domain (e.g. dungeondescent.duckdns.org) to your VM's public IP.
 
 dungeondescent.duckdns.org {
     encode zstd gzip
 
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://dungeondescent.duckdns.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        -Server
+    }
+
     # Same-origin Global Leaderboard, Accounts & Cloud Codex API
     handle /api/* {
         reverse_proxy 127.0.0.1:8787 {
+            header_up X-Real-Ip {remote_host}
             header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
         }
     }
 
-    # Long-term caching for static artwork, audio, and text assets
+    # Long-term caching for static artwork, audio, video, and text assets
     handle /assets/* {
+        root * /var/www/dungeon-descent
+        header Cache-Control "public, max-age=604800"
+        file_server
+    }
+
+    handle /media/* {
         root * /var/www/dungeon-descent
         header Cache-Control "public, max-age=604800"
         file_server

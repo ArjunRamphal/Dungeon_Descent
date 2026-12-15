@@ -1,6 +1,8 @@
 // Shared Codex sanitization and monotonic merge rules for Cloud Sync.
 // Guarantees that signing in on any device never overwrites milestones, endings, or bests.
 
+export const MAX_GAUNTLET_RIDDLES = 220;
+
 export function defaultCodex() {
   return {
     unlockedEndingsMask: 0,
@@ -64,8 +66,8 @@ export function sanitizeCodex(raw) {
     totalRiddlesCorrect,
     bestRiddleStreak: clampInt(raw.bestRiddleStreak, 0, 10000),
     fastestVictorySeconds: clampInt(raw.fastestVictorySeconds, 0, 86400),
-    bestGauntletScore: clampInt(raw.bestGauntletScore, 0, 102),
-    bestGauntletStreak: clampInt(raw.bestGauntletStreak, 0, 102),
+    bestGauntletScore: clampInt(raw.bestGauntletScore, 0, MAX_GAUNTLET_RIDDLES),
+    bestGauntletStreak: clampInt(raw.bestGauntletStreak, 0, MAX_GAUNTLET_RIDDLES),
     perfectImpossibleUnlocked: Boolean(raw.perfectImpossibleUnlocked),
     prequelCompleted: Boolean(raw.prequelCompleted),
     prequelCodasMask: clampInt(raw.prequelCodasMask, 0, 7) & 7

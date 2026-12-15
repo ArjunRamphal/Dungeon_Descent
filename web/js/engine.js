@@ -1,5 +1,5 @@
 // Faithful 1:1 port of DungeonRun.cpp game rules, balance tables, boss intents,
-// tactical combat, 102 riddles, seeded Library/Shop shuffling, and 4 branching endings.
+// tactical combat, 220 riddles, seeded Library/Shop shuffling, and 4 branching endings.
 
 import { MT19937, roomChoiceShuffleOrder } from "./rng.js";
 

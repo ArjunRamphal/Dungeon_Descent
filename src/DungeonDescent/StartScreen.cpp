@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
         if (options.assets.empty()) {
 #ifdef DD_EMBED_ASSETS
             dungeon::portable::AssetBundle bundle(dungeon::portable::embeddedAssets());
-            options.assets = bundle.materialize(dungeon::portable::defaultCacheDirectory());
+            options.assets = bundle.materialize(dungeon::portable::defaultCacheDirectory(), verifyAssets);
 #else
             options.assets = findAssets(executableDirectory(argv[0]));
 #endif
@@ -74,7 +74,13 @@ int main(int argc, char** argv) {
         return dungeon::GameApp(std::move(options)).run();
     } catch (const std::exception& error) {
         std::cerr << "Dungeon Descent: " << error.what() << '\n';
-        std::ofstream("DungeonDescent-error.log") << error.what() << '\n';
+        try {
+            const auto logDir = dungeon::Leaderboards::dataDirectory();
+            std::filesystem::create_directories(logDir);
+            std::ofstream(logDir / "DungeonDescent-error.log", std::ios::app) << error.what() << '\n';
+        } catch (...) {
+            std::ofstream("DungeonDescent-error.log", std::ios::app) << error.what() << '\n';
+        }
 #ifdef _WIN32
         if (!quietErrors) MessageBoxA(nullptr, error.what(), "Dungeon Descent / startup error", MB_OK | MB_ICONERROR);
 #endif

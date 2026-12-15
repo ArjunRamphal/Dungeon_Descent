@@ -118,7 +118,7 @@ AssetBundle::AssetBundle(Bytes bytes) : bytes_(bytes) {
     id_ = identity.str();
 }
 
-bool AssetBundle::validCache(const std::filesystem::path& folder) const {
+bool AssetBundle::validCache(const std::filesystem::path& folder, bool verifyHashes) const {
     try {
         const auto status = std::filesystem::symlink_status(folder);
         if (!std::filesystem::is_directory(status) || std::filesystem::is_symlink(status)) return false;
@@ -127,7 +127,26 @@ bool AssetBundle::validCache(const std::filesystem::path& folder) const {
         std::ifstream complete(marker);
         std::string identity;
         if (!std::getline(complete, identity) || identity != id_) return false;
-        for (const auto& entry : entries_) {
+
+        // Read optional v2 per-file mtime manifest (one signed 64-bit tick count per entry in archive order)
+        std::vector<std::int64_t> recordedMtimes;
+        std::string line;
+        if (std::getline(complete, line) && line == "MTIMES_V2") {
+            recordedMtimes.reserve(entries_.size());
+            while (std::getline(complete, line)) {
+                if (line.empty()) continue;
+                try {
+                    recordedMtimes.push_back(std::stoll(line));
+                } catch (...) {
+                    recordedMtimes.clear();
+                    break;
+                }
+            }
+        }
+        const bool hasMtimeManifest = !verifyHashes && recordedMtimes.size() == entries_.size();
+
+        for (std::size_t idx = 0; idx < entries_.size(); ++idx) {
+            const auto& entry = entries_[idx];
             const auto relative = std::filesystem::u8path(entry.name);
             auto parent = folder;
             for (const auto& component : relative.parent_path()) {
@@ -136,19 +155,31 @@ bool AssetBundle::validCache(const std::filesystem::path& folder) const {
             }
             const auto file = folder / relative;
             if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(file)) ||
-                std::filesystem::file_size(file) != entry.size || fileChecksum(file) != entry.checksum) return false;
+                std::filesystem::file_size(file) != entry.size) return false;
+
+            if (hasMtimeManifest) {
+                const auto mtimeTicks = static_cast<std::int64_t>(
+                    std::filesystem::last_write_time(file).time_since_epoch().count());
+                if (mtimeTicks == recordedMtimes[idx]) {
+                    continue; // Fast path: untouched regular file with matching size & mtime
+                }
+            }
+            // Fallback: verify content checksum whenever mtime changed, manifest missing, or full verification requested
+            if (fileChecksum(file) != entry.checksum) return false;
         }
         return true;
     } catch (const std::filesystem::filesystem_error&) { return false; }
       catch (const std::runtime_error&) { return false; }
 }
 
-std::filesystem::path AssetBundle::materialize(const std::filesystem::path& cacheRoot) const {
+std::filesystem::path AssetBundle::materialize(const std::filesystem::path& cacheRoot, bool verifyHashes) const {
     const auto folder = cacheRoot / id_;
     std::filesystem::create_directories(cacheRoot);
     FileLock lock(cacheRoot / (id_ + ".lock"));
-    if (validCache(folder)) return folder;
+    if (validCache(folder, verifyHashes)) return folder;
     Cleanup staging{stagingDirectory(cacheRoot)};
+    std::vector<std::int64_t> mtimes;
+    mtimes.reserve(entries_.size());
     for (const auto& entry : entries_) {
         const auto file = staging.path / std::filesystem::u8path(entry.name);
         std::filesystem::create_directories(file.parent_path());
@@ -164,15 +195,19 @@ std::filesystem::path AssetBundle::materialize(const std::filesystem::path& cach
         }
         output.close();
         if (!output || checksum != entry.checksum) throw std::runtime_error("Embedded game file checksum failed: " + entry.name);
+        mtimes.push_back(static_cast<std::int64_t>(
+            std::filesystem::last_write_time(file).time_since_epoch().count()));
     }
     std::ofstream marker(staging.path / ".complete");
-    marker << id_ << '\n'; marker.close();
+    marker << id_ << "\nMTIMES_V2\n";
+    for (const auto tick : mtimes) marker << tick << '\n';
+    marker.close();
     if (!marker) throw std::runtime_error("Cannot finish preparing game assets.");
     std::error_code error;
     if (std::filesystem::exists(std::filesystem::symlink_status(folder))) std::filesystem::remove_all(folder);
     std::filesystem::rename(staging.path, folder, error);
     if (error) {
-        if (validCache(folder)) return folder;
+        if (validCache(folder, verifyHashes)) return folder;
         throw std::filesystem::filesystem_error("Cannot finish preparing game assets", folder, error);
     }
     staging.path.clear();

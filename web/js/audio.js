@@ -65,6 +65,16 @@ export class AudioEngine {
     if (this.narrationAudio) this.narrationAudio.volume = this.targetNarrationGain();
   }
 
+  releaseAudio(el) {
+    if (!el) return;
+    try {
+      el.pause();
+      el.removeAttribute?.("src");
+      el.src = "";
+      el.load?.();
+    } catch {}
+  }
+
   playMusic(filename) {
     if (!filename || typeof Audio === "undefined") return;
     if (this.currentFile === filename && this.currentAudio && !this.currentAudio.paused) return;
@@ -80,7 +90,7 @@ export class AudioEngine {
     next.preload = "auto";
 
     if (this.fadingAudio) {
-      try { this.fadingAudio.pause(); } catch {}
+      this.releaseAudio(this.fadingAudio);
       this.fadingAudio = null;
     }
 
@@ -96,7 +106,7 @@ export class AudioEngine {
       this.startCrossfadeLoop();
     } else {
       if (this.currentAudio) {
-        try { this.currentAudio.pause(); } catch {}
+        this.releaseAudio(this.currentAudio);
       }
       this.currentAudio = next;
       this.fadeProgress = 1;
@@ -115,7 +125,7 @@ export class AudioEngine {
       this.syncVolumes();
       if (this.fadeProgress >= 1) {
         if (this.fadingAudio) {
-          try { this.fadingAudio.pause(); } catch {}
+          this.releaseAudio(this.fadingAudio);
           this.fadingAudio = null;
         }
         this.fadeRaf = null;
@@ -141,10 +151,7 @@ export class AudioEngine {
 
   stopNarration() {
     if (this.narrationAudio) {
-      try {
-        this.narrationAudio.pause();
-        this.narrationAudio.currentTime = 0;
-      } catch {}
+      this.releaseAudio(this.narrationAudio);
       this.narrationAudio = null;
     }
   }

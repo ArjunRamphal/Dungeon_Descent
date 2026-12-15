@@ -4,18 +4,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { defaultCodex, sanitizeCodex, mergeCodex } from "./codex_merge.mjs";
 
-const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
+const scryptAsync = promisify(crypto.scrypt);
+const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1 };
+const SESSION_SLIDING_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14-day idle window
+const SESSION_MAX_TTL_MS = 30 * 24 * 60 * 60 * 1000;     // 30-day absolute cap
 const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,19}$/;
 
-function hashPassword(password, saltHex) {
-  return crypto.scryptSync(password, saltHex, 64, { N: 16384, r: 8, p: 1 }).toString("hex");
+// Precomputed dummy salt/hash so failed logins for unknown usernames perform identical scrypt work (SEC-06).
+const DUMMY_SALT_HEX = "00112233445566778899aabbccddeeff";
+const DUMMY_HASH_HEX = crypto.scryptSync("dungeon-descent-dummy-password", DUMMY_SALT_HEX, 64, SCRYPT_OPTIONS).toString("hex");
+
+async function hashPassword(password, saltHex) {
+  const derived = await scryptAsync(password, saltHex, 64, SCRYPT_OPTIONS);
+  return derived.toString("hex");
 }
 
-function verifyPassword(password, saltHex, storedHashHex) {
-  const derived = Buffer.from(hashPassword(password, saltHex), "hex");
+async function verifyPassword(password, saltHex, storedHashHex) {
+  const derived = await scryptAsync(password, saltHex, 64, SCRYPT_OPTIONS);
   const expected = Buffer.from(storedHashHex, "hex");
   if (derived.length !== expected.length) return false;
   return crypto.timingSafeEqual(derived, expected);
@@ -60,12 +69,12 @@ function sanitizeRunStats(raw) {
     return Math.round(Math.max(lo, Math.min(hi, n)) * 100) / 100;
   };
   const statsArr = Array.isArray(raw.stats) && raw.stats.length === 6
-    ? raw.stats.map((v) => clampFloat(v, 0, 10000, 0))
+    ? raw.stats.map((v, idx) => clampFloat(v, 0, idx === 4 ? 1000 : 600, 0))
     : [0, 0, 0, 0, 0, 0];
   const bdRaw = raw.scoreBreakdown && typeof raw.scoreBreakdown === "object" ? raw.scoreBreakdown : {};
-  const battlesFought = clampInt(raw.battlesFought, 0, 30, 0);
+  const battlesFought = clampInt(raw.battlesFought, 0, 12, 0);
   const battlesWon = clampInt(raw.battlesWon, 0, battlesFought, 0);
-  const riddlesAnswered = clampInt(raw.riddlesAnswered, 0, 40, 0);
+  const riddlesAnswered = clampInt(raw.riddlesAnswered, 0, 24, 0);
   const riddlesCorrect = clampInt(raw.riddlesCorrect, 0, riddlesAnswered, 0);
   const firstBiome = raw.firstBiome === null || raw.firstBiome === undefined ? -1 : clampInt(raw.firstBiome, -1, 4, -1);
   const secondBiome = raw.secondBiome === null || raw.secondBiome === undefined ? -1 : clampInt(raw.secondBiome, -1, 4, -1);
@@ -76,19 +85,57 @@ function sanitizeRunStats(raw) {
     battlesFought,
     riddlesCorrect,
     riddlesAnswered,
-    bestRiddleStreak: clampInt(raw.bestRiddleStreak, 0, 40, 0),
+    bestRiddleStreak: clampInt(raw.bestRiddleStreak, 0, riddlesCorrect, 0),
     reputation: clampInt(raw.reputation, 0, 9, 0),
-    strikesLeftover: clampInt(raw.strikesLeftover, 0, 1000, 0),
+    strikesLeftover: clampInt(raw.strikesLeftover, 0, 600, 0),
     classAbilitiesUsed: clampInt(raw.classAbilitiesUsed, 0, 50, 0),
     firstBiome,
     secondBiome,
     scoreBreakdown: {
-      statsPoints: clampInt(bdRaw.statsPoints, 0, 50000, 0),
-      healthPoints: clampInt(bdRaw.healthPoints, 0, 50000, 0),
-      strikesPoints: clampInt(bdRaw.strikesPoints, 0, 50000, 0),
-      timePoints: clampInt(bdRaw.timePoints, 0, 50000, 0)
+      statsPoints: clampInt(bdRaw.statsPoints, 0, 15000, 0),
+      healthPoints: clampInt(bdRaw.healthPoints, 0, 10000, 0),
+      strikesPoints: clampInt(bdRaw.strikesPoints, 0, 6000, 0),
+      timePoints: clampInt(bdRaw.timePoints, 0, 3600, 0)
     }
   };
+}
+
+function validateScoreAndRunStats(score, ending, durationSeconds, runStats) {
+  if (!runStats) return;
+
+  // Recompute expected score breakdown directly from hero attributes, strikes leftover, and duration
+  let nonHealthStats = 0;
+  for (let i = 0; i < 6; i++) {
+    if (i === 4) continue;
+    nonHealthStats += Math.max(0, Math.trunc(runStats.stats[i] || 0));
+  }
+  const expectedStatsPoints = nonHealthStats * 5;
+  const expectedHealthPoints = Math.max(0, Math.trunc(runStats.stats[4] || 0)) * 10;
+  const expectedStrikesPoints = Math.max(0, Math.trunc(runStats.strikesLeftover || 0)) * 10;
+  const victorious = ending !== 0 && ending !== 3;
+  const expectedTimePoints = victorious ? Math.max(0, 1800 - Math.trunc(durationSeconds)) * 2 : 0;
+  const expectedTotal = expectedStatsPoints + expectedHealthPoints + expectedStrikesPoints + expectedTimePoints;
+
+  const bd = runStats.scoreBreakdown;
+  if (
+    bd.statsPoints !== expectedStatsPoints ||
+    bd.healthPoints !== expectedHealthPoints ||
+    bd.strikesPoints !== expectedStrikesPoints ||
+    bd.timePoints !== expectedTimePoints ||
+    score !== expectedTotal
+  ) {
+    throw Object.assign(new Error("Submitted score does not match run breakdown."), { status: 400 });
+  }
+
+  // Ending invariants
+  if (ending >= 1 && ending <= 4 && runStats.floorReached < 3) {
+    throw Object.assign(new Error("Floor 3 must be reached to record a campaign ending."), { status: 400 });
+  }
+  if (ending === 4) {
+    if (runStats.battlesWon !== 9 || runStats.riddlesCorrect !== 24 || runStats.reputation !== 9) {
+      throw Object.assign(new Error("Perfect ending requires 9/9 battles, 24/24 riddles, and 9/9 reputation."), { status: 400 });
+    }
+  }
 }
 
 function parseRunStats(jsonText) {
@@ -128,6 +175,7 @@ export class GameDatabase {
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         created_at INTEGER NOT NULL,
         expires_at INTEGER NOT NULL,
+        max_expires_at INTEGER NOT NULL,
         last_seen_at INTEGER NOT NULL
       );
 
@@ -147,6 +195,8 @@ export class GameDatabase {
 
       CREATE INDEX IF NOT EXISTS idx_lb_rank
         ON leaderboard_entries(difficulty, score DESC, duration_seconds ASC, created_at ASC);
+      CREATE INDEX IF NOT EXISTS idx_lb_all_rank
+        ON leaderboard_entries(score DESC, duration_seconds ASC, created_at ASC, id ASC);
       CREATE INDEX IF NOT EXISTS idx_lb_user
         ON leaderboard_entries(user_id, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_sessions_user
@@ -155,10 +205,15 @@ export class GameDatabase {
         ON sessions(expires_at);
     `);
 
-    // Non-destructive migration for existing databases created prior to run_stats_json.
+    // Non-destructive migrations for existing databases
     const lbCols = this.db.prepare("PRAGMA table_info(leaderboard_entries)").all();
     if (!lbCols.some((c) => c.name === "run_stats_json")) {
       this.db.exec("ALTER TABLE leaderboard_entries ADD COLUMN run_stats_json TEXT");
+    }
+    const sessCols = this.db.prepare("PRAGMA table_info(sessions)").all();
+    if (!sessCols.some((c) => c.name === "max_expires_at")) {
+      this.db.exec("ALTER TABLE sessions ADD COLUMN max_expires_at INTEGER");
+      this.db.prepare("UPDATE sessions SET max_expires_at = created_at + ? WHERE max_expires_at IS NULL").run(SESSION_MAX_TTL_MS);
     }
 
     this.stmts = {
@@ -170,18 +225,20 @@ export class GameDatabase {
       `),
       updateCodex: this.db.prepare("UPDATE users SET codex_json = ?, updated_at = ? WHERE id = ?"),
       insertSession: this.db.prepare(`
-        INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen_at)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO sessions (token_hash, user_id, created_at, expires_at, max_expires_at, last_seen_at)
+        VALUES (?, ?, ?, ?, ?, ?)
       `),
       findSession: this.db.prepare(`
-        SELECT s.token_hash, s.expires_at, u.id, u.username, u.codex_json, u.created_at
+        SELECT s.token_hash, s.created_at AS session_created_at, s.expires_at, s.max_expires_at,
+               u.id, u.username, u.codex_json, u.created_at
         FROM sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = ?
       `),
       touchSession: this.db.prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE token_hash = ?"),
       deleteSession: this.db.prepare("DELETE FROM sessions WHERE token_hash = ?"),
-      purgeExpiredSessions: this.db.prepare("DELETE FROM sessions WHERE expires_at < ?"),
+      deleteUserSessions: this.db.prepare("DELETE FROM sessions WHERE user_id = ?"),
+      purgeExpiredSessions: this.db.prepare("DELETE FROM sessions WHERE expires_at < ? OR (max_expires_at IS NOT NULL AND max_expires_at < ?)"),
       findRecentDuplicate: this.db.prepare(`
         SELECT id FROM leaderboard_entries
         WHERE user_id = ? AND difficulty = ? AND score = ? AND hero = ? AND ending = ? AND seed = ? AND duration_seconds = ? AND created_at > ?
@@ -220,18 +277,21 @@ export class GameDatabase {
   }
 
   purgeExpiredSessions() {
-    this.stmts.purgeExpiredSessions.run(Date.now());
+    const now = Date.now();
+    this.stmts.purgeExpiredSessions.run(now, now);
   }
 
   createSession(userId) {
     const token = crypto.randomBytes(32).toString("base64url");
     const tokenHash = hashToken(token);
     const now = Date.now();
-    this.stmts.insertSession.run(tokenHash, userId, now, now + SESSION_TTL_MS, now);
+    this.stmts.insertSession.run(
+      tokenHash, userId, now, now + SESSION_SLIDING_TTL_MS, now + SESSION_MAX_TTL_MS, now
+    );
     return token;
   }
 
-  register(usernameRaw, passwordRaw, localCodexRaw = null) {
+  async register(usernameRaw, passwordRaw, localCodexRaw = null) {
     const username = validateUsername(usernameRaw);
     const password = validatePassword(passwordRaw);
     const lower = username.toLowerCase();
@@ -241,13 +301,21 @@ export class GameDatabase {
     }
 
     const salt = crypto.randomBytes(16).toString("hex");
-    const hash = hashPassword(password, salt);
+    const hash = await hashPassword(password, salt);
     const codex = localCodexRaw ? sanitizeCodex(localCodexRaw) : defaultCodex();
     const now = Date.now();
 
-    const info = this.stmts.insertUser.run(
-      username, lower, salt, hash, JSON.stringify(codex), now, now
-    );
+    let info;
+    try {
+      info = this.stmts.insertUser.run(
+        username, lower, salt, hash, JSON.stringify(codex), now, now
+      );
+    } catch (err) {
+      if (String(err?.message || "").includes("UNIQUE")) {
+        throw Object.assign(new Error("That username is already taken."), { status: 409 });
+      }
+      throw err;
+    }
     const userId = Number(info.lastInsertRowid);
     const token = this.createSession(userId);
     return {
@@ -257,7 +325,7 @@ export class GameDatabase {
     };
   }
 
-  login(usernameRaw, passwordRaw, localCodexRaw = null) {
+  async login(usernameRaw, passwordRaw, localCodexRaw = null) {
     const username = String(usernameRaw ?? "").trim();
     const password = String(passwordRaw ?? "");
     if (!username || !password) {
@@ -265,7 +333,11 @@ export class GameDatabase {
     }
 
     const row = this.stmts.findUserByLower.get(username.toLowerCase());
-    if (!row || !verifyPassword(password, row.password_salt, row.password_hash)) {
+    // Always perform scrypt verification even if the username doesn't exist to prevent timing enumeration.
+    const valid = row
+      ? await verifyPassword(password, row.password_salt, row.password_hash)
+      : (await verifyPassword(password, DUMMY_SALT_HEX, DUMMY_HASH_HEX), false);
+    if (!row || !valid) {
       throw Object.assign(new Error("Invalid username or password."), { status: 401 });
     }
 
@@ -289,11 +361,13 @@ export class GameDatabase {
     const row = this.stmts.findSession.get(tokenHash);
     if (!row) return null;
     const now = Date.now();
-    if (Number(row.expires_at) < now) {
+    const maxExp = row.max_expires_at ? Number(row.max_expires_at) : (Number(row.session_created_at) + SESSION_MAX_TTL_MS);
+    if (Number(row.expires_at) < now || maxExp < now) {
       this.stmts.deleteSession.run(tokenHash);
       return null;
     }
-    this.stmts.touchSession.run(now, now + SESSION_TTL_MS, tokenHash);
+    const nextExp = Math.min(now + SESSION_SLIDING_TTL_MS, maxExp);
+    this.stmts.touchSession.run(now, nextExp, tokenHash);
     return {
       tokenHash,
       user: { id: Number(row.id), username: row.username, createdAt: Number(row.created_at) },
@@ -304,6 +378,11 @@ export class GameDatabase {
   logout(token) {
     if (!token) return;
     this.stmts.deleteSession.run(hashToken(token));
+  }
+
+  logoutAll(userId) {
+    if (!Number.isInteger(userId)) return;
+    this.stmts.deleteUserSessions.run(userId);
   }
 
   syncCodex(userId, incomingCodexRaw) {
@@ -326,7 +405,7 @@ export class GameDatabase {
     if (!Number.isInteger(difficulty) || difficulty < 0 || difficulty > 3) {
       throw Object.assign(new Error("Invalid difficulty."), { status: 400 });
     }
-    if (!Number.isFinite(score) || score < 0 || score > 50000) {
+    if (!Number.isFinite(score) || score < 0 || score > 25000) {
       throw Object.assign(new Error("Invalid score."), { status: 400 });
     }
     if (!Number.isInteger(hero) || hero < 0 || hero > 3) {
@@ -340,6 +419,7 @@ export class GameDatabase {
     }
 
     const runStats = sanitizeRunStats(payload?.runStats);
+    validateScoreAndRunStats(score, ending, durationSeconds, runStats);
     const runStatsJson = runStats ? JSON.stringify(runStats) : null;
 
     const now = Date.now();

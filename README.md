@@ -92,7 +92,9 @@ The desktop client is native C++17 / SFML 3.0.0. For CMake, Linux, tests, asset 
 
 Timed descent riddles cannot be paused. Pause, save & quit, discard-to-menu, settings, map and hero-lore controls are disabled while a dungeon riddle countdown runs; switching windows or opening the quit confirmation does not stop it. (Standalone **Riddle Gauntlet** runs can be paused and saved to resume later.)
 
-After reading an ending, **View your journey** (or `Esc`) opens your final results and multi-factor score breakdown alongside the leaderboard. On Desktop, type **three letters**, use **Backspace** to edit, and press **Enter** to save (or `Esc` to skip). On Web, sign in to post globally under your username or save locally as a guest. Click any saved run on the leaderboard anytime afterward to revisit its full statistics. See [leaderboards](docs/LEADERBOARDS.md) for storage, filtering, seed replay, and ranking details.
+After reading an ending, **View your journey** (or `Esc`) opens your final results and multi-factor score breakdown alongside the leaderboard. On Desktop, type **three letters**, use **Backspace** to edit, and press **Enter** to save (or `Esc` to skip). On Web, sign in to post globally under your username or save locally as a guest. Click any saved run on the leaderboard (or navigate with `Tab` and press `Enter` on **Stats**) anytime afterward to revisit its full statistics. See [leaderboards](docs/LEADERBOARDS.md) for storage, filtering, seed replay, and ranking details.
+
+**Accessibility:** Both Desktop and Web Editions support **Reduced Motion** (disabling candle flicker, animated menus, screen shake, and combat flashes, auto-detected from OS preferences on Web) and full keyboard navigation including leaderboard Run Stats inspection. Players using screen readers or assistive technologies are encouraged to use the **Web Edition**, which includes WCAG 2.1 AA contrast, modal focus trapping, ARIA progress/status announcements, a skip-to-content link, and an option in Settings to disable single-key shortcuts.
 
 ## Repository layout
 

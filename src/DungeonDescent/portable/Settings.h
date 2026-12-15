@@ -10,6 +10,7 @@ struct UserSettings {
     int narrationVolume = 60;  // 0..100
     bool muted = false;
     bool fullscreen = true;
+    bool reducedMotion = false;
 };
 
 // Atomic, file-locked persistent user settings store (settings.cfg in data directory).

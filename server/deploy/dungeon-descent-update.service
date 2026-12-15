@@ -5,4 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+User=dungeondescent
+Group=dungeondescent
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/dungeon-descent /var/www/dungeon-descent
 ExecStart=/opt/dungeon-descent/server/deploy/update_from_github.sh

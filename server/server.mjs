@@ -27,10 +27,39 @@ const STATIC_MIME = {
   ".woff2": "font/woff2",
   ".ogg": "audio/ogg",
   ".mp3": "audio/mpeg",
-  ".wav": "audio/wav"
+  ".wav": "audio/wav",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm"
 };
 
-function serveStaticFile(req, res, staticRoot, pathname) {
+const SESSION_COOKIE_NAME = "dd_session";
+const SESSION_COOKIE_MAX_AGE_SEC = 30 * 24 * 60 * 60; // 30 days
+const STATIC_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "media-src 'self'",
+  "connect-src 'self' https://dungeondescent.duckdns.org",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join("; ");
+
+function pipeFileSafely(stream, res) {
+  stream.on("error", () => {
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Internal Server Error");
+    } else if (!res.writableEnded) {
+      res.destroy();
+    }
+  });
+  stream.pipe(res);
+}
+
+async function serveStaticFile(req, res, staticRoot, pathname) {
   let decoded;
   try {
     decoded = decodeURIComponent(pathname);
@@ -50,7 +79,7 @@ function serveStaticFile(req, res, staticRoot, pathname) {
 
   let stat;
   try {
-    stat = fs.statSync(fullPath);
+    stat = await fs.promises.stat(fullPath);
   } catch {
     res.writeHead(404);
     res.end("Not Found");
@@ -64,14 +93,32 @@ function serveStaticFile(req, res, staticRoot, pathname) {
 
   const ext = path.extname(fullPath).toLowerCase();
   const contentType = STATIC_MIME[ext] || "application/octet-stream";
-  const cacheControl = rel.startsWith("assets/") ? "public, max-age=604800" : "no-cache";
+  const cacheControl = (rel.startsWith("assets/") || rel.startsWith("media/"))
+    ? "public, max-age=604800"
+    : "no-cache";
   const size = stat.size;
+  const etag = `W/"${size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+  const lastModified = stat.mtime.toUTCString();
   const range = req.headers.range;
 
   res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (ext === ".html") {
+    res.setHeader("Content-Security-Policy", STATIC_CSP);
+  }
   res.setHeader("Accept-Ranges", "bytes");
   res.setHeader("Cache-Control", cacheControl);
+  res.setHeader("ETag", etag);
+  res.setHeader("Last-Modified", lastModified);
   res.setHeader("Content-Type", contentType);
+
+  if (!range && req.headers["if-none-match"] === etag) {
+    res.writeHead(304);
+    res.end();
+    return true;
+  }
 
   if (range && /^bytes=\d*-\d*$/.test(range)) {
     const [startStr, endStr] = range.replace(/^bytes=/, "").split("-");
@@ -90,7 +137,7 @@ function serveStaticFile(req, res, staticRoot, pathname) {
       res.end();
       return true;
     }
-    fs.createReadStream(fullPath, { start, end }).pipe(res);
+    pipeFileSafely(fs.createReadStream(fullPath, { start, end }), res);
     return true;
   }
 
@@ -99,21 +146,28 @@ function serveStaticFile(req, res, staticRoot, pathname) {
     res.end();
     return true;
   }
-  fs.createReadStream(fullPath).pipe(res);
+  pipeFileSafely(fs.createReadStream(fullPath), res);
   return true;
 }
 
 class RateLimiter {
-  constructor() {
+  constructor(maxBuckets = 10_000) {
     this.buckets = new Map();
+    this.maxBuckets = maxBuckets;
     this.lastSweep = Date.now();
   }
 
   check(key, limit, windowMs) {
     const now = Date.now();
-    if (now - this.lastSweep > 60_000) {
+    if (now - this.lastSweep > 60_000 || this.buckets.size >= this.maxBuckets) {
       for (const [k, b] of this.buckets) {
         if (b.resetAt <= now) this.buckets.delete(k);
+      }
+      // Hard cap prevents unbounded memory growth under distributed floods
+      while (this.buckets.size >= this.maxBuckets) {
+        const oldestKey = this.buckets.keys().next().value;
+        if (oldestKey === undefined) break;
+        this.buckets.delete(oldestKey);
       }
       this.lastSweep = now;
     }
@@ -132,15 +186,20 @@ class RateLimiter {
 }
 
 function parseAllowedOrigins(envVal) {
-  const raw = envVal || [
+  const isProd = process.env.NODE_ENV === "production";
+  const defaults = [
     "https://dungeondescent.duckdns.org",
-    "http://dungeondescent.duckdns.org",
-    "https://arjunramphal.github.io",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173"
-  ].join(",");
+    "https://arjunramphal.github.io"
+  ];
+  if (!isProd || process.env.ALLOW_LOCALHOST_CORS === "1") {
+    defaults.push(
+      "http://localhost:8000",
+      "http://127.0.0.1:8000",
+      "http://localhost:5173",
+      "http://127.0.0.1:5173"
+    );
+  }
+  const raw = envVal || defaults.join(",");
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }
 
@@ -148,26 +207,92 @@ function isOriginAllowed(origin, allowed) {
   if (!origin) return false;
   if (allowed.includes("*")) return true;
   if (allowed.includes(origin)) return true;
-  // Allow any localhost / 127.0.0.1 dev port if localhost is enabled
-  if (allowed.some((o) => o.startsWith("http://localhost") || o.startsWith("http://127.0.0.1"))) {
+  // Allow arbitrary localhost/127.0.0.1 dev ports only outside production (or when explicitly enabled)
+  const allowDevLocalhost = process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCALHOST_CORS === "1";
+  if (allowDevLocalhost && allowed.some((o) => o.startsWith("http://localhost") || o.startsWith("http://127.0.0.1"))) {
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
   }
   return false;
 }
 
-function getClientIp(req) {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim()) {
-    return xff.split(",")[0].trim();
-  }
-  return req.socket?.remoteAddress || "unknown";
+function isLoopbackAddress(addr) {
+  if (!addr) return false;
+  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
 }
 
-function getBearerToken(req) {
+function getClientIp(req) {
+  const remote = req.socket?.remoteAddress || "unknown";
+  // Only trust reverse-proxy IP headers when the TCP peer is local loopback (Caddy on 127.0.0.1)
+  if (isLoopbackAddress(remote)) {
+    const realIp = req.headers["x-real-ip"];
+    if (typeof realIp === "string" && realIp.trim()) {
+      return realIp.trim();
+    }
+    const xff = req.headers["x-forwarded-for"];
+    if (typeof xff === "string" && xff.trim()) {
+      const parts = xff.split(",").map((p) => p.trim()).filter(Boolean);
+      if (parts.length > 0) return parts[parts.length - 1];
+    }
+  }
+  return remote;
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie;
+  const out = {};
+  if (typeof header !== "string" || !header) return out;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = v;
+  }
+  return out;
+}
+
+function getSessionToken(req) {
+  const cookies = parseCookies(req);
+  if (cookies[SESSION_COOKIE_NAME]) {
+    return cookies[SESSION_COOKIE_NAME];
+  }
   const auth = req.headers.authorization;
   if (typeof auth !== "string") return null;
   const match = /^Bearer\s+(.+)$/i.exec(auth.trim());
   return match ? match[1].trim() : null;
+}
+
+function isSecureRequest(req) {
+  if (req.socket?.encrypted) return true;
+  if (isLoopbackAddress(req.socket?.remoteAddress)) {
+    const proto = String(req.headers["x-forwarded-proto"] || "").toLowerCase();
+    if (proto === "https") return true;
+  }
+  return false;
+}
+
+function setSessionCookie(req, res, token) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${token}`,
+    "Path=/api",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${SESSION_COOKIE_MAX_AGE_SEC}`
+  ];
+  if (isSecureRequest(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
+}
+
+function clearSessionCookie(req, res) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    "Path=/api",
+    "HttpOnly",
+    "SameSite=Lax",
+    "Max-Age=0"
+  ];
+  if (isSecureRequest(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
 }
 
 async function readJsonBody(req) {
@@ -208,6 +333,7 @@ export function createApiServer({
     const origin = req.headers.origin;
     if (origin && isOriginAllowed(origin, allowedOrigins)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Vary", "Origin");
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -216,6 +342,7 @@ export function createApiServer({
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (noStore) res.setHeader("Cache-Control", "no-store");
   }
 
@@ -279,7 +406,8 @@ export function createApiServer({
           }
         }
         const body = await readJsonBody(req);
-        const result = db.register(body.username, body.password, body.localCodex);
+        const result = await db.register(body.username, body.password, body.localCodex);
+        setSessionCookie(req, res, result.token);
         return sendJson(req, res, 201, result, true);
       }
 
@@ -293,27 +421,38 @@ export function createApiServer({
           }
         }
         const body = await readJsonBody(req);
-        const result = db.login(body.username, body.password, body.localCodex);
+        const result = await db.login(body.username, body.password, body.localCodex);
+        setSessionCookie(req, res, result.token);
         return sendJson(req, res, 200, result, true);
       }
 
       // POST /api/auth/logout
       if (method === "POST" && pathname === "/api/auth/logout") {
-        const token = getBearerToken(req);
+        const token = getSessionToken(req);
         if (token) db.logout(token);
+        clearSessionCookie(req, res);
+        return sendJson(req, res, 200, { ok: true }, true);
+      }
+
+      // POST /api/auth/logout-all
+      if (method === "POST" && pathname === "/api/auth/logout-all") {
+        const auth = db.authenticate(getSessionToken(req));
+        if (!auth) return sendJson(req, res, 401, { error: "Not signed in." }, true);
+        db.logoutAll(auth.user.id);
+        clearSessionCookie(req, res);
         return sendJson(req, res, 200, { ok: true }, true);
       }
 
       // GET /api/auth/me
       if (method === "GET" && pathname === "/api/auth/me") {
-        const auth = db.authenticate(getBearerToken(req));
+        const auth = db.authenticate(getSessionToken(req));
         if (!auth) return sendJson(req, res, 401, { error: "Not signed in." }, true);
         return sendJson(req, res, 200, { user: auth.user, codex: auth.codex }, true);
       }
 
       // PUT /api/codex
       if (method === "PUT" && pathname === "/api/codex") {
-        const auth = db.authenticate(getBearerToken(req));
+        const auth = db.authenticate(getSessionToken(req));
         if (!auth) return sendJson(req, res, 401, { error: "Sign in to sync your Codex." }, true);
         const body = await readJsonBody(req);
         const merged = db.syncCodex(auth.user.id, body.codex ?? body);
@@ -325,7 +464,7 @@ export function createApiServer({
         const mineOnly = url.searchParams.get("mine") === "1";
         let filterUserId = null;
         if (mineOnly) {
-          const auth = db.authenticate(getBearerToken(req));
+          const auth = db.authenticate(getSessionToken(req));
           if (!auth) return sendJson(req, res, 401, { error: "Sign in to filter your own runs." }, true);
           filterUserId = auth.user.id;
         }
@@ -349,7 +488,7 @@ export function createApiServer({
             return sendJson(req, res, 429, { error: "Too many score submissions. Please wait." }, true);
           }
         }
-        const auth = db.authenticate(getBearerToken(req));
+        const auth = db.authenticate(getSessionToken(req));
         if (!auth) return sendJson(req, res, 401, { error: "Sign in to post scores to the Global Leaderboard." }, true);
         const body = await readJsonBody(req);
         const result = db.submitScore(auth.user, body);
@@ -366,6 +505,11 @@ export function createApiServer({
       return sendJson(req, res, status, { error: message }, true);
     }
   });
+
+  // Explicit HTTP timeout hardening against slow-loris / stalled connections (SEC-07)
+  server.headersTimeout = 15_000;
+  server.requestTimeout = 30_000;
+  server.keepAliveTimeout = 10_000;
 
   server.on("close", () => {
     clearInterval(purgeTimer);

@@ -1,4 +1,4 @@
-// Asset loader for textfiles and 102 original riddles (works in browser via fetch and in Node via injected reader).
+// Asset loader for textfiles and 220 original riddles (works in browser via single text-bundle.json or fetch, and in Node via injected reader).
 
 const STORY_FILES = [
   "textfiles/introduction/introduction.txt",
@@ -75,6 +75,8 @@ const RIDDLE_FILES = [
   "textfiles/riddles/3/HardRiddles.txt"
 ];
 
+export const ALL_TEXT_FILES = [...RIDDLE_FILES, ...STORY_FILES];
+
 function cleanText(raw) {
   let text = String(raw).replace(/\r/g, "");
   if (text.startsWith("\uFEFF")) text = text.slice(1);
@@ -143,24 +145,51 @@ export class AssetStore {
     return cleanText(await resp.text());
   }
 
+  async tryLoadTextBundle() {
+    if (this.customReader || typeof fetch !== "function") return false;
+    try {
+      const bundleUrl = this.baseUrl.endsWith("/assets")
+        ? `${this.baseUrl.slice(0, -"/assets".length)}/text-bundle.json`
+        : "./text-bundle.json";
+      const resp = await fetch(bundleUrl);
+      if (!resp.ok) return false;
+      const data = await resp.json();
+      if (!data || typeof data.files !== "object") return false;
+      for (const rel of ALL_TEXT_FILES) {
+        if (typeof data.files[rel] !== "string") return false;
+      }
+      for (const rel of ALL_TEXT_FILES) {
+        this.texts.set(rel, cleanText(data.files[rel]));
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async preloadAll(onProgress = null) {
-    const allFiles = [...RIDDLE_FILES, ...STORY_FILES];
-    let loaded = 0;
-    const total = allFiles.length;
+    const allFiles = ALL_TEXT_FILES;
+    const bundled = await this.tryLoadTextBundle();
+    if (bundled) {
+      if (onProgress) onProgress(1);
+    } else {
+      let loaded = 0;
+      const total = allFiles.length;
 
-    const loadBatch = async (paths) => {
-      await Promise.all(paths.map(async (rel) => {
-        const txt = await this.readRaw(rel);
-        this.texts.set(rel, txt);
-        loaded++;
-        if (onProgress) onProgress(loaded / total);
-      }));
-    };
+      const loadBatch = async (paths) => {
+        await Promise.all(paths.map(async (rel) => {
+          const txt = await this.readRaw(rel);
+          this.texts.set(rel, txt);
+          loaded++;
+          if (onProgress) onProgress(loaded / total);
+        }));
+      };
 
-    // Load in gentle chunks to avoid saturating browser connection pools
-    const chunkSize = 12;
-    for (let i = 0; i < allFiles.length; i += chunkSize) {
-      await loadBatch(allFiles.slice(i, i + chunkSize));
+      // Load in gentle chunks to avoid saturating browser connection pools
+      const chunkSize = 12;
+      for (let i = 0; i < allFiles.length; i += chunkSize) {
+        await loadBatch(allFiles.slice(i, i + chunkSize));
+      }
     }
 
     for (let tier = 0; tier < 3; tier++) {

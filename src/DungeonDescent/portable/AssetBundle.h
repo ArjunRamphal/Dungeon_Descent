@@ -20,9 +20,9 @@ public:
     explicit AssetBundle(Bytes bytes);
     const std::vector<Entry>& entries() const { return entries_; }
     const std::string& id() const { return id_; }
-    std::filesystem::path materialize(const std::filesystem::path& cacheRoot) const;
+    std::filesystem::path materialize(const std::filesystem::path& cacheRoot, bool verifyHashes = false) const;
 private:
-    bool validCache(const std::filesystem::path& folder) const;
+    bool validCache(const std::filesystem::path& folder, bool verifyHashes) const;
     Bytes bytes_;
     std::vector<Entry> entries_;
     std::string id_;

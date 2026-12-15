@@ -8,11 +8,10 @@ Lightweight, zero-dependency Node.js 22+ API server (`node:http`, `node:crypto`,
 - **Auto-Updates:** A lightweight `systemd` timer (`dungeon-descent-update.timer`) checks GitHub `main` every 2 minutes and automatically updates static files (and restarts the API only when `server/` changes).
 - **Tiny Footprint:** ~35 MB RAM total, zero npm dependencies, built-in IP rate limiting.
 
-## 3-Step Oracle VM Setup (`129.151.172.132`)
+## 3-Step Oracle VM Setup
 
 ### 1. Point `dungeondescent.duckdns.org` to Your Oracle VM
-Log in to [duckdns.org](https://www.duckdns.org) and update your existing `dungeondescent` domain IPv4 address to:
-- **`129.151.172.132`**
+Log in to [duckdns.org](https://www.duckdns.org) and update your `dungeondescent` domain IPv4 address to your VM's public IP address.
 
 *(Only 1 DuckDNS domain needed — no second domain required!)*
 
@@ -23,11 +22,12 @@ In the Oracle Cloud Console:
    - Source CIDR: `0.0.0.0/0`, IP Protocol: `TCP`, Destination Port Range: `80`
    - Source CIDR: `0.0.0.0/0`, IP Protocol: `TCP`, Destination Port Range: `443`
 
-### 3. Run the One-Command Installer on Your Oracle VM
-SSH into `129.151.172.132` and run:
+### 3. Run the Installer on Your Oracle VM
+SSH into your Oracle VM, clone the repository, inspect `install_oracle_vm.sh`, and run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ArjunRamphal/Dungeon_Descent/main/server/deploy/install_oracle_vm.sh | sudo bash
+git clone --depth 1 https://github.com/ArjunRamphal/Dungeon_Descent.git /tmp/dd-setup
+SITE_DOMAIN=dungeondescent.duckdns.org sudo -E bash /tmp/dd-setup/server/deploy/install_oracle_vm.sh
 ```
 
 Verify from your PC or phone:

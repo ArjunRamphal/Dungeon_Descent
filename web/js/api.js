@@ -6,25 +6,41 @@ const API_OVERRIDE_KEY = "dungeon_descent_api_override_v1";
 const DEFAULT_API_BASE = "https://dungeondescent.duckdns.org";
 const REQUEST_TIMEOUT_MS = 7000;
 
+function isLoopbackHost(hostname) {
+  const h = (hostname || "").toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+}
+
+function isLoopbackApiUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    return (u.protocol === "http:" || u.protocol === "https:") && isLoopbackHost(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function resolveApiBase() {
   if (typeof window === "undefined") return DEFAULT_API_BASE;
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const paramApi = params.get("api");
-    if (paramApi && /^https?:\/\//i.test(paramApi.trim())) {
-      const cleaned = paramApi.trim().replace(/\/+$/, "");
-      window.sessionStorage?.setItem(API_OVERRIDE_KEY, cleaned);
-      return cleaned;
-    }
-    const stored = window.sessionStorage?.getItem(API_OVERRIDE_KEY);
-    if (stored && /^https?:\/\//i.test(stored)) {
-      return stored.replace(/\/+$/, "");
-    }
-  } catch {}
-  if (typeof window.DUNGEON_API_BASE === "string" && window.DUNGEON_API_BASE.trim()) {
-    return window.DUNGEON_API_BASE.trim().replace(/\/+$/, "");
-  }
   const host = (window.location?.hostname || "").toLowerCase();
+
+  // Only permit ?api= overrides during local development pointing strictly to loopback (SEC-01)
+  if (isLoopbackHost(host)) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const paramApi = params.get("api");
+      if (paramApi && isLoopbackApiUrl(paramApi.trim())) {
+        const cleaned = paramApi.trim().replace(/\/+$/, "");
+        window.sessionStorage?.setItem(API_OVERRIDE_KEY, cleaned);
+        return cleaned;
+      }
+      const stored = window.sessionStorage?.getItem(API_OVERRIDE_KEY);
+      if (stored && isLoopbackApiUrl(stored)) {
+        return stored.replace(/\/+$/, "");
+      }
+    } catch {}
+  }
+
   // When hosted directly on the Oracle VM (dungeondescent.duckdns.org), call same-origin /api/*
   if (host === "dungeondescent.duckdns.org" || host.endsWith(".dungeondescent.duckdns.org")) {
     return "";
@@ -34,7 +50,8 @@ function resolveApiBase() {
 
 export class GameApiClient {
   constructor(baseUrl = null, customStorage = null) {
-    this.baseUrl = (baseUrl || resolveApiBase()).replace(/\/+$/, "");
+    this.baseUrl = (baseUrl !== null ? baseUrl : resolveApiBase()).replace(/\/+$/, "");
+    this.sameOrigin = this.baseUrl === "";
     this.storage = customStorage || (typeof window !== "undefined" ? window.localStorage : null);
     this.session = this.loadSession();
     this.online = null; // null = unknown, true = reachable, false = unreachable
@@ -47,8 +64,14 @@ export class GameApiClient {
       const raw = this.storage.getItem(AUTH_STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.token === "string" && parsed.user && typeof parsed.user.username === "string") {
-        return { token: parsed.token, user: parsed.user };
+      if (parsed && parsed.user && typeof parsed.user.username === "string") {
+        // On same-origin, HttpOnly cookie holds the session secret; omit bearer token from storage
+        if (this.sameOrigin) {
+          return { token: typeof parsed.token === "string" ? parsed.token : null, user: parsed.user, cookieAuth: true };
+        }
+        if (typeof parsed.token === "string") {
+          return { token: parsed.token, user: parsed.user, cookieAuth: false };
+        }
       }
       return null;
     } catch {
@@ -57,10 +80,18 @@ export class GameApiClient {
   }
 
   saveSession(token, user) {
-    this.session = { token, user };
-    try {
-      this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.session));
-    } catch {}
+    if (this.sameOrigin) {
+      // Do not persist raw bearer token into localStorage when same-origin HttpOnly cookies are active (SEC-05)
+      this.session = { token: null, user, cookieAuth: true };
+      try {
+        this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify({ user, cookieAuth: true }));
+      } catch {}
+    } else {
+      this.session = { token, user, cookieAuth: false };
+      try {
+        this.storage?.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token, user }));
+      } catch {}
+    }
   }
 
   clearSession() {
@@ -71,7 +102,7 @@ export class GameApiClient {
   }
 
   isSignedIn() {
-    return Boolean(this.session && this.session.token && this.session.user);
+    return Boolean(this.session && this.session.user && (this.session.cookieAuth || this.session.token));
   }
 
   getUser() {
@@ -91,6 +122,7 @@ export class GameApiClient {
       const res = await fetch(`${this.baseUrl}${path}`, {
         method,
         headers,
+        credentials: this.sameOrigin ? "same-origin" : "omit",
         body: body !== null ? JSON.stringify(body) : undefined,
         signal: controller.signal
       });
@@ -152,7 +184,7 @@ export class GameApiClient {
 
   async logout() {
     try {
-      if (this.session?.token) {
+      if (this.isSignedIn()) {
         await this.request("/api/auth/logout", { method: "POST", auth: true });
       }
     } catch {
@@ -162,14 +194,31 @@ export class GameApiClient {
     }
   }
 
-  async restoreSession() {
-    if (!this.isSignedIn()) return null;
-    const data = await this.request("/api/auth/me", { method: "GET", auth: true });
-    if (data?.user) {
-      this.saveSession(this.session.token, data.user);
-      this.lastSyncAt = Date.now();
+  async logoutAll() {
+    try {
+      if (this.isSignedIn()) {
+        await this.request("/api/auth/logout-all", { method: "POST", auth: true });
+      }
+    } catch {
+      // Clear local session even if server is temporarily offline
+    } finally {
+      this.clearSession();
     }
-    return data;
+  }
+
+  async restoreSession() {
+    if (!this.isSignedIn() && !this.sameOrigin) return null;
+    try {
+      const data = await this.request("/api/auth/me", { method: "GET", auth: true });
+      if (data?.user) {
+        this.saveSession(this.session?.token || null, data.user);
+        this.lastSyncAt = Date.now();
+      }
+      return data;
+    } catch (err) {
+      if (err?.status === 401 && this.sameOrigin) return null;
+      throw err;
+    }
   }
 
   async syncCodex(localCodex) {

@@ -48,7 +48,14 @@ function escHtml(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isLocalDevHost() {
+  if (typeof window === "undefined") return false;
+  const h = (window.location?.hostname || "").toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
 }
 
 function imageAspectClass() {
@@ -79,6 +86,7 @@ class DungeonWebApp {
   constructor() {
     this.root = document.getElementById("app");
     this.overlayRoot = document.getElementById("overlay-root");
+    this.srAnnouncer = document.getElementById("sr-announcer");
     this.toastRoot = document.getElementById("toast-root");
     this.fadeEl = document.getElementById("screen-fade");
 
@@ -90,7 +98,7 @@ class DungeonWebApp {
     this.prequel = new PrequelRun();
     this.prequelRecordedSerial = 0;
 
-    // Optional URL playtesting flags matching desktop CLI flags (?unlock-prequel=1, ?skip-intro=1)
+    // Optional URL playtesting flags (?unlock-prequel=1 restricted to localhost dev; ?skip-intro=1 allowed anywhere)
     let urlParams = null;
     try {
       urlParams = new URLSearchParams(window.location.search);
@@ -99,24 +107,20 @@ class DungeonWebApp {
       const v = urlParams?.get(key);
       return v === "1" || v === "true" || (v !== null && v === "");
     };
-    this.unlockPrequelParam = flagOn("unlock-prequel");
+    this.unlockPrequelParam = isLocalDevHost() && flagOn("unlock-prequel");
     this.skipIntroParam = flagOn("skip-intro");
 
     this.settings = this.store.loadSettings();
     this.audio.applySettings(this.settings);
+    this.applyReducedMotionClass();
     this.codex = this.store.loadCodex();
     this.leaderboards = this.store.loadLeaderboards();
     this.suspendPreview = this.store.loadSuspendPreview();
 
     this.screen = this.skipIntroParam ? Screen.Menu : Screen.Intro;
     this.overlay = Overlay.None;
+    this.overlayReturnFocus = null;
     this.introPlaying = false;
-    this.introFrame = 1;
-    this.introTimer = 0;
-    this.menuFrame = 1;
-    this.menuTimer = 0;
-    this.menuFrames = [];
-    this.menuFramesPreloading = false;
 
     this.selectedHero = Hero.Warrior;
     this.selectedDifficulty = Difficulty.Easy;
@@ -135,6 +139,7 @@ class DungeonWebApp {
     this.stageShake = false;
     this.stageFlashColor = "";
     this.lastTimerSec = -1;
+    this.lastTimerLabelText = "";
     this.codexRecordedSerial = 0;
 
     // Results & Leaderboard UI state
@@ -177,15 +182,38 @@ class DungeonWebApp {
     this.tickHandle = null;
   }
 
+  isReducedMotion() {
+    if (this.settings?.reducedMotion) return true;
+    return typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  applyReducedMotionClass() {
+    if (typeof document === "undefined") return;
+    document.body.classList.toggle("reduced-motion", this.isReducedMotion());
+  }
+
+  announce(msg) {
+    if (!this.srAnnouncer || !msg) return;
+    this.srAnnouncer.textContent = "";
+    requestAnimationFrame(() => {
+      if (this.srAnnouncer) this.srAnnouncer.textContent = String(msg);
+    });
+  }
+
   prequelAccessible() {
     return isPrequelUnlocked(this.codex) || this.unlockPrequelParam;
   }
 
   async boot() {
     const bar = document.getElementById("loading-bar");
+    const track = bar?.parentElement;
     try {
       await this.assets.preloadAll((ratio) => {
-        if (bar) bar.style.width = `${Math.round(15 + ratio * 85)}%`;
+        const pct = Math.round(15 + ratio * 85);
+        if (bar) bar.style.width = `${pct}%`;
+        if (track) track.setAttribute("aria-valuenow", String(pct));
       });
     } catch (err) {
       this.root.innerHTML = `
@@ -198,36 +226,10 @@ class DungeonWebApp {
       return;
     }
 
-    // Preload all 11 flickering candle intro frames for zero-flicker 10 fps playback
-    this.candleFrames = Array.from({ length: 11 }, (_, i) => {
-      const img = new Image();
-      img.src = this.assets.assetUrl(`candle/candle${i + 1}.jpg`);
-      return img;
-    });
-
     this.bindGlobalEvents();
     this.render();
     this.startLoop();
-    this.preloadMenuFrames();
     this.restoreAccountSession();
-  }
-
-  preloadMenuFrames() {
-    if (this.menuFramesPreloading || this.menuFrames.length === 91) return;
-    this.menuFramesPreloading = true;
-    this.menuFrames = new Array(91).fill(null);
-    let nextIdx = 0;
-    const concurrency = 6;
-    const loadNext = () => {
-      if (nextIdx >= 91) return;
-      const idx = nextIdx++;
-      const img = new Image();
-      img.onload = loadNext;
-      img.onerror = loadNext;
-      img.src = this.assets.assetUrl(`images/startscreen/startscreen${idx + 1}.jpg`);
-      this.menuFrames[idx] = img;
-    };
-    for (let i = 0; i < concurrency; i++) loadNext();
   }
 
   toast(msg) {
@@ -240,7 +242,7 @@ class DungeonWebApp {
   }
 
   triggerScreenFade() {
-    if (!this.fadeEl) return;
+    if (!this.fadeEl || this.isReducedMotion()) return;
     this.fadeEl.classList.add("active");
     requestAnimationFrame(() => {
       setTimeout(() => this.fadeEl.classList.remove("active"), 45);
@@ -252,17 +254,19 @@ class DungeonWebApp {
     this.introPlaying = false;
     this.screen = nextScreen;
     this.overlay = Overlay.None;
+    this.overlayReturnFocus = null;
+    if (this.root) this.root.inert = false;
     this.page = 0;
     this.hoveredCombatAction = CombatAction.StandardStrike;
     this.combatBadges = [];
     this.stageFlashColor = "";
     this.stageShake = false;
+    this.lastTimerLabelText = "";
     this.triggerScreenFade();
 
     if (nextScreen === Screen.Menu) {
       this.suspendPreview = this.store.loadSuspendPreview();
       this.codex = this.store.loadCodex();
-      this.preloadMenuFrames();
       this.audio.playMusic("menu.mp3");
     } else if (nextScreen === Screen.Prequel) {
       if (this.prequel.serial === 0) this.prequel.start();
@@ -346,7 +350,7 @@ class DungeonWebApp {
   }
 
   async restoreAccountSession() {
-    if (!this.api.isSignedIn()) return;
+    if (!this.api.isSignedIn() && !this.api.sameOrigin) return;
     try {
       const data = await this.api.restoreSession();
       if (data?.codex) {
@@ -675,45 +679,24 @@ class DungeonWebApp {
     this.render();
   }
 
-  // Main Animation & Countdown Loop
+  // Main Countdown & Playtime Loop (no per-frame JPEG swaps; skips work when tab hidden)
   startLoop() {
     this.lastFrameTs = performance.now();
     const loop = (ts) => {
-      const dt = Math.min(0.1, Math.max(0, (ts - this.lastFrameTs) / 1000));
+      if (!document.hidden) {
+        const dt = Math.min(0.1, Math.max(0, (ts - this.lastFrameTs) / 1000));
+        this.update(dt);
+      }
       this.lastFrameTs = ts;
-      this.update(dt);
       this.tickHandle = requestAnimationFrame(loop);
     };
     this.tickHandle = requestAnimationFrame(loop);
   }
 
   update(dt) {
-    if (this.screen === Screen.Intro) {
-      this.introTimer += dt;
-      const targetFrame = (Math.floor(this.introTimer * 10) % 11) + 1;
-      if (targetFrame !== this.introFrame) {
-        this.introFrame = targetFrame;
-        const bg = document.getElementById("intro-bg-img");
-        if (bg) bg.src = this.assets.assetUrl(`candle/candle${this.introFrame}.jpg`);
-      }
-      return;
-    }
+    if (this.overlay !== Overlay.None) return;
 
-    if (this.screen === Screen.Menu) {
-      this.menuTimer += dt;
-      const targetFrame = (Math.floor(this.menuTimer * 12) % 91) + 1;
-      if (targetFrame !== this.menuFrame) {
-        const cached = this.menuFrames[targetFrame - 1];
-        if (cached && cached.complete && cached.naturalWidth > 0) {
-          this.menuFrame = targetFrame;
-          const bg = document.getElementById("menu-bg-img");
-          if (bg) bg.src = cached.src;
-        }
-      }
-      return;
-    }
-
-    if (this.screen === Screen.Game && this.overlay === Overlay.None && this.run.inProgress()) {
+    if (this.screen === Screen.Game && this.run.inProgress()) {
       this.playTimeSeconds += dt;
       if (this.run.phase === Phase.Riddle) {
         const beforePhase = this.run.phase;
@@ -722,6 +705,7 @@ class DungeonWebApp {
         if (sec > 0 && sec <= 5 && sec !== this.lastTimerSec) {
           this.lastTimerSec = sec;
           this.audio.playSfx("tick");
+          if (sec === 5) this.announce("5 seconds remaining.");
         }
         if (this.run.phase !== beforePhase) {
           this.audio.playSfx(this.run.phase === Phase.Defeat ? "defeat" : "riddleBad");
@@ -731,15 +715,17 @@ class DungeonWebApp {
           this.updateRiddleTimerDom(this.run.timeLeft, this.run.timeLimit);
         }
       }
+      return;
     }
 
-    if (this.screen === Screen.Prequel && this.overlay === Overlay.None && this.prequel.phase === PrequelPhase.Parley) {
+    if (this.screen === Screen.Prequel && this.prequel.phase === PrequelPhase.Parley) {
       const beforePhase = this.prequel.phase;
       this.prequel.tickParley(dt);
       const sec = Math.ceil(this.prequel.parley.timeLeft);
       if (sec > 0 && sec <= 5 && sec !== this.lastTimerSec) {
         this.lastTimerSec = sec;
         this.audio.playSfx("tick");
+        if (sec === 5) this.announce("5 seconds remaining.");
       }
       if (this.prequel.phase !== beforePhase) {
         this.audio.playSfx("riddleBad");
@@ -748,14 +734,16 @@ class DungeonWebApp {
       } else {
         this.updateRiddleTimerDom(this.prequel.parley.timeLeft, this.prequel.parley.timeLimit);
       }
+      return;
     }
 
-    if (this.screen === Screen.Gauntlet && this.overlay === Overlay.None && this.gauntlet && !this.gauntlet.finished && !this.gauntlet.showingFeedback) {
+    if (this.screen === Screen.Gauntlet && this.gauntlet && !this.gauntlet.finished && !this.gauntlet.showingFeedback) {
       this.gauntlet.timeLeft = Math.max(0, this.gauntlet.timeLeft - dt);
       const sec = Math.ceil(this.gauntlet.timeLeft);
       if (sec > 0 && sec <= 5 && sec !== this.lastTimerSec) {
         this.lastTimerSec = sec;
         this.audio.playSfx("tick");
+        if (sec === 5) this.announce("5 seconds remaining.");
       }
       if (this.gauntlet.timeLeft <= 0) {
         this.answerGauntlet(-1, true);
@@ -766,13 +754,20 @@ class DungeonWebApp {
   }
 
   updateRiddleTimerDom(left, limit) {
-    const label = document.getElementById("riddle-timer-label");
+    const urgent = left <= 5;
+    const text = urgent ? `⚠ ${left.toFixed(1)}s remaining — Hurry` : `${left.toFixed(1)}s remaining`;
+    if (text !== this.lastTimerLabelText) {
+      this.lastTimerLabelText = text;
+      const label = document.getElementById("riddle-timer-label");
+      if (label) label.textContent = text;
+    }
     const fill = document.getElementById("riddle-timer-fill");
-    if (label) label.textContent = `${left.toFixed(1)}s remaining`;
     if (fill) {
       const pct = limit > 0 ? Math.max(0, Math.min(100, (left / limit) * 100)) : 0;
-      fill.style.width = `${pct}%`;
-      fill.style.background = left <= 5 ? "var(--negative)" : "var(--gold)";
+      fill.style.width = `${pct.toFixed(1)}%`;
+      fill.style.background = urgent ? "var(--negative)" : "var(--gold)";
+      const track = fill.parentElement;
+      if (track) track.setAttribute("aria-valuenow", String(Math.ceil(left)));
     }
   }
 
@@ -780,7 +775,18 @@ class DungeonWebApp {
     this.settings.muted = !this.settings.muted;
     this.settings = this.store.saveSettings(this.settings);
     this.audio.applySettings(this.settings);
-    this.render();
+    // Update sound controls in place without destroying DOM focus (PERF-05)
+    const soundBtn = document.getElementById("btn-sound");
+    if (soundBtn) {
+      soundBtn.textContent = this.settings.muted ? "Sound off [V]" : "Sound on [V]";
+      soundBtn.setAttribute("aria-pressed", String(this.settings.muted));
+    }
+    const ovMute = document.getElementById("ov-mute");
+    if (ovMute) {
+      ovMute.textContent = this.settings.muted ? "Unmute All Audio" : "Mute All Audio";
+      ovMute.setAttribute("aria-pressed", String(this.settings.muted));
+    }
+    this.announce(this.settings.muted ? "Audio muted." : "Audio unmuted.");
   }
 
   toggleFullscreen() {
@@ -791,31 +797,71 @@ class DungeonWebApp {
     }
   }
 
+  getFocusableOverlayElements() {
+    if (!this.overlayRoot) return [];
+    return Array.from(
+      this.overlayRoot.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.offsetParent !== null);
+  }
+
+  closeOverlay() {
+    if (this.overlay === Overlay.None) return;
+    this.overlay = Overlay.None;
+    this.renderOverlay();
+  }
+
   // Event Binding
   bindGlobalEvents() {
     window.addEventListener("pointerdown", () => this.audio.unlock(), { once: false, passive: true });
     window.addEventListener("keydown", (e) => {
       this.audio.unlock();
-      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+
+      // Modal keyboard trap & Escape handling (A11Y-02)
+      if (this.overlay !== Overlay.None) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.closeOverlay();
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusable = this.getFocusableOverlayElements();
+          if (focusable.length > 0) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey) {
+              if (document.activeElement === first || !this.overlayRoot.contains(document.activeElement)) {
+                e.preventDefault();
+                last.focus();
+              }
+            } else if (document.activeElement === last || !this.overlayRoot.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
+
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) {
         if (e.key === "Escape") e.target.blur();
         return;
       }
 
-      if (e.key === "v" || e.key === "V") {
-        this.toggleMute();
-        return;
-      }
+      // Never hijack browser/OS shortcuts with Ctrl/Alt/Meta modifiers (A11Y-07)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      if (this.overlay !== Overlay.None) {
-        if (e.key === "Escape") {
-          this.overlay = Overlay.None;
-          this.renderOverlay();
-        }
+      const hotkeysEnabled = !this.settings.disableHotkeys;
+
+      if (hotkeysEnabled && (e.key === "v" || e.key === "V")) {
+        this.toggleMute();
         return;
       }
 
       if (this.screen === Screen.Intro) {
         if (e.key === " " || e.key === "Enter" || e.key === "Escape") {
+          if (e.target && e.target.tagName === "BUTTON") return;
           e.preventDefault();
           if (this.introPlaying) this.enter(Screen.Menu);
           else this.startIntroSequence();
@@ -830,14 +876,14 @@ class DungeonWebApp {
           this.enter(Screen.Menu);
           return;
         }
-        if (["1", "2", "3", "4"].includes(e.key)) {
+        if (hotkeysEnabled && ["1", "2", "3", "4"].includes(e.key)) {
           const idx = Number(e.key) - 1;
           if (ph === PrequelPhase.Scene || ph === PrequelPhase.Parley || ph === PrequelPhase.Combat) {
             this.handlePrequelChoice(idx);
           }
           return;
         }
-        if (e.key === "Enter" || e.key === " ") {
+        if ((e.key === "Enter" || e.key === " ") && !(e.target && e.target.tagName === "BUTTON")) {
           if (ph === PrequelPhase.ActIntro || ph === PrequelPhase.Outcome || ph === PrequelPhase.ActComplete) {
             e.preventDefault();
             this.handlePrequelAdvance();
@@ -861,24 +907,24 @@ class DungeonWebApp {
           }
           return;
         }
-        if ((e.key === "m" || e.key === "M") && !inRiddle && this.run.inProgress()) {
+        if (hotkeysEnabled && (e.key === "m" || e.key === "M") && !inRiddle && this.run.inProgress()) {
           this.overlay = Overlay.Map;
           this.renderOverlay();
           return;
         }
-        if ((e.key === "i" || e.key === "I") && !inRiddle) {
+        if (hotkeysEnabled && (e.key === "i" || e.key === "I") && !inRiddle) {
           this.overlay = Overlay.Stats;
           this.renderOverlay();
           return;
         }
-        if (["1", "2", "3", "4"].includes(e.key)) {
+        if (hotkeysEnabled && ["1", "2", "3", "4"].includes(e.key)) {
           const idx = Number(e.key) - 1;
           if (this.run.phase === Phase.Room || this.run.phase === Phase.Combat || this.run.phase === Phase.Riddle) {
             this.handleRoomChoice(idx);
           }
           return;
         }
-        if (e.key === "Enter" || e.key === " ") {
+        if ((e.key === "Enter" || e.key === " ") && !(e.target && e.target.tagName === "BUTTON")) {
           if (this.run.phase === Phase.Outcome || this.run.phase === Phase.RiddleOutcome || this.run.phase === Phase.Loot) {
             e.preventDefault();
             this.handleAdvance();
@@ -907,18 +953,18 @@ class DungeonWebApp {
           }
           return;
         }
-        if (["1", "2", "3"].includes(e.key) && !this.gauntlet.finished && !this.gauntlet.showingFeedback) {
+        if (hotkeysEnabled && ["1", "2", "3"].includes(e.key) && !this.gauntlet.finished && !this.gauntlet.showingFeedback) {
           this.answerGauntlet(Number(e.key) - 1, false);
           return;
         }
-        if ((e.key === "Enter" || e.key === " ") && this.gauntlet.showingFeedback) {
+        if ((e.key === "Enter" || e.key === " ") && this.gauntlet.showingFeedback && !(e.target && e.target.tagName === "BUTTON")) {
           e.preventDefault();
           this.nextGauntlet();
         }
         return;
       }
 
-      if (this.screen === Screen.Heroes && ["1", "2", "3", "4"].includes(e.key)) {
+      if (hotkeysEnabled && this.screen === Screen.Heroes && ["1", "2", "3", "4"].includes(e.key)) {
         this.selectedHero = Number(e.key) - 1;
         this.choosingSecondFloor = false;
         this.audio.playSfx("click");
@@ -926,7 +972,7 @@ class DungeonWebApp {
         return;
       }
 
-      if (this.screen === Screen.Difficulty && ["1", "2", "3", "4"].includes(e.key)) {
+      if (hotkeysEnabled && this.screen === Screen.Difficulty && ["1", "2", "3", "4"].includes(e.key)) {
         this.selectedDifficulty = Number(e.key) - 1;
         this.audio.playSfx("click");
         this.enter(Screen.Biomes);
@@ -1113,10 +1159,17 @@ class DungeonWebApp {
   }
 
   renderIntro() {
-    const imgPath = `candle/candle${this.introFrame}.jpg`;
+    const posterUrl = this.assets.assetUrl("candle/candle1.jpg");
+    const reduced = this.isReducedMotion();
+    const bgMarkup = reduced
+      ? `<img id="intro-bg-img" class="intro-bg" src="${posterUrl}" alt="" aria-hidden="true">`
+      : `<video id="intro-bg-img" class="intro-bg" autoplay muted loop playsinline preload="auto" poster="${posterUrl}" aria-hidden="true">
+          <source src="./media/candle.webm" type="video/webm">
+          <source src="./media/candle.mp4" type="video/mp4">
+        </video>`;
     this.root.innerHTML = `
       <main class="intro-screen" id="intro-screen">
-        <img id="intro-bg-img" class="intro-bg" src="${this.assets.assetUrl(imgPath)}" alt="Flickering dungeon candle">
+        ${bgMarkup}
         <div class="intro-vignette"></div>
         <section class="intro-content">
           <h1 class="brand-title">DUNGEON DESCENT</h1>
@@ -1194,16 +1247,24 @@ class DungeonWebApp {
       ? `Riddle Gauntlet (Resume #${savedGauntlet.index + 1})`
       : `Riddle Gauntlet (${totalRiddles} Riddles)`;
 
+    const menuPoster = this.assets.assetUrl("images/startscreen/startscreen1.jpg");
+    const menuBgMarkup = this.isReducedMotion()
+      ? `<img id="menu-bg-img" class="menu-hero-bg" src="${menuPoster}" alt="" aria-hidden="true">`
+      : `<video id="menu-bg-img" class="menu-hero-bg" autoplay muted loop playsinline preload="auto" poster="${menuPoster}" aria-hidden="true">
+          <source src="./media/startscreen.webm" type="video/webm">
+          <source src="./media/startscreen.mp4" type="video/mp4">
+        </video>`;
+
     this.root.innerHTML = `
       <main class="menu-screen">
-        <img id="menu-bg-img" class="menu-hero-bg" src="${this.assets.assetUrl(`images/startscreen/startscreen${this.menuFrame}.jpg`)}" alt="">
+        ${menuBgMarkup}
         <div class="menu-hero-bg-overlay"></div>
         <div class="menu-layout">
           <header class="menu-top-bar">
             <span></span>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
+              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
               <button class="btn btn-sm" id="btn-fullscreen">Fullscreen</button>
             </div>
           </header>
@@ -1652,7 +1713,7 @@ class DungeonWebApp {
               <strong>${escHtml(run.enemyName())} &middot; HP ${formatNum(run.enemyHealth)} / ${formatNum(run.enemyMaxHealth())}</strong>
               <span class="strikes-pill">Strikes left: ${run.strikesLeft}</span>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${hpPct}%;background:var(--negative)"></div></div>
+            <div class="progress-track" role="progressbar" aria-label="${escHtml(run.enemyName())} health" aria-valuemin="0" aria-valuemax="${Math.round(run.enemyMaxHealth())}" aria-valuenow="${Math.round(Math.max(0, run.enemyHealth))}"><div class="progress-fill" style="width:${hpPct}%;background:var(--negative)"></div></div>
           </div>
           ${intentHtml}
         </div>`;
@@ -1747,10 +1808,10 @@ class DungeonWebApp {
       deckBody = `
         <div class="riddle-timer-wrap">
           <div class="riddle-timer-head">
-            <span id="riddle-timer-label">${run.timeLeft.toFixed(1)}s remaining</span>
+            <span id="riddle-timer-label">${run.timeLeft <= 5 ? `⚠ ${run.timeLeft.toFixed(1)}s remaining — Hurry` : `${run.timeLeft.toFixed(1)}s remaining`}</span>
             ${streakNote}
           </div>
-          <div class="progress-track"><div class="progress-fill" id="riddle-timer-fill" style="width:${pct}%;background:${run.timeLeft <= 5 ? "var(--negative)" : "var(--gold)"}"></div></div>
+          <div class="progress-track" role="progressbar" aria-label="Riddle time remaining" aria-valuemin="0" aria-valuemax="${Math.ceil(run.timeLimit)}" aria-valuenow="${Math.ceil(run.timeLeft)}"><div class="progress-fill" id="riddle-timer-fill" style="width:${pct}%;background:${run.timeLeft <= 5 ? "var(--negative)" : "var(--gold)"}"></div></div>
           ${obsNote}
         </div>
         <div class="choice-list">${r.answers.map((ans, idx) => {
@@ -1802,7 +1863,7 @@ class DungeonWebApp {
             <div class="top-header-actions">
               <button class="btn btn-sm" id="btn-map" ${inRiddle || !run.inProgress() ? "disabled" : ""}>Map [M]</button>
               <button class="btn btn-sm" id="btn-pause" ${inRiddle || !run.inProgress() ? "disabled" : ""}>Pause [Esc]</button>
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
+              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
             </div>
           </header>
 
@@ -1813,9 +1874,9 @@ class DungeonWebApp {
                   <span class="chamber-room-num">ROOM ${run.roomNumber()} / 9</span>
                   <span class="chamber-title">${escHtml(run.title().toUpperCase())}</span>
                 </div>
-                <div class="chamber-stage ${aspectCls} ${this.stageShake ? "shake" : ""}">
+                <div class="chamber-stage ${aspectCls} ${!this.isReducedMotion() && this.stageShake ? "shake" : ""}">
                   <img class="chamber-art" src="${imgUrl}" alt="${escHtml(run.title())}">
-                  <div class="chamber-flash ${this.stageFlashColor ? "active" : ""}" style="background:${this.stageFlashColor || "transparent"}"></div>
+                  <div class="chamber-flash ${!this.isReducedMotion() && this.stageFlashColor ? "active" : ""}" style="background:${!this.isReducedMotion() && this.stageFlashColor ? this.stageFlashColor : "transparent"}"></div>
                   <div class="floating-badges" id="floating-badges">${badgesHtml}</div>
                 </div>
                 ${combatStatusHtml}
@@ -2006,7 +2067,7 @@ class DungeonWebApp {
             isMine
           });
           return `
-            <tr class="${rowClass}" data-inspect-row="${rowIdx}" title="Click to view full run stats">
+            <tr class="${rowClass}" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(entry.username)}, rank ${entry.rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
               <td>#${entry.rank}</td>
               <td><strong>${escHtml(entry.username)}</strong>${isMine ? ` <span class="you-tag">YOU</span>` : ""}</td>
               <td>${entry.score}</td>
@@ -2063,7 +2124,7 @@ class DungeonWebApp {
           isMine: own
         });
         return `
-          <tr class="${own ? "own-row " : ""}lb-row-clickable" data-inspect-row="${rowIdx}" title="Click to view full run stats">
+          <tr class="${own ? "own-row " : ""}lb-row-clickable" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(playerName)}, rank ${rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
             <td>#${rank}</td>
             <td><strong>${escHtml(playerName)}</strong></td>
             <td>${entry.score}</td>
@@ -2084,7 +2145,7 @@ class DungeonWebApp {
       { id: 2, label: difficultyName(2) },
       { id: 3, label: difficultyName(3) }
     ].map((d) =>
-      `<button class="btn btn-sm btn-tab ${this.lbDifficulty === d.id ? "active" : ""}" data-lb-diff="${d.id}" ${lockedByPending ? "disabled" : ""}>${escHtml(d.label)}</button>`
+      `<button class="btn btn-sm btn-tab ${this.lbDifficulty === d.id ? "active" : ""}" aria-pressed="${this.lbDifficulty === d.id}" data-lb-diff="${d.id}" ${lockedByPending ? "disabled" : ""}>${escHtml(d.label)}</button>`
     ).join("");
 
     const heroFilters = [
@@ -2094,11 +2155,11 @@ class DungeonWebApp {
       { id: 2, label: "Mage" },
       { id: 3, label: "Rogue" }
     ].map((f) =>
-      `<button class="btn btn-sm btn-tab ${this.lbHeroFilter === f.id ? "active" : ""}" data-lb-hero="${f.id}" ${lockedByPending ? "disabled" : ""}>${f.label}</button>`
+      `<button class="btn btn-sm btn-tab ${this.lbHeroFilter === f.id ? "active" : ""}" aria-pressed="${this.lbHeroFilter === f.id}" data-lb-hero="${f.id}" ${lockedByPending ? "disabled" : ""}>${f.label}</button>`
     ).join("");
 
     const endingFilters = ["All Endings", "Good", "True", "Bad", "Perfect"].map((label, idx) =>
-      `<button class="btn btn-sm btn-tab ${this.lbEndingFilter === idx ? "active" : ""}" data-lb-ending="${idx}" ${lockedByPending ? "disabled" : ""}>${label}</button>`
+      `<button class="btn btn-sm btn-tab ${this.lbEndingFilter === idx ? "active" : ""}" aria-pressed="${this.lbEndingFilter === idx}" data-lb-ending="${idx}" ${lockedByPending ? "disabled" : ""}>${label}</button>`
     ).join("");
 
     let summaryCol = "";
@@ -2378,16 +2439,28 @@ class DungeonWebApp {
       this.audio.playSfx("click");
       this.enter(Screen.Biomes);
     }));
-    this.root.querySelectorAll("[data-inspect-row]").forEach((tr) => tr.addEventListener("click", (e) => {
-      if (e.target.closest("[data-replay-seed]")) return;
-      const idx = Number(tr.dataset.inspectRow);
-      const item = this.visibleLeaderboardRows[idx];
-      if (!item) return;
-      this.inspectedRun = item;
-      this.overlay = Overlay.RunStats;
-      this.audio.playSfx("click");
-      this.renderOverlay();
-    }));
+    this.root.querySelectorAll("[data-inspect-row]").forEach((tr) => {
+      const openStats = () => {
+        const idx = Number(tr.dataset.inspectRow);
+        const item = this.visibleLeaderboardRows[idx];
+        if (!item) return;
+        this.inspectedRun = item;
+        this.overlay = Overlay.RunStats;
+        this.audio.playSfx("click");
+        this.renderOverlay();
+      };
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest("[data-replay-seed]")) return;
+        openStats();
+      });
+      tr.addEventListener("keydown", (e) => {
+        if (e.target.closest("[data-replay-seed]")) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openStats();
+        }
+      });
+    });
   }
 
   renderCodex() {
@@ -2445,9 +2518,9 @@ class DungeonWebApp {
             <div class="milestones-header">
               <span class="kicker">Milestones (${unlockedCount} / ${milestones.length})</span>
               <div style="display:flex;align-items:center;gap:8px;">
-                <button class="btn btn-sm" id="btn-ms-prev" ${this.codexMilestonePage <= 0 ? "disabled" : ""}>&lt;</button>
+                <button class="btn btn-sm" id="btn-ms-prev" aria-label="Previous milestones page" ${this.codexMilestonePage <= 0 ? "disabled" : ""}>&lt;</button>
                 <span class="pagination-label">Page ${this.codexMilestonePage + 1} / ${totalPages}</span>
-                <button class="btn btn-sm" id="btn-ms-next" ${this.codexMilestonePage >= totalPages - 1 ? "disabled" : ""}>&gt;</button>
+                <button class="btn btn-sm" id="btn-ms-next" aria-label="Next milestones page" ${this.codexMilestonePage >= totalPages - 1 ? "disabled" : ""}>&gt;</button>
               </div>
             </div>
             <div class="milestones-grid">${msCards}</div>
@@ -2458,7 +2531,7 @@ class DungeonWebApp {
       const endButtons = endings.map((e, i) => {
         const unlocked = isEndingUnlocked(c, e);
         const label = unlocked ? endingName(e) : `Locked Ending #${i + 1}`;
-        return `<button class="btn btn-sm btn-tab ${this.codexEnding === e ? "active" : ""}" data-codex-ending="${e}">${escHtml(label)}</button>`;
+        return `<button class="btn btn-sm btn-tab ${this.codexEnding === e ? "active" : ""}" aria-pressed="${this.codexEnding === e}" data-codex-ending="${e}">${escHtml(label)}</button>`;
       }).join("");
 
       const unlocked = isEndingUnlocked(c, this.codexEnding);
@@ -2961,9 +3034,22 @@ class DungeonWebApp {
 
   renderOverlay() {
     if (this.overlay === Overlay.None) {
+      const wasOpen = !this.overlayRoot.classList.contains("hidden");
       this.overlayRoot.classList.add("hidden");
+      this.overlayRoot.removeAttribute("role");
+      this.overlayRoot.removeAttribute("aria-modal");
+      this.overlayRoot.removeAttribute("aria-labelledby");
       this.overlayRoot.innerHTML = "";
+      if (this.root) this.root.inert = false;
+      if (wasOpen && this.overlayReturnFocus && typeof this.overlayReturnFocus.focus === "function" && document.contains(this.overlayReturnFocus)) {
+        this.overlayReturnFocus.focus();
+      }
+      this.overlayReturnFocus = null;
       return;
+    }
+
+    if (this.overlayRoot.classList.contains("hidden")) {
+      this.overlayReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
 
     let html = "";
@@ -2973,7 +3059,7 @@ class DungeonWebApp {
         html = `
           <div class="panel overlay-card">
             <span class="kicker">Paused</span>
-            <h2 class="section-title" style="margin-top:4px;">GAUNTLET PAUSED</h2>
+            <h2 class="section-title" id="ov-title" style="margin-top:4px;">GAUNTLET PAUSED</h2>
             <p class="subtitle">Riddle #${g.index + 1} / ${g.deck.length} &middot; Score ${g.score} &middot; Lives ${g.lives} / 3 &middot; Streak ${g.streak}</p>
             <div class="overlay-actions">
               <button class="btn btn-primary" id="ov-resume">Resume Gauntlet [Esc]</button>
@@ -2986,7 +3072,7 @@ class DungeonWebApp {
         html = `
           <div class="panel overlay-card">
             <span class="kicker">Paused</span>
-            <h2 class="section-title" style="margin-top:4px;">DESCENT PAUSED</h2>
+            <h2 class="section-title" id="ov-title" style="margin-top:4px;">DESCENT PAUSED</h2>
             <p class="subtitle">Floor ${this.run.floorNumber} (${escHtml(biomeName(this.run.biome))}), Room ${this.run.roomNumber()}/9 &middot; Time ${formatDuration(this.playTimeSeconds)}</p>
             <div class="overlay-actions">
               <button class="btn btn-primary" id="ov-resume">Resume Descent [Esc]</button>
@@ -3002,7 +3088,7 @@ class DungeonWebApp {
           <div class="top-header" style="margin-bottom:12px;">
             <div>
               <span class="kicker">Floor ${this.run.floorNumber} Chart</span>
-              <h2 class="section-title">${escHtml(biomeName(this.run.biome))} — Room ${this.run.roomNumber()} / 9</h2>
+              <h2 class="section-title" id="ov-title">${escHtml(biomeName(this.run.biome))} — Room ${this.run.roomNumber()} / 9</h2>
             </div>
             <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
           </div>
@@ -3014,26 +3100,35 @@ class DungeonWebApp {
           <div class="top-header" style="margin-bottom:8px;">
             <div>
               <span class="kicker">Preferences</span>
-              <h2 class="section-title">AUDIO &amp; DISPLAY</h2>
+              <h2 class="section-title" id="ov-title">AUDIO &amp; DISPLAY</h2>
             </div>
             <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
           </div>
 
           <div class="settings-row">
-            <div class="settings-row-head"><span>Music Volume</span><strong id="val-music">${this.settings.musicVolume}%</strong></div>
+            <div class="settings-row-head"><label for="rng-music">Music Volume</label><strong id="val-music">${this.settings.musicVolume}%</strong></div>
             <input id="rng-music" type="range" min="0" max="100" value="${this.settings.musicVolume}">
           </div>
           <div class="settings-row">
-            <div class="settings-row-head"><span>SFX Volume</span><strong id="val-sfx">${this.settings.sfxVolume}%</strong></div>
+            <div class="settings-row-head"><label for="rng-sfx">SFX Volume</label><strong id="val-sfx">${this.settings.sfxVolume}%</strong></div>
             <input id="rng-sfx" type="range" min="0" max="100" value="${this.settings.sfxVolume}">
           </div>
           <div class="settings-row">
-            <div class="settings-row-head"><span>Narration Volume</span><strong id="val-narr">${this.settings.narrationVolume}%</strong></div>
+            <div class="settings-row-head"><label for="rng-narr">Narration Volume</label><strong id="val-narr">${this.settings.narrationVolume}%</strong></div>
             <input id="rng-narr" type="range" min="0" max="100" value="${this.settings.narrationVolume}">
           </div>
 
+          <div class="settings-toggle-row">
+            <span>Reduced Motion (disables animations, flicker &amp; screen shake)</span>
+            <button class="btn btn-sm" id="ov-reduced-motion" aria-pressed="${Boolean(this.settings.reducedMotion)}">${this.settings.reducedMotion ? "On" : "Off"}</button>
+          </div>
+          <div class="settings-toggle-row">
+            <span>Single-Key Shortcuts (1–4, V, M, I)</span>
+            <button class="btn btn-sm" id="ov-hotkeys" aria-pressed="${!this.settings.disableHotkeys}">${this.settings.disableHotkeys ? "Disabled" : "Enabled"}</button>
+          </div>
+
           <div class="overlay-actions">
-            <button class="btn" id="ov-mute">${this.settings.muted ? "Unmute All Audio" : "Mute All Audio"}</button>
+            <button class="btn" id="ov-mute" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Unmute All Audio" : "Mute All Audio"}</button>
             <button class="btn" id="ov-fullscreen">Toggle Browser Fullscreen</button>
           </div>
         </div>`;
@@ -3047,7 +3142,7 @@ class DungeonWebApp {
           <div class="top-header" style="margin-bottom:12px;">
             <div>
               <span class="kicker">Reference</span>
-              <h2 class="section-title">HERO ATTRIBUTES</h2>
+              <h2 class="section-title" id="ov-title">HERO ATTRIBUTES</h2>
             </div>
             <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
           </div>
@@ -3055,27 +3150,30 @@ class DungeonWebApp {
         </div>`;
     } else if (this.overlay === Overlay.Account) {
       const user = this.api.getUser();
+      const allMilestones = getCodexMilestones(this.codex);
+      const totalMilestones = allMilestones.length;
       if (user) {
-        const msUnlocked = getCodexMilestones(this.codex).filter((m) => m.unlocked).length;
+        const msUnlocked = allMilestones.filter((m) => m.unlocked).length;
         const endUnlocked = unlockedEndingCount(this.codex);
         html = `
           <div class="panel overlay-card">
             <div class="top-header" style="margin-bottom:12px;">
               <div>
                 <span class="kicker">Player Account</span>
-                <h2 class="section-title">${escHtml(user.username)}</h2>
+                <h2 class="section-title" id="ov-title">${escHtml(user.username)}</h2>
               </div>
               <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
             </div>
             <div class="panel-inset" style="padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
               <div class="kv-row"><span>Global Leaderboard Name</span><span style="color:var(--gold)">${escHtml(user.username)}</span></div>
               <div class="kv-row"><span>Endings Synced</span><span>${endUnlocked} / 4</span></div>
-              <div class="kv-row"><span>Milestones Synced</span><span>${msUnlocked} / 19</span></div>
+              <div class="kv-row"><span>Milestones Synced</span><span>${msUnlocked} / ${totalMilestones}</span></div>
               <div class="kv-row"><span>Completed Runs</span><span>${this.codex.totalRuns}</span></div>
             </div>
-            <p class="subtitle" style="margin-bottom:14px;font-size:0.88rem;">Your unlocked endings, 19 milestones, and career statistics automatically merge and sync across any browser where you sign in.</p>
+            <p class="subtitle" style="margin-bottom:14px;font-size:0.88rem;">Your unlocked endings, ${totalMilestones} milestones, and career statistics automatically merge and sync across any browser where you sign in.</p>
             <div class="overlay-actions">
               <button class="btn btn-primary" id="ov-sync-codex" ${this.accountBusy ? "disabled" : ""}>${this.accountBusy ? "Syncing..." : "Sync Codex Now"}</button>
+              <button class="btn" id="ov-logout-all" ${this.accountBusy ? "disabled" : ""}>Sign Out All Devices</button>
               <button class="btn btn-danger" id="ov-logout" ${this.accountBusy ? "disabled" : ""}>Sign Out</button>
             </div>
           </div>`;
@@ -3086,28 +3184,28 @@ class DungeonWebApp {
             <div class="top-header" style="margin-bottom:12px;">
               <div>
                 <span class="kicker">Global Account</span>
-                <h2 class="section-title">${isRegister ? "CREATE ACCOUNT" : "SIGN IN"}</h2>
+                <h2 class="section-title" id="ov-title">${isRegister ? "CREATE ACCOUNT" : "SIGN IN"}</h2>
               </div>
               <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
             </div>
 
             <div class="tabs-row" style="margin-bottom:14px;">
-              <button class="btn btn-sm btn-tab ${!isRegister ? "active" : ""}" id="ov-tab-login" type="button">Sign In</button>
-              <button class="btn btn-sm btn-tab ${isRegister ? "active" : ""}" id="ov-tab-register" type="button">Create Account</button>
+              <button class="btn btn-sm btn-tab ${!isRegister ? "active" : ""}" aria-pressed="${!isRegister}" id="ov-tab-login" type="button">Sign In</button>
+              <button class="btn btn-sm btn-tab ${isRegister ? "active" : ""}" aria-pressed="${isRegister}" id="ov-tab-register" type="button">Create Account</button>
             </div>
 
-            <p class="subtitle" style="margin:0 0 14px;font-size:0.88rem;">Post runs under your username on the Global Leaderboard and sync your Codex (4 endings &amp; 19 milestones) across devices. No email required.</p>
+            <p class="subtitle" style="margin:0 0 14px;font-size:0.88rem;">Post runs under your username on the Global Leaderboard and sync your Codex (4 endings &amp; ${totalMilestones} milestones) across devices. No email required.</p>
 
-            ${this.accountError ? `<div class="auth-error">${escHtml(this.accountError)}</div>` : ""}
+            ${this.accountError ? `<div id="ov-auth-error" class="auth-error" role="alert">${escHtml(this.accountError)}</div>` : ""}
 
             <form id="ov-auth-form" class="auth-form" autocomplete="on">
               <label class="auth-field">
                 <span>Username <small>(3–20 letters, digits, _ or -)</small></span>
-                <input id="ov-username" class="auth-input" type="text" minlength="3" maxlength="20" required autocomplete="username" placeholder="e.g. ShadowBlade" value="${escHtml(this.accountUsernameDraft)}">
+                <input id="ov-username" class="auth-input" type="text" minlength="3" maxlength="20" required autocomplete="username" ${this.accountError ? 'aria-invalid="true" aria-describedby="ov-auth-error"' : ""} placeholder="e.g. ShadowBlade" value="${escHtml(this.accountUsernameDraft)}">
               </label>
               <label class="auth-field">
                 <span>Password <small>(at least 6 characters)</small></span>
-                <input id="ov-password" class="auth-input" type="password" minlength="6" maxlength="128" required autocomplete="${isRegister ? "new-password" : "current-password"}" placeholder="Enter password">
+                <input id="ov-password" class="auth-input" type="password" minlength="6" maxlength="128" required autocomplete="${isRegister ? "new-password" : "current-password"}" ${this.accountError ? 'aria-invalid="true" aria-describedby="ov-auth-error"' : ""} placeholder="Enter password">
               </label>
               ${isRegister ? `
                 <label class="auth-field">
@@ -3182,7 +3280,7 @@ class DungeonWebApp {
           <div class="top-header" style="margin-bottom:10px;">
             <div>
               <span class="kicker">Recorded Descent &middot; Rank #${r.rank}</span>
-              <h2 class="section-title" style="color:${endColor};">${escHtml(endTitle)}</h2>
+              <h2 class="section-title" id="ov-title" style="color:${endColor};">${escHtml(endTitle)}</h2>
             </div>
             <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
           </div>
@@ -3203,17 +3301,20 @@ class DungeonWebApp {
     }
 
     this.overlayRoot.innerHTML = html;
+    this.overlayRoot.setAttribute("role", "dialog");
+    this.overlayRoot.setAttribute("aria-modal", "true");
+    this.overlayRoot.setAttribute("aria-labelledby", "ov-title");
     this.overlayRoot.classList.remove("hidden");
+    if (this.root) this.root.inert = true;
 
     this.overlayRoot.onclick = (e) => {
       if (e.target === this.overlayRoot) {
-        this.overlay = Overlay.None;
-        this.renderOverlay();
+        this.closeOverlay();
       }
     };
 
-    document.getElementById("ov-close")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
-    document.getElementById("ov-close-bottom")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
+    document.getElementById("ov-close")?.addEventListener("click", () => { this.audio.playSfx("click"); this.closeOverlay(); });
+    document.getElementById("ov-close-bottom")?.addEventListener("click", () => { this.audio.playSfx("click"); this.closeOverlay(); });
     document.getElementById("ov-replay-run")?.addEventListener("click", () => {
       if (!this.inspectedRun) return;
       this.selectedHero = this.inspectedRun.hero;
@@ -3225,7 +3326,7 @@ class DungeonWebApp {
       this.audio.playSfx("click");
       this.enter(Screen.Biomes);
     });
-    document.getElementById("ov-resume")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.None; this.renderOverlay(); });
+    document.getElementById("ov-resume")?.addEventListener("click", () => { this.audio.playSfx("click"); this.closeOverlay(); });
     document.getElementById("ov-settings")?.addEventListener("click", () => { this.audio.playSfx("click"); this.overlay = Overlay.Settings; this.renderOverlay(); });
     document.getElementById("ov-suspend")?.addEventListener("click", () => {
       try {
@@ -3266,8 +3367,23 @@ class DungeonWebApp {
       this.toast("Returned to Main Menu without saving.");
       this.enter(Screen.Menu);
     });
-    document.getElementById("ov-mute")?.addEventListener("click", () => { this.toggleMute(); this.renderOverlay(); });
+    document.getElementById("ov-mute")?.addEventListener("click", () => { this.toggleMute(); });
     document.getElementById("ov-fullscreen")?.addEventListener("click", () => this.toggleFullscreen());
+    document.getElementById("ov-reduced-motion")?.addEventListener("click", () => {
+      this.settings.reducedMotion = !this.settings.reducedMotion;
+      this.settings = this.store.saveSettings(this.settings);
+      this.applyReducedMotionClass();
+      this.audio.playSfx("click");
+      this.render();
+      this.announce(this.settings.reducedMotion ? "Reduced motion enabled." : "Reduced motion disabled.");
+    });
+    document.getElementById("ov-hotkeys")?.addEventListener("click", () => {
+      this.settings.disableHotkeys = !this.settings.disableHotkeys;
+      this.settings = this.store.saveSettings(this.settings);
+      this.audio.playSfx("click");
+      this.renderOverlay();
+      this.announce(this.settings.disableHotkeys ? "Single-key shortcuts disabled." : "Single-key shortcuts enabled.");
+    });
 
     document.getElementById("ov-tab-login")?.addEventListener("click", () => {
       this.accountTab = "login";
@@ -3286,6 +3402,12 @@ class DungeonWebApp {
       userField.addEventListener("input", (e) => {
         this.accountUsernameDraft = e.target.value;
       });
+    } else {
+      // Move focus to the first interactive element inside the dialog (A11Y-02)
+      const focusable = this.getFocusableOverlayElements();
+      if (focusable.length > 0 && !this.overlayRoot.contains(document.activeElement)) {
+        focusable[0].focus();
+      }
     }
 
     document.getElementById("ov-auth-form")?.addEventListener("submit", async (e) => {
@@ -3344,22 +3466,27 @@ class DungeonWebApp {
       this.renderOverlay();
     });
 
-    document.getElementById("ov-logout")?.addEventListener("click", async () => {
+    const handleSignOut = async (allDevices) => {
       if (this.accountBusy) return;
       this.accountBusy = true;
       this.renderOverlay();
-      await this.api.logout();
+      if (allDevices) await this.api.logoutAll();
+      else await this.api.logout();
       this.accountBusy = false;
       this.lbMineOnly = false;
       this.overlay = Overlay.None;
       this.audio.playSfx("click");
-      this.toast("Signed out. Local progress remains saved in this browser.");
+      this.toast(allDevices
+        ? "Signed out of all devices. Local progress remains saved in this browser."
+        : "Signed out. Local progress remains saved in this browser.");
       this.renderOverlay();
       this.render();
       if ((this.screen === Screen.Leaderboard || this.screen === Screen.Results) && this.lbMode === "global") {
         this.fetchGlobalLeaderboard();
       }
-    });
+    };
+    document.getElementById("ov-logout")?.addEventListener("click", () => handleSignOut(false));
+    document.getElementById("ov-logout-all")?.addEventListener("click", () => handleSignOut(true));
 
     const bindSlider = (id, labelId, key) => {
       const el = document.getElementById(id);

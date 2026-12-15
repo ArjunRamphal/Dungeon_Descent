@@ -28,7 +28,7 @@ jobs:
           echo "value=$tag" >> $env:GITHUB_OUTPUT
 
       - name: Checkout release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ steps.tag.outputs.value }}
 

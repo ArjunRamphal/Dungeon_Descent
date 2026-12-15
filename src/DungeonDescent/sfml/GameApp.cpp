@@ -100,6 +100,9 @@ GameApp::GameApp(LaunchOptions options)
 }
 
 GameApp::~GameApp() {
+    if (prefetchFrameFuture_.valid()) {
+        try { prefetchFrameFuture_.wait(); } catch (...) {}
+    }
     const bool anyPlaying =
         (narration_ && narration_->getStatus() == sf::Music::Status::Playing) ||
         (music_ && music_->getStatus() == sf::Music::Status::Playing) ||
@@ -852,6 +855,24 @@ void GameApp::action(const std::string& id) {
         }
         return;
     }
+    if (id.rfind("inspect-row-", 0) == 0) {
+        const bool canBrowseBoards = (screen_ == Screen::Leaderboard) || (screen_ == Screen::Results && !entryPending_);
+        if (canBrowseBoards) {
+            const std::uint64_t targetId = std::stoull(id.substr(12));
+            for (const auto& target : leaderboardRowTargets_) {
+                if (target.entry.id == targetId) {
+                    inspectedRun_ = {target.difficulty, target.entry};
+                    inspectedRunRank_ = target.rank;
+                    overlay_ = Overlay::RunStats;
+                    buttons_.clear();
+                    selectedButton_ = 0;
+                    sfx_.play(SfxId::UiClick, muted_);
+                    return;
+                }
+            }
+        }
+        return;
+    }
     if (id.rfind("replay-", 0) == 0) {
         const bool canBrowseBoards = (screen_ == Screen::Leaderboard) || (screen_ == Screen::Results && !entryPending_);
         if (canBrowseBoards && !floor_.inProgress()) {
@@ -950,6 +971,17 @@ void GameApp::action(const std::string& id) {
         sfx_.play(SfxId::UiClick, muted_);
         openWindow(!fullscreen_);
         saveSettings();
+        return;
+    }
+    if (id == "toggle-reduced-motion") {
+        settings_.reducedMotion = !settings_.reducedMotion;
+        if (settings_.reducedMotion) {
+            flash_ = 0.f;
+            shakeTime_ = 0.f;
+            screenFade_ = 0.f;
+        }
+        saveSettings();
+        sfx_.play(SfxId::UiClick, muted_);
         return;
     }
     if (id == "codex") {
@@ -1495,13 +1527,43 @@ void GameApp::playIntroNarration() {
     narration_->play();
 }
 
+void GameApp::scheduleAnimationPrefetch(const std::string& nextName) {
+    if (nextName.empty() || nextName == animationFrameName_ || nextName == prefetchFrameName_) return;
+    if (prefetchFrameFuture_.valid()) {
+        if (prefetchFrameFuture_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        try { (void)prefetchFrameFuture_.get(); } catch (...) {}
+    }
+    prefetchFrameName_ = nextName;
+    const auto fullPath = options_.assets / nextName;
+    prefetchFrameFuture_ = std::async(std::launch::async, [fullPath]() -> std::optional<sf::Image> {
+        sf::Image img;
+        if (!img.loadFromFile(fullPath)) return std::nullopt;
+        return img;
+    });
+}
+
 sf::Texture& GameApp::animationTexture(const std::string& name) {
     if (animationFrameName_ == name && animationFrameTexture_.getSize().x > 0) {
         ++animationTextureHits_;
         return animationFrameTexture_;
     }
-    if (!animationFrameTexture_.loadFromFile(options_.assets / name))
-        throw std::runtime_error("Missing animation frame: " + name);
+    bool loadedFromPrefetch = false;
+    if (prefetchFrameFuture_.valid() && prefetchFrameName_ == name &&
+        prefetchFrameFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        try {
+            auto maybeImg = prefetchFrameFuture_.get();
+            prefetchFrameName_.clear();
+            if (maybeImg.has_value() && animationFrameTexture_.loadFromImage(*maybeImg)) {
+                loadedFromPrefetch = true;
+            }
+        } catch (...) {
+            prefetchFrameName_.clear();
+        }
+    }
+    if (!loadedFromPrefetch) {
+        if (!animationFrameTexture_.loadFromFile(options_.assets / name))
+            throw std::runtime_error("Missing animation frame: " + name);
+    }
     animationFrameTexture_.setSmooth(true);
     animationFrameName_ = name;
     ++animationTextureLoads_;
@@ -1663,8 +1725,12 @@ void GameApp::bar(float ratio, sf::FloatRect rect, sf::Color color) {
 }
 
 void GameApp::drawMenu() {
-    const int frame = static_cast<int>(animationTime_ * 12) % 91 + 1;
+    const int frame = settings_.reducedMotion ? 1 : (static_cast<int>(animationTime_ * 12) % 91 + 1);
     image("images/startscreen/startscreen" + std::to_string(frame) + ".jpg", {{0, 0}, {Width, Height}}, true, {145, 155, 165});
+    if (!settings_.reducedMotion && !options_.smoke) {
+        const int nextFrame = (frame % 91) + 1;
+        scheduleAnimationPrefetch("images/startscreen/startscreen" + std::to_string(nextFrame) + ".jpg");
+    }
     panel({{0, 0}, {Width, Height}}, {4, 9, 15, 130}, sf::Color::Transparent);
     label("DUNGEON", {78, 174}, 88, Ink, true);
     label("DESCENT", {78, 271}, 88, Gold, true);
@@ -2196,13 +2262,18 @@ void GameApp::drawLeaderboard(bool readOnlyBrowse, bool drawBackground) {
                 label(endText, {panelX + 452, y + 2}, 17, ending == Ending::Perfect ? Gold : Muted);
                 label(entry.seed != 0 ? ("#" + std::to_string(entry.seed)) : "-", {panelX + 584, y + 3}, 16, Muted);
             }
-            const bool hasReplayBtn = (readOnlyBrowse || !entryPending_) && entry.seed != 0 && !floor_.inProgress();
+            const bool canInspectRow = (readOnlyBrowse || !entryPending_);
+            const bool hasReplayBtn = canInspectRow && entry.seed != 0 && !floor_.inProgress();
+            if (canInspectRow) {
+                button("inspect-row-" + std::to_string(entry.id), "Stats",
+                       {{hasReplayBtn ? panelX + 660 : panelX + 796, y + 1}, {80, 30}});
+            }
             if (hasReplayBtn) {
                 button("replay-" + std::to_string(entry.id), "Replay seed", {{panelX + 746, y + 1}, {130, 30}});
             }
-            if (readOnlyBrowse || !entryPending_) {
+            if (canInspectRow) {
                 leaderboardRowTargets_.push_back({
-                    {{panelX + 28, y - 2}, {hasReplayBtn ? 710.f : 856.f, 36.f}},
+                    {{panelX + 28, y - 2}, {hasReplayBtn ? 626.f : 762.f, 36.f}},
                     row.difficulty,
                     shownRank,
                     entry
@@ -2416,9 +2487,9 @@ void GameApp::drawOverlay() {
         }
         button("resume", "Return to the chamber [M / Esc]", {{270, 778}, {900, 50}});
     } else if (overlay_ == Overlay::Settings) {
-        panel({{360, 135}, {720, 620}}, Background, Border);
-        label("SETTINGS", {402, 168}, 34, Gold, true);
-        label("Audio and display preferences are saved automatically.", {404, 218}, 17, Muted);
+        panel({{360, 115}, {720, 670}}, Background, Border);
+        label("SETTINGS", {402, 148}, 34, Gold, true);
+        label("Audio, display and accessibility preferences are saved automatically.", {404, 198}, 17, Muted);
 
         struct VolRow { const char* title; const char* downId; const char* upId; int value; sf::Color color; };
         const std::array<VolRow, 3> rows = {{
@@ -2427,16 +2498,19 @@ void GameApp::drawOverlay() {
             {"Intro narration volume", "vol-narr-down", "vol-narr-up", settings_.narrationVolume, Gold}
         }};
         for (std::size_t i = 0; i < rows.size(); ++i) {
-            const float y = 272.f + static_cast<float>(i) * 84.f;
+            const float y = 250.f + static_cast<float>(i) * 84.f;
             label(rows[i].title, {404, y}, 19, Ink);
             label(std::to_string(rows[i].value) + "%", {980, y}, 19, Gold);
             button(rows[i].downId, "-", {{404, y + 30}, {52, 36}}, rows[i].value > 0);
             bar(static_cast<float>(rows[i].value) / 100.f, {{472, y + 42}, {480, 12}}, rows[i].color);
             button(rows[i].upId, "+", {{968, y + 30}, {52, 36}}, rows[i].value < 100);
         }
-        button("sound", muted_ ? "Audio: Muted [V]" : "Audio: Enabled [V]", {{404, 540}, {296, 52}});
-        button("toggle-fullscreen", fullscreen_ ? "Display: Fullscreen [F11]" : "Display: Windowed [F11]", {{724, 540}, {296, 52}});
-        button("settings-close", "Done [Esc]", {{404, 624}, {616, 54}});
+        button("sound", muted_ ? "Audio: Muted [V]" : "Audio: Enabled [V]", {{404, 514}, {296, 50}});
+        button("toggle-fullscreen", fullscreen_ ? "Display: Fullscreen [F11]" : "Display: Windowed [F11]", {{724, 514}, {296, 50}});
+        button("toggle-reduced-motion",
+               settings_.reducedMotion ? "Reduced Motion: On (no shake/flicker)" : "Reduced Motion: Off",
+               {{404, 578}, {616, 48}}, true, settings_.reducedMotion);
+        button("settings-close", "Done [Esc]", {{404, 646}, {616, 54}});
     } else if (overlay_ == Overlay::RunStats && inspectedRun_.has_value()) {
         const Difficulty diff = inspectedRun_->first;
         const LeaderboardEntry& entry = inspectedRun_->second;
@@ -2792,12 +2866,21 @@ void GameApp::drawPrequel() {
 }
 
 void GameApp::render() {
+    if (settings_.reducedMotion) {
+        flash_ = 0.f;
+        shakeTime_ = 0.f;
+        screenFade_ = 0.f;
+    }
     buttons_.clear();
     canvas_.clear(Background);
     switch (screen_) {
     case Screen::Intro: {
-        const int frame = static_cast<int>(animationTime_ * 10) % 11 + 1;
+        const int frame = settings_.reducedMotion ? 1 : (static_cast<int>(animationTime_ * 10) % 11 + 1);
         image("candle/candle" + std::to_string(frame) + ".jpg", {{0, 0}, {Width, Height}});
+        if (!settings_.reducedMotion && !options_.smoke) {
+            const int nextFrame = (frame % 11) + 1;
+            scheduleAnimationPrefetch("candle/candle" + std::to_string(nextFrame) + ".jpg");
+        }
         panel({{0, 735}, {Width, 165}}, {4, 8, 14, 220}, sf::Color::Transparent);
         label("DUNGEON DESCENT", {478, 750}, 44, Gold, true);
         label("Press any key or click to begin", {555, 824}, 23, Ink);

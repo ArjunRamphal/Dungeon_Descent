@@ -33,6 +33,14 @@ find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name 'assets' -exec rm -rf {} +
 cp -r "${INSTALL_DIR}/web/." "$WEB_ROOT/"
 ln -sfn "${INSTALL_DIR}/assets" "${WEB_ROOT}/assets"
 
+if [[ -f "${INSTALL_DIR}/tools/build_text_bundle.mjs" ]] && command -v node >/dev/null 2>&1; then
+  node "${INSTALL_DIR}/tools/build_text_bundle.mjs" "${INSTALL_DIR}/assets" "${WEB_ROOT}/text-bundle.json" || true
+fi
+
 if [[ "$SERVER_CHANGED" -eq 1 ]]; then
-  systemctl restart dungeon-descent-api.service
+  if [[ "$(id -u)" -eq 0 ]]; then
+    systemctl restart dungeon-descent-api.service
+  else
+    sudo -n /usr/bin/systemctl restart dungeon-descent-api.service
+  fi
 fi

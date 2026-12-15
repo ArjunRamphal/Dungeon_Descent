@@ -188,8 +188,9 @@ try {
   assert.equal(lbMine.data.entries[0].username, "Arjun");
 
   // Submit a Hard run WITH full runStats snapshot and verify All Difficulties (-1 / "all") combines and ranks across difficulties
+  // Formula: nonHealthStats (40+80+60+50+50=280)*5=1400 + health(150)*10=1500 + strikes(20)*10=200 + time((1800-240)*2)=3120 = 6220
   const sampleRunStats = {
-    stats: [14.5, 58.25, 36.0, 29.0, 122.5, 33.0],
+    stats: [40.5, 80.25, 60.0, 50.0, 150.5, 50.0],
     floorReached: 3,
     battlesWon: 9,
     battlesFought: 9,
@@ -197,20 +198,36 @@ try {
     riddlesAnswered: 24,
     bestRiddleStreak: 18,
     reputation: 8,
-    strikesLeftover: 17,
+    strikesLeftover: 20,
     classAbilitiesUsed: 2,
     firstBiome: 0,
     secondBiome: 3,
-    scoreBreakdown: { statsPoints: 850, healthPoints: 1220, strikesPoints: 170, timePoints: 3120 }
+    scoreBreakdown: { statsPoints: 1400, healthPoints: 1500, strikesPoints: 200, timePoints: 3120 }
   };
   const s3 = await api("/api/leaderboard", {
     method: "POST",
     token: login1.data.token,
-    body: { difficulty: 2, score: 7100, hero: 2, ending: 2, seed: 999, durationSeconds: 240, runStats: sampleRunStats }
+    body: { difficulty: 2, score: 6220, hero: 2, ending: 2, seed: 999, durationSeconds: 240, runStats: sampleRunStats }
   });
   assert.equal(s3.status, 201);
   assert.equal(s3.data.rank, 1);
   assert.deepEqual(s3.data.entry.runStats, sampleRunStats);
+
+  // Tampered score mismatching breakdown is rejected (SEC-02)
+  const tamperedScore = await api("/api/leaderboard", {
+    method: "POST",
+    token: login1.data.token,
+    body: { difficulty: 2, score: 9999, hero: 2, ending: 2, seed: 999, durationSeconds: 240, runStats: sampleRunStats }
+  });
+  assert.equal(tamperedScore.status, 400);
+
+  // Tampered Perfect ending without 9/9 reputation is rejected (SEC-02)
+  const tamperedPerfect = await api("/api/leaderboard", {
+    method: "POST",
+    token: login1.data.token,
+    body: { difficulty: 2, score: 6220, hero: 2, ending: 4, seed: 999, durationSeconds: 240, runStats: sampleRunStats }
+  });
+  assert.equal(tamperedPerfect.status, 400);
 
   const lbAllDiffs = await api("/api/leaderboard?difficulty=-1");
   assert.equal(lbAllDiffs.status, 200);
@@ -219,7 +236,7 @@ try {
   assert.deepEqual(
     lbAllDiffs.data.entries.map((e) => [e.rank, e.username, e.difficulty, e.score]),
     [
-      [1, "Arjun", 2, 7100],
+      [1, "Arjun", 2, 6220],
       [2, "ShadowBlade", 0, 5950],
       [3, "Arjun", 0, 4200]
     ]
@@ -233,29 +250,59 @@ try {
   assert.equal(lbAllDiffsHero.data.entries[0].username, "ShadowBlade");
   assert.equal(lbAllDiffsHero.data.entries[0].rank, 2);
 
-  // 8. Logout invalidates token
-  const logoutRes = await api("/api/auth/logout", { method: "POST", token: login1.data.token });
-  assert.equal(logoutRes.status, 200);
-  const afterLogout = await api("/api/auth/me", { token: login1.data.token });
-  assert.equal(afterLogout.status, 401);
+  // 8. HttpOnly cookie auth + logout & logout-all invalidation (SEC-05)
+  const setCookie = login1.headers.get("set-cookie") || "";
+  assert.match(setCookie, /dd_session=/);
+  assert.match(setCookie, /HttpOnly/i);
+  assert.match(setCookie, /SameSite=Lax/i);
+  const cookiePair = setCookie.split(";")[0];
 
-  // 9. Verify pure mergeCodex helper sanity (including prequel fields)
+  const meCookieRes = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookiePair } });
+  assert.equal(meCookieRes.status, 200);
+
+  // Create a second session for Arjun, then test logout-all revokes BOTH sessions
+  const login1b = await api("/api/auth/login", {
+    method: "POST",
+    body: { username: "arjun", password: "secret-password-1" }
+  });
+  assert.equal(login1b.status, 200);
+  const logoutAllRes = await api("/api/auth/logout-all", { method: "POST", token: login1b.data.token });
+  assert.equal(logoutAllRes.status, 200);
+  assert.equal((await api("/api/auth/me", { token: login1b.data.token })).status, 401);
+  assert.equal((await api("/api/auth/me", { token: login1.data.token })).status, 401);
+  assert.equal((await api("/api/auth/me", { token: reg1.data.token })).status, 401);
+
+  // Regular logout on ShadowBlade
+  const logoutRes = await api("/api/auth/logout", { method: "POST", token: reg2.data.token });
+  assert.equal(logoutRes.status, 200);
+  assert.equal((await api("/api/auth/me", { token: reg2.data.token })).status, 401);
+
+  // 9. Verify pure mergeCodex helper sanity (including prequel fields & 220-riddle gauntlet cap SEC-10)
   const merged = mergeCodex(
-    { fastestVictorySeconds: 0, unlockedEndingsMask: 1, perfectImpossibleUnlocked: true, prequelCodasMask: 0b001 },
-    { fastestVictorySeconds: 180, unlockedEndingsMask: 4, prequelCompleted: true, prequelCodasMask: 0b110 }
+    { fastestVictorySeconds: 0, unlockedEndingsMask: 1, perfectImpossibleUnlocked: true, prequelCodasMask: 0b001, bestGauntletScore: 185, bestGauntletStreak: 140 },
+    { fastestVictorySeconds: 180, unlockedEndingsMask: 4, prequelCompleted: true, prequelCodasMask: 0b110, bestGauntletScore: 220, bestGauntletStreak: 250 }
   );
   assert.equal(merged.fastestVictorySeconds, 180);
   assert.equal(merged.unlockedEndingsMask, 5);
   assert.equal(merged.perfectImpossibleUnlocked, true);
   assert.equal(merged.prequelCompleted, true);
   assert.equal(merged.prequelCodasMask, 0b111);
+  assert.equal(merged.bestGauntletScore, 220);
+  assert.equal(merged.bestGauntletStreak, 220);
 
-  // 10. Verify static Web Edition serving, Range requests, and path traversal protection
+  // 10. Verify static Web Edition serving, security headers, ETag/304, Range requests, and path traversal protection
   const indexRes = await fetch(`${baseUrl}/`);
   assert.equal(indexRes.status, 200);
   assert.match(indexRes.headers.get("content-type") || "", /text\/html/);
+  assert.ok(indexRes.headers.get("content-security-policy"), "HTML responses emit CSP header");
+  assert.equal(indexRes.headers.get("x-frame-options"), "DENY");
+  const etag = indexRes.headers.get("etag");
+  assert.ok(etag, "Static responses emit ETag header");
   const html = await indexRes.text();
   assert.match(html, /Dungeon Descent/i);
+
+  const notModRes = await fetch(`${baseUrl}/`, { headers: { "If-None-Match": etag } });
+  assert.equal(notModRes.status, 304);
 
   const rangeRes = await fetch(`${baseUrl}/index.html`, { headers: { Range: "bytes=0-14" } });
   assert.equal(rangeRes.status, 206);
@@ -264,7 +311,7 @@ try {
   const traversalRes = await fetch(`${baseUrl}/..%2Fserver%2Fserver.mjs`);
   assert.equal(traversalRes.status, 404);
 
-  console.log("Global API, Accounts, Leaderboard, Static Serving & Cloud Codex Tests PASSED!");
+  console.log("Global API, Accounts, Leaderboard, Security, Static Serving & Cloud Codex Tests PASSED!");
 } finally {
   await new Promise((resolve) => server.close(resolve));
 }

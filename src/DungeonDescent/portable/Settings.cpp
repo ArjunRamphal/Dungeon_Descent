@@ -68,6 +68,7 @@ UserSettings SettingsStore::load() const {
         else if (key == "narration_volume") out.narrationVolume = clampVolume(value);
         else if (key == "muted") out.muted = (value != 0);
         else if (key == "fullscreen") out.fullscreen = (value != 0);
+        else if (key == "reduced_motion") out.reducedMotion = (value != 0);
     }
     return out;
 }
@@ -83,7 +84,8 @@ void SettingsStore::save(const UserSettings& settings) const {
            << "sfx_volume " << clampVolume(settings.sfxVolume) << '\n'
            << "narration_volume " << clampVolume(settings.narrationVolume) << '\n'
            << "muted " << (settings.muted ? 1 : 0) << '\n'
-           << "fullscreen " << (settings.fullscreen ? 1 : 0) << '\n';
+           << "fullscreen " << (settings.fullscreen ? 1 : 0) << '\n'
+           << "reduced_motion " << (settings.reducedMotion ? 1 : 0) << '\n';
     output.close();
     if (!output) throw std::runtime_error("Cannot write settings file.");
 #ifdef _WIN32
