@@ -1,0 +1,27 @@
+{
+  "appId": "org.dungeondescent.app",
+  "appName": "Dungeon Descent",
+  "webDir": "www",
+  "backgroundColor": "#0a0f16",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0a0f16",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a0f16",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a0f16"
+    }
+  }
+}

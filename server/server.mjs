@@ -189,7 +189,9 @@ function parseAllowedOrigins(envVal) {
   const isProd = process.env.NODE_ENV === "production";
   const defaults = [
     "https://dungeondescent.duckdns.org",
-    "https://arjunramphal.github.io"
+    "https://arjunramphal.github.io",
+    "https://localhost",
+    "capacitor://localhost"
   ];
   if (!isProd || process.env.ALLOW_LOCALHOST_CORS === "1") {
     defaults.push(

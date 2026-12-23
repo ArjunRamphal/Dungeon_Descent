@@ -15,6 +15,43 @@ export class AudioEngine {
     this.unlocked = false;
     this.pendingMusic = null;
     this.ctx = null;
+    this.backgrounded = false;
+    this.wasPlayingMusicBeforeBg = false;
+    this.wasPlayingNarrBeforeBg = false;
+  }
+
+  setBackgrounded(hidden) {
+    const isHidden = Boolean(hidden);
+    if (this.backgrounded === isHidden) return;
+    this.backgrounded = isHidden;
+    if (isHidden) {
+      this.wasPlayingMusicBeforeBg = Boolean(this.currentAudio && !this.currentAudio.paused);
+      this.wasPlayingNarrBeforeBg = Boolean(this.narrationAudio && !this.narrationAudio.paused);
+      if (this.currentAudio && !this.currentAudio.paused) {
+        try { this.currentAudio.pause(); } catch {}
+      }
+      if (this.fadingAudio && !this.fadingAudio.paused) {
+        try { this.fadingAudio.pause(); } catch {}
+      }
+      if (this.narrationAudio && !this.narrationAudio.paused) {
+        try { this.narrationAudio.pause(); } catch {}
+      }
+      if (this.ctx && this.ctx.state === "running") {
+        this.ctx.suspend().catch(() => {});
+      }
+    } else {
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this.wasPlayingMusicBeforeBg && this.currentAudio) {
+        this.currentAudio.play().catch(() => {});
+      }
+      if (this.wasPlayingNarrBeforeBg && this.narrationAudio) {
+        this.narrationAudio.play().catch(() => {});
+      }
+      this.wasPlayingMusicBeforeBg = false;
+      this.wasPlayingNarrBeforeBg = false;
+    }
   }
 
   applySettings(settings) {
@@ -156,8 +193,28 @@ export class AudioEngine {
     }
   }
 
+  triggerHaptic(kind) {
+    if (typeof window === "undefined") return;
+    const haptics = window.Capacitor?.Plugins?.Haptics;
+    if (!haptics) return;
+    try {
+      if (kind === "crit" || kind === "hit" || kind === "defeat") {
+        haptics.impact?.({ style: "HEAVY" }).catch?.(() => {});
+      } else if (kind === "strike" || kind === "ability" || kind === "guard" || kind === "loot") {
+        haptics.impact?.({ style: "MEDIUM" }).catch?.(() => {});
+      } else if (kind === "riddleOk") {
+        haptics.notification?.({ type: "SUCCESS" }).catch?.(() => {});
+      } else if (kind === "riddleBad") {
+        haptics.notification?.({ type: "ERROR" }).catch?.(() => {});
+      } else if (kind === "click") {
+        haptics.selectionChanged?.().catch?.(() => {});
+      }
+    } catch {}
+  }
+
   // Procedural WebAudio sound effects matching the desktop game's tactile audio feel
   playSfx(kind) {
+    this.triggerHaptic(kind);
     const vol = this.targetSfxGain();
     if (vol <= 0.001 || !this.ctx || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;

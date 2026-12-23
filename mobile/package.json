@@ -1,0 +1,25 @@
+{
+  "name": "dungeon-descent-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor mobile wrapper for Dungeon Descent",
+  "scripts": {
+    "stage": "node scripts/sync_web.mjs",
+    "sync": "node scripts/sync_web.mjs && npx cap sync android",
+    "icons": "powershell -ExecutionPolicy Bypass -File scripts/Generate-AndroidAssets.ps1",
+    "build:debug": "node scripts/sync_web.mjs && npx cap sync android && node scripts/build_android.mjs debug",
+    "build:release": "node scripts/sync_web.mjs && npx cap sync android && node scripts/build_android.mjs release",
+    "open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

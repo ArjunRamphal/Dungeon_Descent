@@ -182,6 +182,18 @@ class DungeonWebApp {
     this.tickHandle = null;
   }
 
+  isNativeMobile() {
+    return Boolean(typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.());
+  }
+
+  kbLabel(label, hint) {
+    return this.isNativeMobile() ? label : `${label} [${hint}]`;
+  }
+
+  soundButtonLabel() {
+    return this.kbLabel(this.settings.muted ? "Sound off" : "Sound on", "V");
+  }
+
   isReducedMotion() {
     if (this.settings?.reducedMotion) return true;
     return typeof window !== "undefined" &&
@@ -227,9 +239,103 @@ class DungeonWebApp {
     }
 
     this.bindGlobalEvents();
+    this.initMobileBridge();
     this.render();
     this.startLoop();
     this.restoreAccountSession();
+  }
+
+  handleHardwareBack() {
+    if (this.overlay !== Overlay.None) {
+      this.closeOverlay();
+      return true;
+    }
+    if (this.screen === Screen.Intro) {
+      if (this.introPlaying) {
+        this.enter(Screen.Menu);
+        return true;
+      }
+      return false;
+    }
+    if (this.screen === Screen.Prequel) {
+      if (this.prequel.phase !== PrequelPhase.Parley) {
+        this.audio.playSfx("click");
+        this.enter(Screen.Menu);
+      }
+      return true;
+    }
+    if (this.screen === Screen.Game) {
+      if (this.run.phase === Phase.Ending) {
+        this.enter(Screen.Results);
+      } else if (this.run.phase !== Phase.Riddle && this.run.inProgress()) {
+        this.overlay = Overlay.Pause;
+        this.renderOverlay();
+      }
+      return true;
+    }
+    if (this.screen === Screen.Gauntlet && this.gauntlet) {
+      if (this.gauntlet.finished) {
+        this.enter(Screen.Menu);
+      } else {
+        this.audio.playSfx("click");
+        this.overlay = Overlay.Pause;
+        this.renderOverlay();
+      }
+      return true;
+    }
+    if (this.screen === Screen.Lore) {
+      this.enter(this.loreReturn);
+      return true;
+    }
+    if (
+      this.screen === Screen.Codex ||
+      this.screen === Screen.Leaderboard ||
+      this.screen === Screen.Introduction ||
+      this.screen === Screen.Heroes ||
+      this.screen === Screen.Results
+    ) {
+      this.enter(Screen.Menu);
+      return true;
+    }
+    if (this.screen === Screen.Difficulty) {
+      this.enter(Screen.Heroes);
+      return true;
+    }
+    if (this.screen === Screen.Biomes) {
+      this.enter(this.choosingSecondFloor ? Screen.Game : Screen.Difficulty);
+      return true;
+    }
+    return false;
+  }
+
+  initMobileBridge() {
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        this.audio.setBackgrounded(document.hidden);
+      });
+    }
+    const cap = typeof window !== "undefined" ? window.Capacitor : null;
+    if (!cap?.isNativePlatform?.()) return;
+    document.body.classList.add("native-mobile");
+    const plugins = cap.Plugins || {};
+    try {
+      plugins.StatusBar?.setStyle?.({ style: "DARK" }).catch?.(() => {});
+      plugins.StatusBar?.setBackgroundColor?.({ color: "#0a0f16" }).catch?.(() => {});
+    } catch {}
+    try {
+      plugins.SplashScreen?.hide?.().catch?.(() => {});
+    } catch {}
+    try {
+      plugins.App?.addListener?.("appStateChange", ({ isActive }) => {
+        this.audio.setBackgrounded(!isActive);
+      });
+      plugins.App?.addListener?.("backButton", () => {
+        const handled = this.handleHardwareBack();
+        if (!handled) {
+          plugins.App?.minimizeApp?.().catch?.(() => {});
+        }
+      });
+    } catch {}
   }
 
   toast(msg) {
@@ -778,7 +884,7 @@ class DungeonWebApp {
     // Update sound controls in place without destroying DOM focus (PERF-05)
     const soundBtn = document.getElementById("btn-sound");
     if (soundBtn) {
-      soundBtn.textContent = this.settings.muted ? "Sound off [V]" : "Sound on [V]";
+      soundBtn.textContent = this.soundButtonLabel();
       soundBtn.setAttribute("aria-pressed", String(this.settings.muted));
     }
     const ovMute = document.getElementById("ov-mute");
@@ -1161,9 +1267,12 @@ class DungeonWebApp {
   renderIntro() {
     const posterUrl = this.assets.assetUrl("candle/candle1.jpg");
     const reduced = this.isReducedMotion();
-    const bgMarkup = reduced
-      ? `<img id="intro-bg-img" class="intro-bg" src="${posterUrl}" alt="" aria-hidden="true">`
-      : `<video id="intro-bg-img" class="intro-bg" autoplay muted loop playsinline preload="auto" poster="${posterUrl}" aria-hidden="true">
+    const isMobile = this.isNativeMobile();
+    const bgMarkup = isMobile
+      ? `<img id="intro-bg-img" class="intro-bg" src="./media/candle_mobile.jpg" alt="" aria-hidden="true">`
+      : reduced
+        ? `<img id="intro-bg-img" class="intro-bg" src="${posterUrl}" alt="" aria-hidden="true">`
+        : `<video id="intro-bg-img" class="intro-bg" autoplay muted loop playsinline preload="auto" poster="${posterUrl}" aria-hidden="true">
           <source src="./media/candle.webm" type="video/webm">
           <source src="./media/candle.mp4" type="video/mp4">
         </video>`;
@@ -1174,11 +1283,15 @@ class DungeonWebApp {
         <section class="intro-content">
           <h1 class="brand-title">DUNGEON DESCENT</h1>
           <p class="intro-tagline">${this.introPlaying
-            ? "Listen to the prologue of Aethoria — or press Space / click anywhere to enter the Main Menu."
-            : "Princess Sophie has vanished beneath the mountains of Aethoria. Click anywhere or choose below to begin."}</p>
+            ? (isMobile
+              ? "Listen to the prologue of Aethoria, or tap anywhere to enter the Main Menu."
+              : "Listen to the prologue of Aethoria — or press Space / click anywhere to enter the Main Menu.")
+            : (isMobile
+              ? "Princess Sophie has vanished beneath the mountains of Aethoria. Tap anywhere or choose below to begin."
+              : "Princess Sophie has vanished beneath the mountains of Aethoria. Click anywhere or choose below to begin.")}</p>
           <div class="intro-actions">
             ${this.introPlaying
-              ? `<button class="btn btn-primary" id="btn-skip-intro">Skip Intro to Main Menu [Space]</button>`
+              ? `<button class="btn btn-primary" id="btn-skip-intro">${this.kbLabel("Skip Intro to Main Menu", "Space")}</button>`
               : `<button class="btn btn-primary" id="btn-play-intro">Enter with Prologue &amp; Audio</button>
                  <button class="btn" id="btn-skip-intro">Skip Straight to Menu</button>`}
           </div>
@@ -1264,8 +1377,8 @@ class DungeonWebApp {
             <span></span>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
-              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
-              <button class="btn btn-sm" id="btn-fullscreen">Fullscreen</button>
+              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.soundButtonLabel()}</button>
+              ${this.isNativeMobile() ? "" : `<button class="btn btn-sm" id="btn-fullscreen">Fullscreen</button>`}
             </div>
           </header>
 
@@ -1319,7 +1432,7 @@ class DungeonWebApp {
       this.renderOverlay();
     });
     document.getElementById("btn-sound").addEventListener("click", () => this.toggleMute());
-    document.getElementById("btn-fullscreen").addEventListener("click", () => this.toggleFullscreen());
+    document.getElementById("btn-fullscreen")?.addEventListener("click", () => this.toggleFullscreen());
   }
 
   renderIntroduction() {
@@ -1455,7 +1568,7 @@ class DungeonWebApp {
               <p class="subtitle">Chronicles, starting attributes, and combat arts of the four guild champions.</p>
             </div>
             <div class="top-header-actions">
-              <button class="btn btn-sm" id="btn-lore-back">Back [Esc]</button>
+              <button class="btn btn-sm" id="btn-lore-back">${this.kbLabel("Back", "Esc")}</button>
             </div>
           </header>
 
@@ -1824,15 +1937,19 @@ class DungeonWebApp {
         }).join("")}</div>`;
     } else if (run.phase === Phase.Outcome || run.phase === Phase.RiddleOutcome || run.phase === Phase.Loot) {
       deckTitle = run.phase === Phase.Loot ? "CHEST UNLOCKED" : "OUTCOME";
-      const label = run.phase === Phase.Loot ? "Claim the Chest's Treasure [Enter]" : "Continue [Enter]";
+      const label = run.phase === Phase.Loot
+        ? this.kbLabel("Claim the Chest's Treasure", "Enter")
+        : this.kbLabel("Continue", "Enter");
       deckBody = `<button class="btn btn-primary btn-choice" id="btn-advance"><span class="choice-key">&crarr;</span><span>${label}</span></button>`;
     } else if (run.phase === Phase.Complete) {
       deckTitle = "STAIRWAY UNLOCKED";
-      const label = run.floorNumber === 1 ? "Choose Floor 2 Door [Enter]" : "Descend into Malvel's Domain (Floor 3) [Enter]";
+      const label = run.floorNumber === 1
+        ? this.kbLabel("Choose Floor 2 Door", "Enter")
+        : this.kbLabel("Descend into Malvel's Domain (Floor 3)", "Enter");
       deckBody = `<button class="btn btn-primary btn-choice" id="btn-descend"><span class="choice-key">&crarr;</span><span>${label}</span></button>`;
     } else if (run.phase === Phase.Defeat) {
       deckTitle = "DESCENT ENDED";
-      deckBody = `<button class="btn btn-danger btn-choice" id="btn-to-results"><span class="choice-key">&crarr;</span><span>View Run Summary [Enter]</span></button>`;
+      deckBody = `<button class="btn btn-danger btn-choice" id="btn-to-results"><span class="choice-key">&crarr;</span><span>${this.kbLabel("View Run Summary", "Enter")}</span></button>`;
     }
 
     // Full naturally-flowing narrative text (no awkward mid-paragraph empty pagination!)
@@ -1861,9 +1978,9 @@ class DungeonWebApp {
             </div>
             <div class="room-tracker" aria-label="Floor progress">${pips}</div>
             <div class="top-header-actions">
-              <button class="btn btn-sm" id="btn-map" ${inRiddle || !run.inProgress() ? "disabled" : ""}>Map [M]</button>
-              <button class="btn btn-sm" id="btn-pause" ${inRiddle || !run.inProgress() ? "disabled" : ""}>Pause [Esc]</button>
-              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
+              <button class="btn btn-sm" id="btn-map" ${inRiddle || !run.inProgress() ? "disabled" : ""}>${this.kbLabel("Map", "M")}</button>
+              <button class="btn btn-sm" id="btn-pause" ${inRiddle || !run.inProgress() ? "disabled" : ""}>${this.kbLabel("Pause", "Esc")}</button>
+              <button class="btn btn-sm" id="btn-sound" aria-pressed="${this.settings.muted}">${this.soundButtonLabel()}</button>
             </div>
           </header>
 
@@ -1898,7 +2015,7 @@ class DungeonWebApp {
                   </div>
                   <div style="display:flex;gap:8px;">
                     <button class="btn btn-sm" id="btn-in-game-lore" ${inRiddle ? "disabled" : ""}>Hero lore</button>
-                    <button class="btn btn-sm" id="btn-stats-info" ${inRiddle ? "disabled" : ""}>Stats [I]</button>
+                    <button class="btn btn-sm" id="btn-stats-info" ${inRiddle ? "disabled" : ""}>${this.kbLabel("Stats", "I")}</button>
                   </div>
                 </div>
                 <div class="hero-strip-stats">${statChipsHtml}</div>
@@ -1988,7 +2105,7 @@ class DungeonWebApp {
               <h1 class="page-title">${escHtml(endingName(ending).toUpperCase())}</h1>
             </div>
             <div class="top-header-actions">
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
+              <button class="btn btn-sm" id="btn-sound">${this.soundButtonLabel()}</button>
               <button class="btn btn-primary" id="btn-to-results">Continue to Results &rarr;</button>
             </div>
           </header>
@@ -2001,7 +2118,7 @@ class DungeonWebApp {
               <span class="kicker">Epilogue</span>
               <div class="narrative-text tall">${escHtml(fullStory)}</div>
               <div style="display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--border-subtle);">
-                <button class="btn btn-primary btn-sm" id="btn-to-results-bottom">Results &amp; Leaderboards [Esc]</button>
+                <button class="btn btn-primary btn-sm" id="btn-to-results-bottom">${this.kbLabel("Results & Leaderboards", "Esc")}</button>
               </div>
             </section>
           </div>
@@ -2572,8 +2689,8 @@ class DungeonWebApp {
             </div>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
-              <button class="btn btn-sm" id="btn-back-menu">Back to menu [Esc]</button>
+              <button class="btn btn-sm" id="btn-sound">${this.soundButtonLabel()}</button>
+              <button class="btn btn-sm" id="btn-back-menu">${this.kbLabel("Back to menu", "Esc")}</button>
             </div>
           </header>
 
@@ -2629,8 +2746,8 @@ class DungeonWebApp {
                 <p class="subtitle">${escHtml(pq.subheading)}</p>
               </div>
               <div class="top-header-actions">
-                <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
-                <button class="btn btn-sm" id="btn-back-menu">Main Menu [Esc]</button>
+                <button class="btn btn-sm" id="btn-sound">${this.soundButtonLabel()}</button>
+                <button class="btn btn-sm" id="btn-back-menu">${this.kbLabel("Main Menu", "Esc")}</button>
               </div>
             </header>
 
@@ -2736,7 +2853,7 @@ class DungeonWebApp {
     let deckBody = "";
     if (ph === PrequelPhase.ActIntro) {
       deckTitle = `ACT ${pq.actNumber()} PROLOGUE`;
-      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>Begin Act ${pq.actNumber()} — ${escHtml(ch.name)} [Enter]</span></button>`;
+      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${this.kbLabel(`Begin Act ${pq.actNumber()} — ${escHtml(ch.name)}`, "Enter")}</span></button>`;
     } else if (ph === PrequelPhase.Scene) {
       deckTitle = "YOUR CHOICE";
       deckBody = `<div class="choice-list">${pq.choices.map((c, idx) => `
@@ -2790,20 +2907,20 @@ class DungeonWebApp {
         </div>`;
     } else if (ph === PrequelPhase.Outcome) {
       deckTitle = "CHRONICLE";
-      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>Continue [Enter]</span></button>`;
+      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${this.kbLabel("Continue", "Enter")}</span></button>`;
     } else if (ph === PrequelPhase.ActComplete) {
       deckTitle = `ACT ${pq.actNumber()} COMPLETE`;
       const nextLabel = pq.act === PrequelAct.Act1_Eldred
-        ? "Proceed to Act II — Malvel [Enter]"
+        ? this.kbLabel("Proceed to Act II — Malvel", "Enter")
         : pq.act === PrequelAct.Act2_Malvel
-          ? "Proceed to Act III — Princess Sophie [Enter]"
-          : "Enter the Epilogue [Enter]";
+          ? this.kbLabel("Proceed to Act III — Princess Sophie", "Enter")
+          : this.kbLabel("Enter the Epilogue", "Enter");
       deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${nextLabel}</span></button>`;
     } else if (ph === PrequelPhase.Defeat) {
       deckTitle = "CHRONICLE BROKEN";
       deckBody = `
         <div class="prequel-defeat-actions">
-          <button class="btn btn-primary" id="btn-prequel-retry-act">Retry Act ${pq.actNumber()} [Enter]</button>
+          <button class="btn btn-primary" id="btn-prequel-retry-act">${this.kbLabel(`Retry Act ${pq.actNumber()}`, "Enter")}</button>
           <button class="btn" id="btn-prequel-restart">Restart Prequel</button>
           <button class="btn" id="btn-back-menu-bottom">Return to Menu</button>
         </div>`;
@@ -2832,8 +2949,8 @@ class DungeonWebApp {
             </div>
             <div class="room-tracker" aria-label="Act chapter progress">${pips}</div>
             <div class="top-header-actions">
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
-              <button class="btn btn-sm" id="btn-back-menu" ${inParley ? "disabled" : ""}>Main Menu [Esc]</button>
+              <button class="btn btn-sm" id="btn-sound">${this.soundButtonLabel()}</button>
+              <button class="btn btn-sm" id="btn-back-menu" ${inParley ? "disabled" : ""}>${this.kbLabel("Main Menu", "Esc")}</button>
             </div>
           </header>
 
@@ -2958,7 +3075,7 @@ class DungeonWebApp {
         <div class="panel-inset" style="padding:18px;border-color:${g.feedbackOk ? "var(--positive)" : "var(--negative)"};">
           <strong style="color:${g.feedbackOk ? "var(--positive)" : "var(--negative)"}">${escHtml(g.feedbackText)}</strong>
         </div>
-        <button class="btn btn-primary btn-choice" id="btn-gauntlet-next"><span class="choice-key">&crarr;</span><span>Next Riddle [Enter]</span></button>
+        <button class="btn btn-primary btn-choice" id="btn-gauntlet-next"><span class="choice-key">&crarr;</span><span>${this.kbLabel("Next Riddle", "Enter")}</span></button>
       ` : `
         <div class="riddle-timer-wrap">
           <div class="riddle-timer-head">
@@ -2991,10 +3108,10 @@ class DungeonWebApp {
               <p class="subtitle">Face all ${g.deck.length} riddles (Easy &rarr; Medium &rarr; Hard) with three lives.</p>
             </div>
             <div class="top-header-actions">
-              <button class="btn btn-sm" id="btn-sound">${this.settings.muted ? "Sound off [V]" : "Sound on [V]"}</button>
+              <button class="btn btn-sm" id="btn-sound">${this.soundButtonLabel()}</button>
               ${g.finished
-                ? `<button class="btn btn-sm" id="btn-back-menu">Back to menu [Esc]</button>`
-                : `<button class="btn btn-sm" id="btn-pause-gauntlet">Pause [Esc]</button>`}
+                ? `<button class="btn btn-sm" id="btn-back-menu">${this.kbLabel("Back to menu", "Esc")}</button>`
+                : `<button class="btn btn-sm" id="btn-pause-gauntlet">${this.kbLabel("Pause", "Esc")}</button>`}
             </div>
           </header>
 
@@ -3062,7 +3179,7 @@ class DungeonWebApp {
             <h2 class="section-title" id="ov-title" style="margin-top:4px;">GAUNTLET PAUSED</h2>
             <p class="subtitle">Riddle #${g.index + 1} / ${g.deck.length} &middot; Score ${g.score} &middot; Lives ${g.lives} / 3 &middot; Streak ${g.streak}</p>
             <div class="overlay-actions">
-              <button class="btn btn-primary" id="ov-resume">Resume Gauntlet [Esc]</button>
+              <button class="btn btn-primary" id="ov-resume">${this.kbLabel("Resume Gauntlet", "Esc")}</button>
               <button class="btn" id="ov-settings">Audio &amp; Display Settings</button>
               <button class="btn" id="ov-gauntlet-save">Save &amp; Exit to Menu (Resume Later)</button>
               <button class="btn btn-danger" id="ov-gauntlet-discard">Discard Run &amp; Exit</button>
@@ -3075,7 +3192,7 @@ class DungeonWebApp {
             <h2 class="section-title" id="ov-title" style="margin-top:4px;">DESCENT PAUSED</h2>
             <p class="subtitle">Floor ${this.run.floorNumber} (${escHtml(biomeName(this.run.biome))}), Room ${this.run.roomNumber()}/9 &middot; Time ${formatDuration(this.playTimeSeconds)}</p>
             <div class="overlay-actions">
-              <button class="btn btn-primary" id="ov-resume">Resume Descent [Esc]</button>
+              <button class="btn btn-primary" id="ov-resume">${this.kbLabel("Resume Descent", "Esc")}</button>
               <button class="btn" id="ov-settings">Audio &amp; Display Settings</button>
               <button class="btn" id="ov-suspend">Save &amp; Quit to Menu (Suspend Run)</button>
               <button class="btn btn-danger" id="ov-discard">Return to Main Menu (Discard Run)</button>
@@ -3090,7 +3207,7 @@ class DungeonWebApp {
               <span class="kicker">Floor ${this.run.floorNumber} Chart</span>
               <h2 class="section-title" id="ov-title">${escHtml(biomeName(this.run.biome))} — Room ${this.run.roomNumber()} / 9</h2>
             </div>
-            <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+            <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
           </div>
           <img class="map-img" src="${this.assets.assetUrl(this.run.mapImage())}" alt="Floor ${this.run.floorNumber} map">
         </div>`;
@@ -3102,7 +3219,7 @@ class DungeonWebApp {
               <span class="kicker">Preferences</span>
               <h2 class="section-title" id="ov-title">AUDIO &amp; DISPLAY</h2>
             </div>
-            <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+            <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
           </div>
 
           <div class="settings-row">
@@ -3122,14 +3239,14 @@ class DungeonWebApp {
             <span>Reduced Motion (disables animations, flicker &amp; screen shake)</span>
             <button class="btn btn-sm" id="ov-reduced-motion" aria-pressed="${Boolean(this.settings.reducedMotion)}">${this.settings.reducedMotion ? "On" : "Off"}</button>
           </div>
-          <div class="settings-toggle-row">
+          ${this.isNativeMobile() ? "" : `<div class="settings-toggle-row">
             <span>Single-Key Shortcuts (1–4, V, M, I)</span>
             <button class="btn btn-sm" id="ov-hotkeys" aria-pressed="${!this.settings.disableHotkeys}">${this.settings.disableHotkeys ? "Disabled" : "Enabled"}</button>
-          </div>
+          </div>`}
 
           <div class="overlay-actions">
             <button class="btn" id="ov-mute" aria-pressed="${this.settings.muted}">${this.settings.muted ? "Unmute All Audio" : "Mute All Audio"}</button>
-            <button class="btn" id="ov-fullscreen">Toggle Browser Fullscreen</button>
+            ${this.isNativeMobile() ? "" : `<button class="btn" id="ov-fullscreen">Toggle Browser Fullscreen</button>`}
           </div>
         </div>`;
     } else if (this.overlay === Overlay.Stats) {
@@ -3144,7 +3261,7 @@ class DungeonWebApp {
               <span class="kicker">Reference</span>
               <h2 class="section-title" id="ov-title">HERO ATTRIBUTES</h2>
             </div>
-            <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+            <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
           </div>
           ${items}
         </div>`;
@@ -3162,7 +3279,7 @@ class DungeonWebApp {
                 <span class="kicker">Player Account</span>
                 <h2 class="section-title" id="ov-title">${escHtml(user.username)}</h2>
               </div>
-              <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+              <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
             </div>
             <div class="panel-inset" style="padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
               <div class="kv-row"><span>Global Leaderboard Name</span><span style="color:var(--gold)">${escHtml(user.username)}</span></div>
@@ -3186,7 +3303,7 @@ class DungeonWebApp {
                 <span class="kicker">Global Account</span>
                 <h2 class="section-title" id="ov-title">${isRegister ? "CREATE ACCOUNT" : "SIGN IN"}</h2>
               </div>
-              <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+              <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
             </div>
 
             <div class="tabs-row" style="margin-bottom:14px;">
@@ -3282,7 +3399,7 @@ class DungeonWebApp {
               <span class="kicker">Recorded Descent &middot; Rank #${r.rank}</span>
               <h2 class="section-title" id="ov-title" style="color:${endColor};">${escHtml(endTitle)}</h2>
             </div>
-            <button class="btn btn-sm" id="ov-close">Close [Esc]</button>
+            <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
           </div>
           <div class="run-stats-head">
             <img class="run-stats-portrait" src="${this.assets.assetUrl(portraitImage(r.hero))}" alt="${escHtml(heroName(r.hero))}">

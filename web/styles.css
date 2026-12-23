@@ -2141,4 +2141,728 @@ body.reduced-motion .screen-fade.active {
   opacity: 0 !important;
 }
 
+/* Mobile & Native App Polish (Safe Areas + Touch Ergonomics) */
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, .btn, a, input, select {
+  touch-action: manipulation;
+}
+
+.app-shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.overlay-root {
+  padding-top: max(16px, env(safe-area-inset-top, 16px));
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 16px));
+}
+
+body.native-mobile {
+  user-select: none;
+  -webkit-user-select: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+body.native-mobile input,
+body.native-mobile textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+body.native-mobile .app-shell,
+body.native-mobile .screen,
+body.native-mobile .menu-screen {
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+body.native-mobile .container,
+body.native-mobile .container-centered {
+  height: 100%;
+  min-height: 0;
+  padding: 8px 12px max(26px, env(safe-area-inset-bottom, 26px));
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+body.native-mobile .hotkey-bar,
+body.native-mobile .subtitle,
+body.native-mobile .choice-key {
+  display: none;
+}
+
+/* Native Mobile: Main Menu fits in 1 screen */
+body.native-mobile .menu-layout {
+  height: 100%;
+  min-height: 0;
+  padding: 10px 16px max(26px, env(safe-area-inset-bottom, 26px));
+  justify-content: space-between;
+}
+
+body.native-mobile .menu-top-bar {
+  gap: 8px;
+}
+
+body.native-mobile .menu-center {
+  margin: auto 0;
+  padding: 4px 0;
+}
+
+body.native-mobile .menu-center .brand-title {
+  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  margin-bottom: 6px;
+}
+
+body.native-mobile .menu-lead {
+  font-size: 0.86rem;
+  line-height: 1.38;
+  margin: 0 0 10px;
+}
+
+body.native-mobile .menu-grid {
+  gap: 7px;
+}
+
+body.native-mobile .menu-grid .btn {
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  min-height: 38px;
+}
+
+body.native-mobile .resume-card {
+  padding: 8px 12px;
+}
+
+body.native-mobile .menu-footer {
+  font-size: 0.74rem;
+  gap: 6px;
+}
+
+/* Native Mobile: Top headers & Prologue */
+body.native-mobile .top-header {
+  margin-bottom: 6px;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+body.native-mobile h1.page-title {
+  font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+}
+
+body.native-mobile .btn-sm {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+body.native-mobile .prologue-shell {
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+}
+
+body.native-mobile .prologue-banner {
+  max-height: 22dvh;
+  flex-shrink: 0;
+}
+
+body.native-mobile .prologue-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+body.native-mobile .prologue-card .narrative-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+/* Native Mobile: 2x2 Hero & Difficulty grids fit in 1 screen */
+body.native-mobile .card-grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+body.native-mobile .hero-card,
+body.native-mobile .difficulty-card {
+  padding: 7px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.native-mobile .square-portrait-frame {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(104px, 15.5dvh, 134px);
+  margin: 0 0 6px;
+}
+
+body.native-mobile .square-portrait-frame img {
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+body.native-mobile .difficulty-card .square-portrait-frame {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(128px, 19dvh, 168px);
+  margin: 0 0 6px;
+}
+
+body.native-mobile .difficulty-card .square-portrait-frame img {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+body.native-mobile .card-title {
+  font-size: 0.88rem;
+  margin-bottom: 1px;
+}
+
+body.native-mobile .weapon-label,
+body.native-mobile .diff-meta-line {
+  font-size: 0.68rem;
+  margin-bottom: 3px;
+}
+
+body.native-mobile .ability-summary,
+body.native-mobile .diff-desc {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  margin: 0 0 4px;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+body.native-mobile .stat-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin-bottom: 5px;
+}
+
+body.native-mobile .stat-bar-row {
+  grid-template-columns: 24px 1fr 18px;
+  gap: 3px;
+  font-size: 0.64rem;
+}
+
+body.native-mobile .stat-bar-row .progress-track {
+  height: 5px;
+}
+
+body.native-mobile .card-footer-btn {
+  padding: 5px 6px;
+  font-size: 0.74rem;
+  min-height: 30px;
+}
+
+/* Native Mobile: Biome Selection fits in 1 screen */
+body.native-mobile .seed-bar {
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+
+body.native-mobile .seed-input {
+  width: 140px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+}
+
+body.native-mobile .card-grid-2 {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+body.native-mobile .biome-card {
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+body.native-mobile .biome-art-square {
+  width: 124px;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+body.native-mobile .biome-art-square img {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+body.native-mobile .biome-desc {
+  font-size: 0.74rem;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+body.native-mobile .biome-guardian-note {
+  font-size: 0.7rem;
+  padding: 4px 7px;
+  margin-top: 3px;
+}
+
+/* Native Mobile: Active Dungeon / Prequel / Gauntlet fit in 1 screen */
+body.native-mobile .game-header {
+  margin-bottom: 4px;
+  gap: 3px;
+}
+
+body.native-mobile .game-brand-block .brand-title {
+  display: none;
+}
+
+body.native-mobile .game-breadcrumb {
+  font-size: 0.7rem;
+}
+
+body.native-mobile .room-pip {
+  width: 17px;
+  height: 17px;
+  font-size: 0.62rem;
+}
+
+body.native-mobile .game-header .btn-sm {
+  min-height: 28px;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}
+
+body.native-mobile .game-main-grid {
+  display: grid;
+  grid-template-columns: clamp(148px, 42vw, 174px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+body.native-mobile .game-main-grid:has(.combat-status-stack),
+body.native-mobile .game-main-grid:has(.boss-intent-banner) {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+body.native-mobile .chamber-column,
+body.native-mobile .play-column {
+  display: contents;
+}
+
+body.native-mobile .chamber-card {
+  padding: 5px 6px;
+  gap: 4px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+body.native-mobile .chamber-card:has(.combat-status-stack) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: clamp(112px, 32vw, 134px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 5px 8px;
+  align-items: center;
+}
+
+body.native-mobile .chamber-card:has(.combat-status-stack) .chamber-card-header {
+  grid-column: 1 / -1;
+}
+
+body.native-mobile .chamber-card-header {
+  padding: 0 2px;
+  gap: 4px;
+}
+
+body.native-mobile .chamber-room-num {
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+}
+
+body.native-mobile .chamber-title {
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.native-mobile .chamber-stage,
+body.native-mobile .chamber-stage.aspect-square,
+body.native-mobile .chamber-stage.aspect-4x3 {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+}
+
+body.native-mobile .chamber-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+body.native-mobile .combat-status-stack {
+  gap: 5px;
+  min-width: 0;
+}
+
+body.native-mobile .enemy-bar-card {
+  padding: 5px 7px;
+}
+
+body.native-mobile .enemy-bar-top {
+  font-size: 0.72rem;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+body.native-mobile .boss-intent-banner {
+  padding: 5px 7px;
+  font-size: 0.7rem;
+  line-height: 1.28;
+}
+
+body.native-mobile .hero-strip {
+  padding: 6px 7px;
+  gap: 5px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body.native-mobile .game-main-grid:has(.combat-status-stack) .hero-strip {
+  grid-column: 1 / -1;
+  padding: 5px 8px;
+  gap: 4px;
+}
+
+body.native-mobile .hero-strip-top {
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+body.native-mobile .game-main-grid:has(.combat-status-stack) .hero-strip-top {
+  flex-wrap: nowrap;
+}
+
+body.native-mobile .hero-strip-identity {
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body.native-mobile .hero-mini-avatar {
+  width: 26px;
+  height: 26px;
+}
+
+body.native-mobile .hero-strip-name {
+  font-size: 0.84rem;
+  line-height: 1.1;
+}
+
+body.native-mobile .hero-strip-vitals {
+  font-size: 0.72rem;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+body.native-mobile .hero-strip .btn-sm {
+  min-height: 25px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+}
+
+body.native-mobile .hero-strip-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+body.native-mobile .game-main-grid:has(.combat-status-stack) .hero-strip-stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+body.native-mobile .stat-chip {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 3px 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+body.native-mobile .game-main-grid:has(.combat-status-stack) .stat-chip {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px;
+}
+
+body.native-mobile .stat-chip-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+body.native-mobile .stat-chip-val {
+  font-size: 0.74rem;
+  line-height: 1.15;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+body.native-mobile .delta-pos,
+body.native-mobile .delta-neg {
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+body.native-mobile .narrative-panel {
+  grid-column: 1 / -1;
+  min-height: 92px;
+  padding: 7px 10px;
+  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.native-mobile .narrative-panel .kicker {
+  font-size: 0.68rem;
+  margin-bottom: 0;
+}
+
+body.native-mobile .play-column .narrative-text,
+body.native-mobile .narrative-panel .narrative-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+body.native-mobile .choice-deck {
+  grid-column: 1 / -1;
+  padding: 6px 8px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+body.native-mobile .choice-deck .section-label {
+  font-size: 0.68rem;
+  margin-bottom: 0;
+}
+
+body.native-mobile .choice-list {
+  gap: 4px;
+}
+
+body.native-mobile .choice-deck:has(.tactical-preview) .choice-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+body.native-mobile .btn-choice {
+  padding: 6px 9px;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+
+body.native-mobile .tactical-preview {
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  gap: 2px;
+}
+
+body.native-mobile .btn-choice .choice-key {
+  min-width: 20px;
+  height: 20px;
+  font-size: 0.72rem;
+}
+
+/* Native Mobile: Lore of the Heroes (compact hero header + swipe-scrollable full Dossier) */
+body.native-mobile .tabs-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin-bottom: 7px;
+  flex-shrink: 0;
+}
+
+body.native-mobile .tabs-row .btn-tab {
+  flex: 1 1 0;
+  padding: 6px 6px;
+  font-size: 0.74rem;
+  min-height: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.native-mobile .lore-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.native-mobile .lore-hero-card {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+  align-items: start;
+}
+
+body.native-mobile .lore-portrait-box {
+  grid-row: 1 / span 3;
+  width: 92px;
+  max-width: 92px;
+  height: 100%;
+  min-height: 96px;
+  aspect-ratio: auto;
+  margin: 0;
+}
+
+body.native-mobile .lore-portrait-box img {
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+body.native-mobile .lore-hero-card .section-title {
+  font-size: 0.98rem;
+  margin-bottom: 1px;
+}
+
+body.native-mobile .lore-hero-card .stat-bars {
+  margin-bottom: 2px;
+}
+
+body.native-mobile .lore-ability-box {
+  padding: 5px 7px;
+  font-size: 0.7rem;
+  line-height: 1.28;
+}
+
+body.native-mobile .lore-layout .narrative-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+body.native-mobile .lore-layout .narrative-text.tall {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  touch-action: pan-y;
+}
+
+/* Native Mobile: Codex, Leaderboards, Results scroll cleanly inside their content panel */
+body.native-mobile .codex-grid,
+body.native-mobile .results-layout,
+body.native-mobile .leaderboard-card,
+body.native-mobile .gauntlet-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+body.native-mobile .leaderboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+
+body.native-mobile .lb-toolbar {
+  gap: 5px;
+  padding-bottom: 6px;
+}
+
+body.native-mobile .filter-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 5px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+body.native-mobile .filter-strip .btn-sm {
+  flex-shrink: 0;
+  min-height: 28px;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}
+
+body.native-mobile .lb-table-wrap {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.native-mobile .resume-card {
+  padding: 8px 10px;
+  gap: 6px;
+}
+
+body.native-mobile .menu-stack {
+  gap: 7px;
+}
+
+
+
 

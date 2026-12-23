@@ -48,3 +48,16 @@ codex.tsv.lock
 *.sqlite-shm
 *.sqlite-wal
 
+# Mobile Capacitor build & staged artifacts
+/mobile/node_modules/
+/mobile/www/
+/mobile/android/.gradle/
+/mobile/android/build/
+/mobile/android/app/build/
+/mobile/android/local.properties
+/mobile/android/app/src/main/assets/public/
+/mobile/android/capacitor-cordova-android-plugins/
+*.keystore
+*.jks
+
+
