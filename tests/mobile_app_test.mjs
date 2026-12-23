@@ -158,6 +158,13 @@ function testStagingAndUiContracts() {
     mainActivity.includes("WindowInsetsCompat.Type.systemBars()"),
     "MainActivity.java must apply systemBars WindowInsets so UI clears the Android gesture bar"
   );
+
+  const capConfig = JSON.parse(fs.readFileSync(path.join(mobileDir, "capacitor.config.json"), "utf8"));
+  assert.equal(
+    capConfig?.plugins?.CapacitorHttp?.enabled,
+    true,
+    "capacitor.config.json must enable CapacitorHttp so native API requests work without WebView CORS blocks"
+  );
 }
 
 async function testLiveProductionApi() {
