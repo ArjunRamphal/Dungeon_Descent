@@ -144,6 +144,10 @@ function testStagingAndUiContracts() {
   assert.ok(stylesCss.includes("body.native-mobile .narrative-panel"), "Missing mobile narrative-panel min-height CSS");
   assert.ok(stylesCss.includes("body.native-mobile .choice-deck:has(.tactical-preview) .choice-list"), "Missing mobile 2x2 combat tactics grid CSS");
   assert.ok(stylesCss.includes("body.native-mobile .filter-strip"), "Missing mobile horizontal filter-strip CSS");
+  assert.ok(stylesCss.includes("body.native-mobile .summary-card .summary-stats-grid"), "Missing mobile 2-column Results summary grid CSS");
+  assert.ok(stylesCss.includes("body.native-mobile .lb-mobile-list"), "Missing mobile card-list leaderboard CSS (zero horizontal scroll)");
+  assert.ok(appJs.includes("btn-results-tab-summary"), "Results screen must split Summary and Leaderboards into mobile tabs");
+  assert.ok(appJs.includes("lb-mobile-row"), "Leaderboard must render mobile card rows instead of wide 9-col table on mobile");
   assert.ok(stylesCss.includes("env(safe-area-inset-top"), "Missing safe-area-inset CSS");
 
   const mainActivity = fs.readFileSync(

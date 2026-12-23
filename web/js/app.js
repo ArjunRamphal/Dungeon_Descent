@@ -412,6 +412,7 @@ class DungeonWebApp {
       this.lastEntryId = null;
       this.lastGlobalEntryId = null;
       this.submittingScore = false;
+      this.resultsMobileTab = "summary";
       if (this.lbMode === "global") this.fetchGlobalLeaderboard();
     }
     this.render();
@@ -2132,6 +2133,7 @@ class DungeonWebApp {
 
   renderResultsOrLeaderboard() {
     const isResults = this.screen === Screen.Results;
+    const isMobile = this.isNativeMobile();
     const isGlobal = this.lbMode === "global";
     const isAllDiff = this.lbDifficulty < 0;
     const colCount = isAllDiff ? 9 : 8;
@@ -2141,11 +2143,38 @@ class DungeonWebApp {
     let totalPages = 1;
     let totalCount = 0;
     let rowsHtml = "";
+    let mobileBodyHtml = "";
     this.visibleLeaderboardRows = [];
+
+    const renderMobileCard = (rowIdx, rank, playerName, score, entryDiff, hero, ending, durationSeconds, seed, rowClass, isMine) => {
+      const endTag = ending === Ending.Perfect ? "PERFECT" : ending === Ending.True ? "TRUE" : ending === Ending.Good ? "GOOD" : "BAD";
+      const endCol = ending === Ending.Perfect ? "var(--gold)" : ending === Ending.True ? "var(--positive)" : ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
+      return `
+        <div class="lb-mobile-row ${rowClass}" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(playerName)}, rank ${rank}, score ${score}">
+          <div class="lb-mobile-row-top">
+            <span class="lb-mobile-rank">#${rank}</span>
+            <strong class="lb-mobile-name">${escHtml(playerName)}${isMine ? ` <span class="you-tag">YOU</span>` : ""}</strong>
+            <span class="lb-mobile-score">${score}</span>
+            <button class="btn btn-sm lb-mobile-replay" data-replay-seed="${seed}" data-replay-hero="${hero}" data-replay-diff="${entryDiff}" ${lockedByPending ? "disabled" : ""}>Replay</button>
+          </div>
+          <div class="lb-mobile-row-meta">
+            <span>${escHtml(heroName(hero))}</span>
+            <span>&middot;</span>
+            <span>${escHtml(difficultyName(entryDiff))}</span>
+            <span>&middot;</span>
+            <span style="color:${endCol};font-weight:600;">${endTag}</span>
+            <span>&middot;</span>
+            <span>${formatDuration(durationSeconds)}</span>
+            <span>&middot;</span>
+            <span>#${seed}</span>
+          </div>
+        </div>`;
+    };
 
     if (isGlobal) {
       if (this.globalLbLoading && !this.globalLbData) {
         rowsHtml = `<tr><td colspan="${colCount}" class="empty-state">Loading global rankings from server...</td></tr>`;
+        mobileBodyHtml = `<div class="lb-mobile-state">Loading global rankings from server...</div>`;
       } else if (this.globalLbError) {
         rowsHtml = `
           <tr>
@@ -2157,45 +2186,62 @@ class DungeonWebApp {
               </div>
             </td>
           </tr>`;
+        mobileBodyHtml = `
+          <div class="lb-mobile-state">
+            <div style="margin-bottom:10px;color:var(--warning);">${escHtml(this.globalLbError)}</div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="btn-lb-retry">Retry Global Server</button>
+              <button class="btn btn-sm" id="btn-lb-fallback-local">View Local Board</button>
+            </div>
+          </div>`;
       } else {
         const data = this.globalLbData || { entries: [], page: 1, totalPages: 1, totalEntries: 0 };
         totalPages = Math.max(1, data.totalPages || 1);
         totalCount = data.totalEntries || 0;
         this.lbPage = Math.max(0, Math.min(this.lbPage, totalPages - 1));
         const entries = Array.isArray(data.entries) ? data.entries : [];
-        rowsHtml = entries.length ? entries.map((entry) => {
-          const endTag = entry.ending === Ending.Perfect ? "PERFECT" : entry.ending === Ending.True ? "TRUE" : entry.ending === Ending.Good ? "GOOD" : "BAD";
-          const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
-          const isJustSubmitted = this.lastGlobalEntryId !== null && entry.id === this.lastGlobalEntryId;
-          const isMine = user && entry.userId === user.id;
-          const rowClass = `${isJustSubmitted ? "own-row" : (isMine ? "mine-row" : "")} lb-row-clickable`.trim();
-          const entryDiff = Number.isInteger(entry.difficulty) ? entry.difficulty : Math.max(0, this.lbDifficulty);
-          const rowIdx = this.visibleLeaderboardRows.length;
-          this.visibleLeaderboardRows.push({
-            rank: entry.rank,
-            playerName: entry.username,
-            score: entry.score,
-            difficulty: entryDiff,
-            hero: entry.hero,
-            ending: entry.ending,
-            durationSeconds: entry.durationSeconds,
-            seed: entry.seed,
-            runStats: entry.runStats || null,
-            isMine
-          });
-          return `
-            <tr class="${rowClass}" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(entry.username)}, rank ${entry.rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
-              <td>#${entry.rank}</td>
-              <td><strong>${escHtml(entry.username)}</strong>${isMine ? ` <span class="you-tag">YOU</span>` : ""}</td>
-              <td>${entry.score}</td>
-              ${isAllDiff ? `<td>${escHtml(difficultyName(entryDiff))}</td>` : ""}
-              <td>${escHtml(heroName(entry.hero))}</td>
-              <td style="color:${endCol};font-weight:600;">${endTag}</td>
-              <td>${formatDuration(entry.durationSeconds)}</td>
-              <td>#${entry.seed}</td>
-              <td><button class="btn btn-sm" data-replay-seed="${entry.seed}" data-replay-hero="${entry.hero}" data-replay-diff="${entryDiff}" ${lockedByPending ? "disabled" : ""}>Replay</button></td>
-            </tr>`;
-        }).join("") : `<tr><td colspan="${colCount}" class="empty-state">${this.lbMineOnly ? "You have not posted any runs matching these filters yet." : "No global records match the selected filters yet — be the first!"}</td></tr>`;
+        if (entries.length) {
+          const cards = [];
+          rowsHtml = entries.map((entry) => {
+            const endTag = entry.ending === Ending.Perfect ? "PERFECT" : entry.ending === Ending.True ? "TRUE" : entry.ending === Ending.Good ? "GOOD" : "BAD";
+            const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
+            const isJustSubmitted = this.lastGlobalEntryId !== null && entry.id === this.lastGlobalEntryId;
+            const isMine = user && entry.userId === user.id;
+            const rowClass = `${isJustSubmitted ? "own-row" : (isMine ? "mine-row" : "")} lb-row-clickable`.trim();
+            const entryDiff = Number.isInteger(entry.difficulty) ? entry.difficulty : Math.max(0, this.lbDifficulty);
+            const rowIdx = this.visibleLeaderboardRows.length;
+            this.visibleLeaderboardRows.push({
+              rank: entry.rank,
+              playerName: entry.username,
+              score: entry.score,
+              difficulty: entryDiff,
+              hero: entry.hero,
+              ending: entry.ending,
+              durationSeconds: entry.durationSeconds,
+              seed: entry.seed,
+              runStats: entry.runStats || null,
+              isMine
+            });
+            cards.push(renderMobileCard(rowIdx, entry.rank, entry.username, entry.score, entryDiff, entry.hero, entry.ending, entry.durationSeconds, entry.seed, rowClass, isMine));
+            return `
+              <tr class="${rowClass}" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(entry.username)}, rank ${entry.rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
+                <td>#${entry.rank}</td>
+                <td><strong>${escHtml(entry.username)}</strong>${isMine ? ` <span class="you-tag">YOU</span>` : ""}</td>
+                <td>${entry.score}</td>
+                ${isAllDiff ? `<td>${escHtml(difficultyName(entryDiff))}</td>` : ""}
+                <td>${escHtml(heroName(entry.hero))}</td>
+                <td style="color:${endCol};font-weight:600;">${endTag}</td>
+                <td>${formatDuration(entry.durationSeconds)}</td>
+                <td>#${entry.seed}</td>
+                <td><button class="btn btn-sm" data-replay-seed="${entry.seed}" data-replay-hero="${entry.hero}" data-replay-diff="${entryDiff}" ${lockedByPending ? "disabled" : ""}>Replay</button></td>
+              </tr>`;
+          }).join("");
+          mobileBodyHtml = `<div class="lb-mobile-list">${cards.join("")}</div>`;
+        } else {
+          const emptyMsg = this.lbMineOnly ? "You have not posted any runs matching these filters yet." : "No global records match the selected filters yet.";
+          rowsHtml = `<tr><td colspan="${colCount}" class="empty-state">${emptyMsg}</td></tr>`;
+          mobileBodyHtml = `<div class="lb-mobile-state">${emptyMsg}</div>`;
+        }
       }
     } else {
       let rawBoard;
@@ -2222,51 +2268,60 @@ class DungeonWebApp {
       totalCount = filtered.length;
       this.lbPage = Math.max(0, Math.min(this.lbPage, totalPages - 1));
       const slice = filtered.slice(this.lbPage * perPage, (this.lbPage + 1) * perPage);
-      rowsHtml = slice.length ? slice.map(({ rank, entry }) => {
-        const endTag = entry.ending === Ending.Perfect ? "PERFECT" : entry.ending === Ending.True ? "TRUE" : entry.ending === Ending.Good ? "GOOD" : "BAD";
-        const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
-        const own = entry.id === this.lastEntryId;
-        const playerName = entry.username || entry.initials || "Guest";
-        const rowIdx = this.visibleLeaderboardRows.length;
-        this.visibleLeaderboardRows.push({
-          rank,
-          playerName,
-          score: entry.score,
-          difficulty: entry.difficulty,
-          hero: entry.hero,
-          ending: entry.ending,
-          durationSeconds: entry.durationSeconds,
-          seed: entry.seed,
-          runStats: entry.runStats || null,
-          isMine: own
-        });
-        return `
-          <tr class="${own ? "own-row " : ""}lb-row-clickable" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(playerName)}, rank ${rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
-            <td>#${rank}</td>
-            <td><strong>${escHtml(playerName)}</strong></td>
-            <td>${entry.score}</td>
-            ${isAllDiff ? `<td>${escHtml(difficultyName(entry.difficulty))}</td>` : ""}
-            <td>${escHtml(heroName(entry.hero))}</td>
-            <td style="color:${endCol};font-weight:600;">${endTag}</td>
-            <td>${formatDuration(entry.durationSeconds)}</td>
-            <td>#${entry.seed}</td>
-            <td><button class="btn btn-sm" data-replay-seed="${entry.seed}" data-replay-hero="${entry.hero}" data-replay-diff="${entry.difficulty}" ${lockedByPending ? "disabled" : ""}>Replay</button></td>
-          </tr>`;
-      }).join("") : `<tr><td colspan="${colCount}" class="empty-state">No local records match the selected filters yet.</td></tr>`;
+      if (slice.length) {
+        const cards = [];
+        rowsHtml = slice.map(({ rank, entry }) => {
+          const endTag = entry.ending === Ending.Perfect ? "PERFECT" : entry.ending === Ending.True ? "TRUE" : entry.ending === Ending.Good ? "GOOD" : "BAD";
+          const endCol = entry.ending === Ending.Perfect ? "var(--gold)" : entry.ending === Ending.True ? "var(--positive)" : entry.ending === Ending.Bad ? "var(--negative)" : "var(--ink)";
+          const own = entry.id === this.lastEntryId;
+          const playerName = entry.username || entry.initials || "Guest";
+          const rowClass = `${own ? "own-row " : ""}lb-row-clickable`;
+          const rowIdx = this.visibleLeaderboardRows.length;
+          this.visibleLeaderboardRows.push({
+            rank,
+            playerName,
+            score: entry.score,
+            difficulty: entry.difficulty,
+            hero: entry.hero,
+            ending: entry.ending,
+            durationSeconds: entry.durationSeconds,
+            seed: entry.seed,
+            runStats: entry.runStats || null,
+            isMine: own
+          });
+          cards.push(renderMobileCard(rowIdx, rank, playerName, entry.score, entry.difficulty, entry.hero, entry.ending, entry.durationSeconds, entry.seed, rowClass, own));
+          return `
+            <tr class="${rowClass}" data-inspect-row="${rowIdx}" tabindex="0" role="button" aria-label="View run stats for ${escHtml(playerName)}, rank ${rank}, score ${entry.score}" title="Click or press Enter to view full run stats">
+              <td>#${rank}</td>
+              <td><strong>${escHtml(playerName)}</strong></td>
+              <td>${entry.score}</td>
+              ${isAllDiff ? `<td>${escHtml(difficultyName(entry.difficulty))}</td>` : ""}
+              <td>${escHtml(heroName(entry.hero))}</td>
+              <td style="color:${endCol};font-weight:600;">${endTag}</td>
+              <td>${formatDuration(entry.durationSeconds)}</td>
+              <td>#${entry.seed}</td>
+              <td><button class="btn btn-sm" data-replay-seed="${entry.seed}" data-replay-hero="${entry.hero}" data-replay-diff="${entry.difficulty}" ${lockedByPending ? "disabled" : ""}>Replay</button></td>
+            </tr>`;
+        }).join("");
+        mobileBodyHtml = `<div class="lb-mobile-list">${cards.join("")}</div>`;
+      } else {
+        rowsHtml = `<tr><td colspan="${colCount}" class="empty-state">No local records match the selected filters yet.</td></tr>`;
+        mobileBodyHtml = `<div class="lb-mobile-state">No local records match the selected filters yet.</div>`;
+      }
     }
 
     const diffTabs = [
-      { id: -1, label: "All Difficulties" },
+      { id: -1, label: isMobile ? "All" : "All Difficulties" },
       { id: 0, label: difficultyName(0) },
-      { id: 1, label: difficultyName(1) },
+      { id: 1, label: isMobile ? "Med" : difficultyName(1) },
       { id: 2, label: difficultyName(2) },
-      { id: 3, label: difficultyName(3) }
+      { id: 3, label: isMobile ? "Imp" : difficultyName(3) }
     ].map((d) =>
       `<button class="btn btn-sm btn-tab ${this.lbDifficulty === d.id ? "active" : ""}" aria-pressed="${this.lbDifficulty === d.id}" data-lb-diff="${d.id}" ${lockedByPending ? "disabled" : ""}>${escHtml(d.label)}</button>`
     ).join("");
 
     const heroFilters = [
-      { id: -1, label: "All Heroes" },
+      { id: -1, label: isMobile ? "All" : "All Heroes" },
       { id: 0, label: "Warrior" },
       { id: 1, label: "Ranger" },
       { id: 2, label: "Mage" },
@@ -2275,7 +2330,7 @@ class DungeonWebApp {
       `<button class="btn btn-sm btn-tab ${this.lbHeroFilter === f.id ? "active" : ""}" aria-pressed="${this.lbHeroFilter === f.id}" data-lb-hero="${f.id}" ${lockedByPending ? "disabled" : ""}>${f.label}</button>`
     ).join("");
 
-    const endingFilters = ["All Endings", "Good", "True", "Bad", "Perfect"].map((label, idx) =>
+    const endingFilters = [isMobile ? "All" : "All Endings", "Good", "True", "Bad", "Perfect"].map((label, idx) =>
       `<button class="btn btn-sm btn-tab ${this.lbEndingFilter === idx ? "active" : ""}" aria-pressed="${this.lbEndingFilter === idx}" data-lb-ending="${idx}" ${lockedByPending ? "disabled" : ""}>${label}</button>`
     ).join("");
 
@@ -2327,11 +2382,11 @@ class DungeonWebApp {
             <div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:var(--muted);">Strikes</span><span>+${bd.strikesPoints}</span></div>
             <div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:var(--muted);">Time</span><span style="color:${bd.timePoints > 0 ? "var(--ink)" : "var(--muted)"};">+${bd.timePoints}</span></div>
           </div>
-          <div class="kv-list">
+          <div class="kv-list summary-stats-grid">
             <div class="kv-row"><span>Battles Won</span><span>${p.battlesWon} / ${p.battlesFought}</span></div>
-            <div class="kv-row"><span>Strikes Leftover</span><span>${p.strikesLeftover || 0}</span></div>
-            <div class="kv-row"><span>Ending Health</span><span>${formatNum(p.stats[Stat.Health])}</span></div>
-            <div class="kv-row"><span>Riddles Solved</span><span>${p.riddlesCorrect} / ${p.riddlesAnswered}</span></div>
+            <div class="kv-row"><span>Strikes Left</span><span>${p.strikesLeftover || 0}</span></div>
+            <div class="kv-row"><span>Ending HP</span><span>${formatNum(p.stats[Stat.Health])}</span></div>
+            <div class="kv-row"><span>Riddles</span><span>${p.riddlesCorrect} / ${p.riddlesAnswered}</span></div>
             <div class="kv-row"><span>Best Streak</span><span>${p.bestRiddleStreak}</span></div>
             <div class="kv-row"><span>Reputation</span><span>${p.reputation} / 9</span></div>
             <div class="kv-row"><span>Time</span><span>${formatDuration(this.playTimeSeconds)}</span></div>
@@ -2340,6 +2395,49 @@ class DungeonWebApp {
           ${submitForm}
         </aside>`;
     }
+
+    const mobileResults = isResults && this.isNativeMobile();
+    const activeResultsTab = this.resultsMobileTab === "leaderboard" ? "leaderboard" : "summary";
+    const mobileTabsHtml = mobileResults ? `
+          <div class="tabs-row">
+            <button class="btn btn-tab ${activeResultsTab === "summary" ? "active" : ""}" id="btn-results-tab-summary">Run Summary</button>
+            <button class="btn btn-tab ${activeResultsTab === "leaderboard" ? "active" : ""}" id="btn-results-tab-lb" ${lockedByPending ? "disabled" : ""}>Leaderboards</button>
+          </div>` : "";
+
+    const leaderboardSectionHtml = `
+            <section class="panel leaderboard-panel">
+              <div class="lb-mode-row">
+                <div class="lb-mode-tabs">
+                  <button class="btn btn-sm btn-tab ${isGlobal ? "active" : ""}" id="btn-mode-global" ${lockedByPending ? "disabled" : ""}>${isMobile ? "Global" : "Global Leaderboard"}</button>
+                  <button class="btn btn-sm btn-tab ${!isGlobal ? "active" : ""}" id="btn-mode-local" ${lockedByPending ? "disabled" : ""}>${isMobile ? "Local" : "Local Browser"}</button>
+                  ${isGlobal && user ? `<button class="btn btn-sm btn-tab ${this.lbMineOnly ? "active" : ""}" id="btn-mode-mine" ${lockedByPending ? "disabled" : ""}>${isMobile ? "Mine" : "My Runs Only"}</button>` : ""}
+                </div>
+                ${isGlobal ? `<button class="btn btn-sm" id="btn-lb-refresh" ${this.globalLbLoading || lockedByPending ? "disabled" : ""}>${this.globalLbLoading ? "Syncing..." : "Refresh"}</button>` : ""}
+              </div>
+              <div class="filter-strip">${diffTabs}</div>
+              <div class="filter-strip">${heroFilters}</div>
+              <div class="filter-strip">${endingFilters}</div>
+              <div class="lb-table-wrap">
+                ${isMobile ? mobileBodyHtml : `
+                <table class="lb-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th><th>Player</th><th>Score</th>${isAllDiff ? "<th>Difficulty</th>" : ""}<th>Hero</th><th>Ending</th><th>Time</th><th>Seed</th><th>Replay</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>`}
+              </div>
+              <div class="pagination-bar">
+                <button class="btn btn-sm" id="btn-lb-prev" ${this.lbPage <= 0 || lockedByPending || (isGlobal && this.globalLbLoading) ? "disabled" : ""}>&lt; Prev</button>
+                <span class="pagination-label">Page ${this.lbPage + 1} / ${totalPages} (${totalCount} records)</span>
+                <button class="btn btn-sm" id="btn-lb-next" ${this.lbPage >= totalPages - 1 || lockedByPending || (isGlobal && this.globalLbLoading) ? "disabled" : ""}>Next &gt;</button>
+              </div>
+            </section>`;
+
+    const bodyHtml = mobileResults
+      ? (activeResultsTab === "summary" ? summaryCol : leaderboardSectionHtml)
+      : `${summaryCol}${leaderboardSectionHtml}`;
 
     this.root.innerHTML = `
       <main class="screen">
@@ -2357,40 +2455,24 @@ class DungeonWebApp {
               <button class="btn btn-primary btn-sm" id="btn-back-menu" ${lockedByPending ? "disabled" : ""}>Back to menu</button>
             </div>
           </header>
-
-          <div class="${isResults ? "results-layout" : ""}">
-            ${summaryCol}
-            <section class="panel leaderboard-panel">
-              <div class="lb-mode-row">
-                <div class="filter-strip">
-                  <button class="btn btn-sm btn-tab ${isGlobal ? "active" : ""}" id="btn-mode-global" ${lockedByPending ? "disabled" : ""}>Global Leaderboard</button>
-                  <button class="btn btn-sm btn-tab ${!isGlobal ? "active" : ""}" id="btn-mode-local" ${lockedByPending ? "disabled" : ""}>Local Browser</button>
-                  ${isGlobal && user ? `<button class="btn btn-sm btn-tab ${this.lbMineOnly ? "active" : ""}" id="btn-mode-mine" ${lockedByPending ? "disabled" : ""}>My Runs Only</button>` : ""}
-                </div>
-                ${isGlobal ? `<button class="btn btn-sm" id="btn-lb-refresh" ${this.globalLbLoading || lockedByPending ? "disabled" : ""}>${this.globalLbLoading ? "Syncing..." : "Refresh"}</button>` : ""}
-              </div>
-              <div class="filter-strip">${diffTabs}</div>
-              <div class="filter-strip">${heroFilters}</div>
-              <div class="filter-strip">${endingFilters}</div>
-              <div class="lb-table-wrap">
-                <table class="lb-table">
-                  <thead>
-                    <tr>
-                      <th>Rank</th><th>Player</th><th>Score</th>${isAllDiff ? "<th>Difficulty</th>" : ""}<th>Hero</th><th>Ending</th><th>Time</th><th>Seed</th><th>Replay</th>
-                    </tr>
-                  </thead>
-                  <tbody>${rowsHtml}</tbody>
-                </table>
-              </div>
-              <div class="pagination-bar">
-                <button class="btn btn-sm" id="btn-lb-prev" ${this.lbPage <= 0 || lockedByPending || (isGlobal && this.globalLbLoading) ? "disabled" : ""}>&lt; Prev</button>
-                <span class="pagination-label">Page ${this.lbPage + 1} / ${totalPages} (${totalCount} records)</span>
-                <button class="btn btn-sm" id="btn-lb-next" ${this.lbPage >= totalPages - 1 || lockedByPending || (isGlobal && this.globalLbLoading) ? "disabled" : ""}>Next &gt;</button>
-              </div>
-            </section>
+          ${mobileTabsHtml}
+          <div class="${isResults ? "results-layout" : "leaderboard-shell"}">
+            ${bodyHtml}
           </div>
         </div>
       </main>`;
+
+    document.getElementById("btn-results-tab-summary")?.addEventListener("click", () => {
+      this.audio.playSfx("click");
+      this.resultsMobileTab = "summary";
+      this.render();
+    });
+    document.getElementById("btn-results-tab-lb")?.addEventListener("click", () => {
+      if (lockedByPending) return;
+      this.audio.playSfx("click");
+      this.resultsMobileTab = "leaderboard";
+      this.render();
+    });
 
     document.getElementById("btn-account")?.addEventListener("click", () => this.openAccountModal("login"));
     document.getElementById("btn-results-signin")?.addEventListener("click", () => this.openAccountModal("register"));
