@@ -1,5 +1,5 @@
 // Dungeon Descent Global Leaderboard & Accounts API Server
-// Zero external dependencies (Node.js 22+ built-ins only) — lightweight for Oracle Free Tier Micro VM.
+// Zero external dependencies (Node.js 22+ built-ins only), lightweight for Oracle Free Tier Micro VM.
 
 import fs from "node:fs";
 import http from "node:http";

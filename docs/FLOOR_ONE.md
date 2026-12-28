@@ -1,4 +1,4 @@
-# Floor 1 — Ice and Jungle
+# Floor 1: Ice and Jungle
 
 ## Scope
 

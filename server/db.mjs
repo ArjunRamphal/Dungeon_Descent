@@ -1,5 +1,5 @@
 // SQLite (built-in node:sqlite) storage layer for Dungeon Descent Accounts, Cloud Codex, and Global Leaderboards.
-// Zero external dependencies — ideal for an Oracle Free Tier Micro VM (1 GB RAM).
+// Zero external dependencies; ideal for an Oracle Free Tier Micro VM (1 GB RAM).
 
 import fs from "node:fs";
 import path from "node:path";

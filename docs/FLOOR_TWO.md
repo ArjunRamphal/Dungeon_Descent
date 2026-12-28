@@ -1,4 +1,4 @@
-# Floor 2 — Desert and Ghost
+# Floor 2: Desert and Ghost
 
 The second floor is entered from **Descend the stairway** after defeating the Yeti or Jungle Warden. Choose the Desert or Ghost door; the same hero continues with their current health, every stat, reputation, riddle results and battle counters. No class ability is reapplied and no free healing is added at the transition. Both first-floor biomes can lead to either second-floor biome.
 

@@ -529,7 +529,7 @@ h2.section-title {
   flex-wrap: wrap;
 }
 
-/* Prologue / Introduction — True 16:9 Banner + Full Story (Zero Letterboxing, Zero Empty Void) */
+/* Prologue / Introduction: True 16:9 Banner + Full Story (Zero Letterboxing, Zero Empty Void) */
 .prologue-shell {
   max-width: min(1420px, 92vw);
   width: 100%;
@@ -570,7 +570,7 @@ h2.section-title {
   line-height: 1.6;
 }
 
-/* Hero Selection & Difficulty Cards — True 1:1 Square Portraits (ZERO Cropping, ZERO Empty Space) */
+/* Hero Selection & Difficulty Cards: True 1:1 Square Portraits (ZERO Cropping, ZERO Empty Space) */
 .card-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -667,7 +667,7 @@ h2.section-title {
   width: 100%;
 }
 
-/* Biome Door Selection — Side-by-side Square Boss Portrait + Details (ZERO Blur Bars, ZERO Empty Void) */
+/* Biome Door Selection: Side-by-side Square Boss Portrait + Details (ZERO Blur Bars, ZERO Empty Void) */
 .seed-bar {
   display: flex;
   align-items: center;
@@ -761,7 +761,7 @@ h2.section-title {
   margin-top: 8px;
 }
 
-/* Hero Lore — True 1:1 Square Portrait (Never Cropped!) + Full Dossier */
+/* Hero Lore: True 1:1 Square Portrait (Never Cropped!) + Full Dossier */
 .lore-layout {
   display: grid;
   grid-template-columns: clamp(320px, 28vw, 480px) minmax(0, 1fr);
@@ -807,7 +807,7 @@ h2.section-title {
 }
 
 /* =========================================================================
-   ACTIVE DUNGEON SCREEN — Designed Around Native 1:1 / 4:3 Room Artwork
+   ACTIVE DUNGEON SCREEN: Designed Around Native 1:1 / 4:3 Room Artwork
    Zero blurred pillarboxes, zero cropped faces, zero giant empty voids!
    ========================================================================= */
 .game-header {
@@ -1053,7 +1053,7 @@ h2.section-title {
   100% { opacity: 0; transform: translateY(-28px); }
 }
 
-/* Right Action & Narrative Column — Fills Full Viewport Height Cleanly */
+/* Right Action & Narrative Column: Fills Full Viewport Height Cleanly */
 .play-column {
   display: flex;
   flex-direction: column;
@@ -1153,7 +1153,7 @@ h2.section-title {
   font-weight: 600;
 }
 
-/* Narrative Card — Expands to Fill Vertical Space Comfortably */
+/* Narrative Card: Expands to Fill Vertical Space Comfortably */
 .narrative-panel {
   padding: clamp(14px, 1.5vh, 22px) clamp(16px, 1.6vw, 24px);
   display: flex;
@@ -1253,7 +1253,7 @@ h2.section-title {
   font-weight: 600;
 }
 
-/* Ending & Ending Gallery — True 1:1 Square Artwork + Full-Height Epilogue */
+/* Ending & Ending Gallery: True 1:1 Square Artwork + Full-Height Epilogue */
 .ending-split {
   display: grid;
   grid-template-columns: clamp(320px, min(44vw, calc(100vh - 210px)), 880px) minmax(0, 1fr);
@@ -1423,7 +1423,7 @@ h2.section-title {
   color: var(--muted);
 }
 
-/* Results & Leaderboards — Full-Width Responsive Split */
+/* Results & Leaderboards: Full-Width Responsive Split */
 .results-layout {
   display: grid;
   grid-template-columns: clamp(340px, 26vw, 460px) minmax(0, 1fr);
@@ -1918,7 +1918,7 @@ table.lb-table tbody tr.lb-row-clickable:hover {
   }
 }
 
-/* Ashes of Falkreath — Prequel Campaign */
+/* Ashes of Falkreath: Prequel Campaign */
 .btn-prequel-unlocked {
   background: linear-gradient(135deg, rgba(140, 44, 28, 0.92) 0%, rgba(196, 114, 42, 0.9) 100%);
   border-color: rgba(240, 188, 104, 0.85);

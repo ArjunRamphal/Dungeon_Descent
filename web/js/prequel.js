@@ -1,4 +1,4 @@
-// Dungeon Descent: Ashes of Falkreath — 3-Act Unlockable Prequel Campaign Engine
+// Dungeon Descent: Ashes of Falkreath (3-Act Unlockable Prequel Campaign Engine)
 // Exact Web Edition port of src/DungeonDescent/sfml/PrequelRun.h & PrequelRun.cpp
 
 import { CombatAction, formatNum } from "./engine.js";
@@ -301,14 +301,14 @@ export class PrequelRun {
         hp: 48
       };
       this.heading = prequelActTitle(act);
-      this.subheading = "Years Before the Descent — The Riverlands of House Falkreath";
+      this.subheading = "Years Before the Descent: The Riverlands of House Falkreath";
       this.sceneImage = "images/prequel/falkreath_river.jpg";
       this.body =
         "Before Malvel sat upon his obsidian throne, before a gilded cage hung over the magma " +
         "of Mount Aethor, House Falkreath was the green breadbasket of the realm.\n\n" +
         "Its fields fed the capital. Its looms clothed the King's court. And its lord, Eldred, " +
         "bore two burdens no chronicle in the palace dared print: a starving province pushed to " +
-        "the brink by Aethoria's crown — and a secret love for the King's own daughter, Sophie.\n\n" +
+        "the brink by Aethoria's crown, and a secret love for the King's own daughter, Sophie.\n\n" +
         "You take up Falkreath's banner as the King's final levy rides across the river bridge.";
     } else if (act === PrequelAct.Act2_Malvel) {
       this.character = {
@@ -327,7 +327,7 @@ export class PrequelRun {
         hp: 52
       };
       this.heading = prequelActTitle(act);
-      this.subheading = "After the Fall — Ruins of Falkreath & The Ancient Library of Wan";
+      this.subheading = "After the Fall: Ruins of Falkreath & The Ancient Library of Wan";
       this.sceneImage = "images/prequel/falkreath_field.jpg";
       this.body =
         "Aethoria celebrated the end of House Falkreath as a clean victory over traitors. " +
@@ -358,14 +358,14 @@ export class PrequelRun {
         hp: 50
       };
       this.heading = prequelActTitle(act);
-      this.subheading = "The Eve of Dungeon Descent — Palace of Aethoria & The Obsidian Sanctum";
+      this.subheading = "The Eve of Dungeon Descent: Palace of Aethoria & The Obsidian Sanctum";
       this.sceneImage = "images/prequel/candlelit_throne.jpg";
       this.body =
         "The banners of victory hung across the capital for seven days. Princess Sophie smiled " +
         "beside her father on the balcony, applauded the knights who returned from Falkreath, " +
         "and wore silk while her heart turned to ash.\n\n" +
         "In the quiet hours after midnight, she stopped weeping and began planning. Malvel " +
-        "had the fire beneath the mountain. She had the keys to the kingdom — and the face " +
+        "had the fire beneath the mountain. She had the keys to the kingdom, and the face " +
         "every hero in Aethoria would march into hell to save.";
     }
   }
@@ -378,10 +378,10 @@ export class PrequelRun {
     this.pendingAfterOutcomeParley = false;
 
     switch (index) {
-      // ACT I — ELDRED (Chapters 0..4)
+      // ACT I: ELDRED (Chapters 0..4)
       case 0:
         this.heading = "Chapter 1: The King's Levy";
-        this.subheading = "Falkreath Keep — Tax Collectors of Aethoria";
+        this.subheading = "Falkreath Keep: Tax Collectors of Aethoria";
         this.sceneImage = "images/prequel/falkreath_river.jpg";
         this.body =
           "Royal riders bearing Aethoria's golden seal halt inside Falkreath's courtyard. " +
@@ -392,20 +392,20 @@ export class PrequelRun {
         this.choices = [
           { label: "Hide half the grain for your villages and parley to stall the royal envoy" },
           { label: "Pay the silver from your own vault so no Falkreath farmer is conscripted" },
-          { label: "Tear up the conscription writ before the envoy's eyes — Falkreath bends no further" }
+          { label: "Tear up the conscription writ before the envoy's eyes; Falkreath bends no further" }
         ];
         break;
 
       case 1:
         this.heading = "Chapter 2: Moonlight on the River";
-        this.subheading = "The Old Stone Well — Forbidden Meeting";
+        this.subheading = "The Old Stone Well: Forbidden Meeting";
         this.sceneImage = "images/prequel/falkreath_river.jpg";
         this.body =
           "After midnight, willow branches brush the silver water beside Falkreath's stone well. " +
           "Princess Sophie slips off her dark riding hood, her hands cold from the river mist.\n\n" +
           "\"My father's council already speaks of marching on your walls, Eldred,\" she whispers. " +
           "Then a twig snaps in the reeds. Stepping into the lantern light with wide, terrified eyes " +
-          "is the royal palace butler — he followed Sophie from the capital and heard every word.";
+          "is the royal palace butler; he followed Sophie from the capital and heard every word.";
         this.choices = [
           { label: "Appeal to the butler's conscience and swear him to silence for Sophie's sake" },
           { label: "Warn Sophie that her father's spies already know, and press Falkreath's signet into her palm" },
@@ -415,16 +415,16 @@ export class PrequelRun {
 
       case 2:
         this.heading = "Chapter 3: The Hidden Son";
-        this.subheading = "Beneath the Mountain Cavern — Young Malvel";
+        this.subheading = "Beneath the Mountain Cavern: Young Malvel";
         this.sceneImage = "images/prequel/obsidian_forge.jpg";
         this.body =
           "In a sulfur-scented cavern beneath the northern ridge, your secret son Malvel stands " +
           "before veins of glowing magma, obsidian runes humming around his palms. No lord in " +
-          "Aethoria knows he exists — you kept his name off every royal ledger to protect him.\n\n" +
+          "Aethoria knows he exists; you kept his name off every royal ledger to protect him.\n\n" +
           "\"The Luminari call this heresy,\" Malvel says, his eyes reflecting orange fire. " +
           "\"Yet when Aethoria's spears reach our river, honor won't stop them. Fire will.\"";
         this.choices = [
-          { label: "Urge restraint: \"Protect Falkreath's living people, Malvel — never become what we hate.\"" },
+          { label: "Urge restraint: \"Protect Falkreath's living people, Malvel; never become what we hate.\"" },
           { label: "Entrust him with Falkreath's hidden subterranean maps in case the keep falls" },
           { label: "Embrace his strength: \"If the King brings ruin to our gate, answer him in kind.\"" }
         ];
@@ -432,14 +432,14 @@ export class PrequelRun {
 
       case 3:
         this.heading = "Chapter 4: The Northern Patrol";
-        this.subheading = "Border Woods — Encounter with Halt the Ranger";
+        this.subheading = "Border Woods: Encounter with Halt the Ranger";
         this.sceneImage = "images/prequel/falkreath_field.jpg";
         this.body =
           "Scouting the northern pines before dawn, you stumble upon a lone Aethorian ranger " +
           "pinned behind fallen timber by masked royal assassins. His longbow never wavers.\n\n" +
           "\"Name's Halt,\" the ranger mutters, tossing you a blood-stained dispatch bearing the " +
           "seals of corrupt palace nobles. \"They forged treason letters to justify burning Falkreath " +
-          "— and now they're framing me to bury the evidence. Watch the ridge. More riders incoming!\"";
+          ", and now they're framing me to bury the evidence. Watch the ridge. More riders incoming!\"";
         this.choices = [
           { label: "Stand shoulder-to-shoulder with Halt and break the royal vanguard scouts in battle" },
           { label: "Cover Halt's escape north with the forged dispatch before charging the scouts alone" }
@@ -448,11 +448,11 @@ export class PrequelRun {
 
       case 4:
         this.heading = "Chapter 5: The Field of Falkreath";
-        this.subheading = "Act I Finale — The King's Vanguard";
+        this.subheading = "Act I Finale: The King's Vanguard";
         this.sceneImage = "images/prequel/iron_captain.jpg";
         this.body =
           "By dusk, the wheat fields of Falkreath burn crimson. The King's army has broken the outer " +
-          "bridge — and through the smoke marches the Iron Captain, Aethoria's deadliest war-leader, " +
+          "bridge, and through the smoke marches the Iron Captain, Aethoria's deadliest war-leader, " +
           "with royal executioners at his back.\n\n" +
           "Behind you, wagons carrying Falkreath's families and young Malvel race for the mountain pass. " +
           "You plant your boots in the scorched mud and raise Falkreath's greatsword. " +
@@ -462,7 +462,7 @@ export class PrequelRun {
         ];
         break;
 
-      // ACT II — MALVEL (Chapters 5..9)
+      // ACT II: MALVEL (Chapters 5..9)
       case 5:
         this.heading = "Chapter 6: Oath in the Ashes";
         this.subheading = "The Ruined Keep of House Falkreath";
@@ -471,10 +471,10 @@ export class PrequelRun {
           "Rain hisses across blackened timber where Falkreath's banners once stood. " +
           "You kneel in the mud where your father fell and pry Eldred's cracked signet from the ash.\n\n" +
           "Aethoria's heralds already sing of a glorious conquest. None of them know that " +
-          "Falkreath's last heir survived — or that the Ancient Library of Wan holds the " +
+          "Falkreath's last heir survived, or that the Ancient Library of Wan holds the " +
           "sealed manuscript of the Obsidian Focusing Seal.";
         this.choices = [
-          { label: "Channel pure obsidian wrath — swear to reduce the King's throne to cinders" },
+          { label: "Channel pure obsidian wrath and swear to reduce the King's throne to cinders" },
           { label: "Swear a calculated oath: patience, stealth, and precision will bring down Aethoria" },
           { label: "Gather Falkreath's surviving smiths to forge your dungeon sanctum first" }
         ];
@@ -506,7 +506,7 @@ export class PrequelRun {
           "leading back toward Mount Aethor. Blocking the archway stands a silver-haired veteran " +
           "of the King's Guard, blue lion shield raised steady against the storm.\n\n" +
           "\"I am Sir Henry,\" the knight calls out over the wind. \"My squire Cassio rides an hour " +
-          "behind me. Turn back now, sorcerer — no dark tome passes this bridge while I draw breath.\"";
+          "behind me. Turn back now, sorcerer; no dark tome passes this bridge while I draw breath.\"";
         this.choices = [
           { label: "Acknowledge the knight's honor, then summon your obsidian shade to break his defense" },
           { label: "Mock the King's Guard for serving a tyrant and strike without mercy" }
@@ -521,7 +521,7 @@ export class PrequelRun {
           "Three weeks later, in a rain-swept border garrison, you corner the man who drove his " +
           "steel through Eldred's throat on Falkreath Field: the Iron Captain.\n\n" +
           "He recognizes your father's eyes at once and draws his broadsword with a grim bark of " +
-          "laughter. \"So Falkreath left a pup behind after all! Finish it then, boy — give me a " +
+          "laughter. \"So Falkreath left a pup behind after all! Finish it then, boy, give me a " +
           "soldier's death!\" You smile coldly. Death is far too merciful. You need him alive in chains.";
         this.choices = [
           { label: "Subdue the Iron Captain in battle and drag him alive to the Hall of Chains" }
@@ -530,12 +530,12 @@ export class PrequelRun {
 
       case 9:
         this.heading = "Chapter 10: The Obsidian Forge";
-        this.subheading = "Act II Finale — The Visitor in the Volcano";
+        this.subheading = "Act II Finale: The Visitor in the Volcano";
         this.sceneImage = "images/prequel/obsidian_forge.jpg";
         this.body =
           "Deep beneath the mountain, rivers of magma illuminate the towering obsidian pillar " +
           "etched with runes from the stolen Luminari codex. The Focusing Seal pulses like a living " +
-          "heart — one command, and Aethoria's capital will burn.\n\n" +
+          "heart; one command, and Aethoria's capital will burn.\n\n" +
           "Footsteps echo along the basalt bridge. A hooded woman steps into the orange glow and " +
           "lowers her veil. Golden hair. Tear-hardened eyes. Princess Sophie of Aethoria.\n\n" +
           "\"My father took Eldred from both of us, Malvel,\" she says softly. \"Give me the seal. " +
@@ -546,7 +546,7 @@ export class PrequelRun {
         ];
         break;
 
-      // ACT III — PRINCESS SOPHIE (Chapters 10..14)
+      // ACT III: PRINCESS SOPHIE (Chapters 10..14)
       case 10:
         this.heading = "Chapter 11: The King's Triumph & The Well";
         this.subheading = "The Royal Banquet & The Riverbank";
@@ -555,7 +555,7 @@ export class PrequelRun {
           "Across the candlelit banquet hall, your father raises his goblet to the defeat of " +
           "'the traitor Eldred.' Every noble cheers. Every eye turns to see whether the princess " +
           "will smile.\n\n" +
-          "In your sleeve rests the damp, hurried letter you wrote by the river — the very parchment " +
+          "In your sleeve rests the damp, hurried letter you wrote by the river, the very parchment " +
           "an adventurer will one day pull from the respite well. First, you must survive your " +
           "father's scrutiny at the high table without betraying a single tremor.";
         this.choices = [
@@ -570,11 +570,11 @@ export class PrequelRun {
         this.body =
           "Slipping down the palace gallery to meet Malvel's courier, you freeze as a lithe shadow " +
           "drops silently from the rafters beside the royal gemstone display. A young thief from the " +
-          "capital slums — Asher — meets your gaze, stunned motionless by the moonlight on your face.\n\n" +
+          "capital slums, Asher, meets your gaze, stunned motionless by the moonlight on your face.\n\n" +
           "You could call the guards in a heartbeat. Yet looking at the desperate devotion sudden in " +
           "his eyes, a colder thought forms: heroes come in many shapes, even from the slums.";
         this.choices = [
-          { label: "Let Asher slip away into the night unharmed — leave the kingdom's future heroes untouched" },
+          { label: "Let Asher slip away into the night unharmed; leave the kingdom's future heroes untouched" },
           { label: "Drop a royal sapphire ribbon at his feet so rumor of the 'captive princess' haunts him" }
         ];
         break;
@@ -587,10 +587,10 @@ export class PrequelRun {
           "Descending into the outer dungeon vaults to inspect Malvel's defenses, you hear a trembling " +
           "voice behind a stone archway: the royal butler. He clutches a bundle of your intercepted " +
           "letters to Malvel.\n\n" +
-          "\"Your Highness, please!\" he weeps. \"I kept your secret about Lord Eldred — I swear it! " +
+          "\"Your Highness, please!\" he weeps. \"I kept your secret about Lord Eldred, I swear it! " +
           "Don't let the sorcerer burn innocent people in the capital!\"";
         this.choices = [
-          { label: "Leave him trapped in the shifting vault with a single canteen — fate can decide if a hero frees him" },
+          { label: "Leave him trapped in the shifting vault with a single canteen; fate can decide if a hero frees him" },
           { label: "Coldly seal the stone gate behind him: \"You knew too much. Stay with the ghosts.\"" }
         ];
         break;
@@ -601,7 +601,7 @@ export class PrequelRun {
         this.sceneImage = "images/prequel/candlelit_throne.jpg";
         this.body =
           "Tall candles flicker around the dark obsidian throne. Malvel stands before you holding " +
-          "a crimson scrying orb that records every syllable — the exact vision an adventurer will " +
+          "a crimson scrying orb that records every syllable, the exact vision an adventurer will " +
           "one day witness on Floor 2.\n\n" +
           "\"Are you sure they'll believe this?\" Malvel asks, his voice low.\n" +
           "\"They'll believe anything,\" you reply, a calm, devastating smile crossing your lips. " +
@@ -616,13 +616,13 @@ export class PrequelRun {
 
       case 14:
         this.heading = "Chapter 15: The Pedestal of Four Weapons";
-        this.subheading = "Act III Finale — The Night of the Abduction";
+        this.subheading = "Act III Finale: The Night of the Abduction";
         this.sceneImage = "images/prequel/royal_captain.jpg";
         this.body =
           "Midnight tolls over the palace towers. Smoke curls through the torchlit marble corridor " +
           "as Malvel's illusion fire splits the courtyard. Blocking the secret passage to the mountain " +
           "stands the Captain of the Palace Guard, halberd leveled.\n\n" +
-          "Behind him, young knight Cassio lies stunned on the tiles — alive, as planned, so he will " +
+          "Behind him, young knight Cassio lies stunned on the tiles, alive, as planned, so he will " +
           "wake and swear to rescue you. Clear the Royal Captain from the corridor, seal the outer " +
           "dungeon gate, and set the four weapons upon the stone pedestal.";
         this.choices = [
@@ -664,26 +664,26 @@ export class PrequelRun {
         this.finalizeCampaign();
       } else if (this.pendingNextChapter === 5) {
         this.phase = PrequelPhase.ActComplete;
-        this.heading = "ACT I COMPLETE — THE FALL OF FALKREATH";
+        this.heading = "ACT I COMPLETE: THE FALL OF FALKREATH";
         this.subheading = "Eldred's Last Stand";
         this.sceneImage = "images/prequel/falkreath_field.jpg";
         this.body =
           "Though you broke the Iron Captain's guard and held the bridge until the last wagon " +
           "cleared the ridge, Aethoria's encircling lances closed from every side.\n\n" +
           "Bleeding and surrounded, Eldred fell to one knee as the Iron Captain drove his blade " +
-          "through the throat of House Falkreath's lord — a memory that will haunt the captain " +
+          "through the throat of House Falkreath's lord, a memory that will haunt the captain " +
           "inside a dungeon cell for years to come.\n\n" +
           "Far above in the smoke of the mountain pass, Eldred's hidden son watched his father fall " +
           "and whispered an oath in the dark.";
       } else if (this.pendingNextChapter === 10) {
         this.phase = PrequelPhase.ActComplete;
-        this.heading = "ACT II COMPLETE — THE OBSIDIAN PACT";
+        this.heading = "ACT II COMPLETE: THE OBSIDIAN PACT";
         this.subheading = "The Dungeon Is Built";
         this.sceneImage = "images/prequel/obsidian_forge.jpg";
         this.body =
           "The Luminari vault is plundered. Sir Henry lies beneath the mountain snow. " +
           "Eldred's killer rots alive behind the iron bars of the Hall of Chains.\n\n" +
-          "Beneath the volcano, the Focusing Seal burns at full strength — awaiting only the " +
+          "Beneath the volcano, the Focusing Seal burns at full strength, awaiting only the " +
           "final architect who can lure Aethoria's finest heroes straight through its doors.";
       } else {
         this.loadChapter(this.pendingNextChapter);
@@ -728,7 +728,7 @@ export class PrequelRun {
             "\"Defy the Crown's levy, Lord Eldred, and the King will brand House Falkreath traitors by sunrise. " +
             "By what right do you withhold grain and men from Aethoria?\"",
           options: [
-            "\"By the Charter of the Riverlands — Falkreath feeds Aethoria in peace, never in unjust conquest.\"",
+            "\"By the Charter of the Riverlands, Falkreath feeds Aethoria in peace, never in unjust conquest.\"",
             "\"Take your threats back to your master before I toss you into the river.\"",
             "\"Perhaps the harvest simply rotted this season; check again in winter.\""
           ],
@@ -737,7 +737,7 @@ export class PrequelRun {
           timeLimit: 18,
           timeLeft: 18,
           successText:
-            "The envoy falters before the assembled townsfolk — the Charter is royal law, and his guards dare not " +
+            "The envoy falters before the assembled townsfolk; the Charter is royal law, and his guards dare not " +
             "draw steel before witnesses. He rides away empty-handed, buying Falkreath precious weeks (+2 Resolve, +2 Power).",
           failText:
             "The envoy smirks, scribbling treason charges on his wax tablet before galloping back to the capital. " +
@@ -763,13 +763,13 @@ export class PrequelRun {
           this.character.cunning += 2;
           this.body =
             "You press Falkreath's warm silver signet into Sophie's fingers. \"Whatever comes, " +
-            "remember what we fought for — not hatred, but a kinder realm.\" The butler retreats into the mist.";
+            "remember what we fought for: not hatred, but a kinder realm.\" The butler retreats into the mist.";
         } else {
           this.fury++;
           this.character.power += 1.5;
           this.body =
             "Your guards escort the frightened butler to a locked guest chamber until sunrise. " +
-            "No whisper reaches the palace tonight — though Sophie watches the closed door with a shadow in her eyes.";
+            "No whisper reaches the palace tonight, though Sophie watches the closed door with a shadow in her eyes.";
         }
         this.pendingNextChapter = 2;
         this.phase = PrequelPhase.Outcome;
@@ -782,7 +782,7 @@ export class PrequelRun {
           this.character.resolve += 2;
           this.body =
             "Malvel dims the molten sparks around his fingers, jaw tight. \"You are a better man than " +
-            "the King deserves, Father.\" He pockets your words — though embers still smolder beneath the stone.";
+            "the King deserves, Father.\" He pockets your words, though embers still smolder beneath the stone.";
         } else if (index === 1) {
           this.legacy++;
           this.character.cunning += 2;
@@ -790,7 +790,7 @@ export class PrequelRun {
           this.body =
             "You unroll the ancient subterranean charts of Mount Aethor's caverns. " +
             "\"If the keep falls, lead our people beneath the ridge where Aethoria's cavalry cannot follow.\" " +
-            "Malvel memorizes every tunnel — the very tunnels that will one day become the Dungeon.";
+            "Malvel memorizes every tunnel, the very tunnels that will one day become the Dungeon.";
         } else {
           this.fury++;
           this.character.power += 2;
@@ -814,7 +814,7 @@ export class PrequelRun {
           this.character.agility += 2;
           this.body =
             "\"Ride north, Ranger! Keep that dispatch alive!\" Halt salutes once and vanishes into the " +
-            "snowy timber — surviving to clear his name years later — as the Vanguard Scouts surround you.";
+            "snowy timber, surviving to clear his name years later, as the Vanguard Scouts surround you.";
         }
         this.queuedEnemy = {
           name: "Royal Vanguard Scouts",
@@ -827,7 +827,7 @@ export class PrequelRun {
         };
         this.queuedVictoryText =
           "The vanguard riders scatter into the mist, leaving behind Aethoria's battle plans for Falkreath Field. " +
-          "Halt's escape into the northern wilds is assured — though his name is already being branded traitor in the capital. " +
+          "Halt's escape into the northern wilds is assured, though his name is already being branded traitor in the capital. " +
           "(+6 HP recovered, +1.5 Power)";
         this.queuedNextChapter = 4;
         this.pendingAfterOutcomeCombat = true;
@@ -842,7 +842,7 @@ export class PrequelRun {
           86, 7.5, 7, true,
           "With a thunderous clash of steel, you shatter the Iron Captain's helmet visor and drive him " +
           "back across the scorched bridge! The wagons bearing Falkreath's survivors and young Malvel " +
-          "clear the mountain ridge in safety — your duty as Lord of Falkreath is fulfilled.",
+          "clear the mountain ridge in safety; your duty as Lord of Falkreath is fulfilled.",
           5
         );
         break;
@@ -886,7 +886,7 @@ export class PrequelRun {
               "\"The Luminari sealed the Obsidian Codex to protect the realm from volcanic annihilation! " +
               "Speak the counter-seal's true weakness, intruder, or be bound in golden chains!\"",
             options: [
-              "\"Your ward feeds on fear — invert the inner triad with molten resonance and the circle shatters!\"",
+              "\"Your ward feeds on fear; invert the inner triad with molten resonance and the circle shatters!\"",
               "\"Overload the outer candles with frost magic!\"",
               "\"Burn the bookshelves until the smoke blinds the Luminari!\""
             ],
@@ -911,7 +911,7 @@ export class PrequelRun {
           };
           this.queuedVictoryText =
             "Arch-Mage Solon's golden staff clatters across the marble tiles. You seize the black-bound " +
-            "Codex of the Obsidian Seal from the lectern while young Elian stares from the gallery — " +
+            "Codex of the Obsidian Seal from the lectern while young Elian stares from the gallery, " +
             "swearing the Luminari will hunt you to the ends of Aethoria. (+8 HP recovered, +2 Power)";
           this.queuedNextChapter = 7;
           this.pendingAfterOutcomeParley = true;
@@ -926,7 +926,7 @@ export class PrequelRun {
             "images/prequel/archmage_solon.jpg",
             90, 8, 7, true,
             "Golden wards shatter under waves of obsidian flame! You claim the Codex of the Obsidian Seal " +
-            "as young Elian drags the wounded Arch-Mage to cover — cementing your blood feud with the Luminari. " +
+            "as young Elian drags the wounded Arch-Mage to cover, cementing your blood feud with the Luminari. " +
             "(+8 HP recovered, +2 Power)",
             7
           );
@@ -950,7 +950,7 @@ export class PrequelRun {
         }
         this.queuedEnemy = {
           name: "Sir Henry",
-          title: "Knight of the King's Guard — Cassio's Mentor",
+          title: "Knight of the King's Guard, Cassio's Mentor",
           image: "images/prequel/sir_henry.jpg",
           maxHp: 94,
           counterDamage: 8,
@@ -960,7 +960,7 @@ export class PrequelRun {
         this.queuedVictoryText =
           "Sir Henry's lion shield splits in two under your final surge of magma. The silver-haired knight " +
           "falls quietly onto the snow-dusted stone, whispering a prayer for his young squire Cassio.\n\n" +
-          "An hour later, Cassio will find his mentor's cold dragon-steel sword on this bridge — and swear " +
+          "An hour later, Cassio will find his mentor's cold dragon-steel sword on this bridge, and swear " +
           "to follow Malvel into the darkest dungeon on earth. (+8 HP recovered, +1.5 Power)";
         this.queuedNextChapter = 8;
         this.pendingAfterOutcomeCombat = true;
@@ -1004,9 +1004,9 @@ export class PrequelRun {
             "\"You have been unusually quiet since Falkreath's fall, Sophie. Rumors say you met their traitor " +
             "lord by the river before the battle. Look your father in the eye and answer me!\"",
           options: [
-            "\"I walked by the river to pray for Aethoria's soldiers, Father — never doubt my loyalty to this crown.\"",
+            "\"I walked by the river to pray for Aethoria's soldiers, Father; never doubt my loyalty to this crown.\"",
             "\"Eldred was twice the ruler you will ever be!\"",
-            "\"Ask the royal butler where I was — he followed me everywhere!\""
+            "\"Ask the royal butler where I was; he followed me everywhere!\""
           ],
           bestIndex: 0,
           hiddenIndex: 3,
@@ -1028,14 +1028,14 @@ export class PrequelRun {
           this.character.cunning += 2;
           this.body =
             "You raise one quiet finger to your lips. Asher blinks in disbelief, pockets nothing, " +
-            "and slips back into the shadows — carrying a sudden, fierce longing to become someone worthy " +
+            "and slips back into the shadows, carrying a sudden, fierce longing to become someone worthy " +
             "of the princess who spared him.";
         } else {
           this.fury++;
           this.character.power += 2;
           this.body =
             "You let a sapphire ribbon fall onto the marble floor before turning away without a word. " +
-            "Asher catches it like a sacred relic — another pawn bound to descend when the 'abduction' begins.";
+            "Asher catches it like a sacred relic, another pawn bound to descend when the 'abduction' begins.";
         }
         this.pendingNextChapter = 12;
         this.phase = PrequelPhase.Outcome;
@@ -1070,7 +1070,7 @@ export class PrequelRun {
           this.body =
             "Ink darkens the leather-bound page: \"I tell myself this is for Falkreath, but doubts " +
             "creep in... I wonder if I can live with the cost of my vengeance.\" " +
-            "You leave the diary in the lava library — perhaps hoping someone will read it in time.";
+            "You leave the diary in the lava library, perhaps hoping someone will read it in time.";
         } else {
           this.fury++;
           this.character.power += 2.5;
@@ -1090,7 +1090,7 @@ export class PrequelRun {
           "images/prequel/royal_captain.jpg",
           106, 8.5, 8, true,
           "With a flash of silver steel and molten light, you disarm the Palace Captain and slip past " +
-          "the stunned form of young knight Cassio — leaving him unharmed to carry the alarm to the King.\n\n" +
+          "the stunned form of young knight Cassio, leaving him unharmed to carry the alarm to the King.\n\n" +
           "Moments later, inside the damp entrance chamber beneath the mountains, you and Malvel lay " +
           "four gleaming weapons upon the mossy stone pedestal: a runic sword, a throwing knife, " +
           "a mystical wand, and a curved hunting longbow.",
@@ -1113,7 +1113,7 @@ export class PrequelRun {
       hiddenIndex: this.character.cunning >= 8 ? (p.bestIndex + 2) % 3 : 3
     };
     this.phase = PrequelPhase.Parley;
-    this.heading = `TACTICAL PARLEY — ${this.parley.speaker}`;
+    this.heading = `TACTICAL PARLEY: ${this.parley.speaker}`;
     this.subheading = "Choose your response before time expires";
     this.body = this.parley.prompt;
   }
@@ -1181,7 +1181,7 @@ export class PrequelRun {
     this.heading = name;
     this.subheading = title;
     this.body =
-      "Choose your combat tactic. Watch for telegraphed boss intents — Guard Strike dampens lethal " +
+      "Choose your combat tactic. Watch for telegraphed boss intents; Guard Strike dampens lethal " +
       "counters, Heavy Strike trades two strikes for burst power, and your signature ability can turn the tide once per battle.";
     this.lastExchange = defaultExchange();
     this.updateBossIntent();
@@ -1208,7 +1208,7 @@ export class PrequelRun {
         counterMultiplier: 1.65,
         damageTakenMultiplier: 1,
         name: "TELEGRAPHED: Crushing Counter!",
-        detail: "1.65x retaliation this turn — use Guard Strike or your signature ability!"
+        detail: "1.65x retaliation this turn; use Guard Strike or your signature ability!"
       };
     } else if (cycle === 2) {
       this.enemy.intent = {
@@ -1217,7 +1217,7 @@ export class PrequelRun {
         counterMultiplier: 0.9,
         damageTakenMultiplier: 0.72,
         name: "Defensive Stance",
-        detail: "Armor/ward raised (0.72x normal damage — signature abilities pierce it)."
+        detail: "Armor/ward raised (0.72x normal damage; signature abilities pierce it)."
       };
     } else {
       this.enemy.intent = {
@@ -1368,7 +1368,7 @@ export class PrequelRun {
       this.character.hp = Math.min(this.character.maxHp, this.character.hp + 8);
       this.character.power += 1.5;
       this.body = `${log}\n\n${this.pendingVictoryText}`;
-      this.heading = `VICTORY — ${this.enemy.name}`;
+      this.heading = `VICTORY: ${this.enemy.name}`;
       this.phase = PrequelPhase.Outcome;
       return ex;
     }
@@ -1403,27 +1403,27 @@ export class PrequelRun {
     if (this.remorse >= this.fury) {
       this.coda = PrequelCoda.LastDoubt;
       this.heading = prequelCodaTitle(this.coda);
-      this.subheading = "The Pedestal of Four Weapons — Minutes Before Dungeon Descent";
+      this.subheading = "The Pedestal of Four Weapons: Minutes Before Dungeon Descent";
       this.body =
         "Two torches hiss against damp moss-grown stone. Upon the central pedestal gleam four " +
         "weapons laid in silent symmetry: a runic dragon-steel sword, a throwing knife, a carved " +
         "wooden wand, and a curved hunting longbow.\n\n" +
         "Princess Sophie pauses at the threshold of the molten descent, her hand resting lightly " +
         "on Eldred's river signet hidden inside her cloak. Beneath her silk smile, a quiet prayer " +
-        "lingers — that whoever wakes in this chamber will uncover the letter, the book, and the " +
+        "lingers: that whoever wakes in this chamber will uncover the letter, the book, and the " +
         "diary she left behind, and find a justice cleaner than her fire.\n\n" +
         "The iron gate seals shut. Above the obsidian throne, the gilded cage swings closed.\n\n" +
         "Somewhere in the damp dark, a groggy adventurer slowly opens their eyes...";
     } else {
       this.coda = PrequelCoda.HollowCrown;
       this.heading = prequelCodaTitle(this.coda);
-      this.subheading = "The Pedestal of Four Weapons — Minutes Before Dungeon Descent";
+      this.subheading = "The Pedestal of Four Weapons: Minutes Before Dungeon Descent";
       this.body =
         "Two torches flare against the damp brick walls. Upon the carved stone pedestal rest four " +
         "weapons chosen for Aethoria's proudest champions: a runic sword for Sir Henry's squire, " +
         "a wand for the Luminari, a longbow for the exiled ranger, and a knife for the palace thief.\n\n" +
         "Malvel seals the outer portcullis with a twist of obsidian flame. Beside him, Princess " +
-        "Sophie does not look back. No mercy remains for the crown that buried House Falkreath — " +
+        "Sophie does not look back. No mercy remains for the crown that buried House Falkreath, " +
         "only the Focusing Seal burning beneath the lava, waiting for one final command.\n\n" +
         "She steps willingly into the gilded cage and wears her most convincing smile.\n\n" +
         "Somewhere in the damp dark, a groggy adventurer slowly opens their eyes...";

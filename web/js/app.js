@@ -1,4 +1,4 @@
-// Dungeon Descent — Web Edition Application Controller
+// Dungeon Descent: Web Edition Application Controller
 
 import { AssetStore } from "./assets.js";
 import { AudioEngine } from "./audio.js";
@@ -542,7 +542,7 @@ class DungeonWebApp {
   renderAccountButtonHtml() {
     const user = this.api.getUser();
     if (user) {
-      return `<button class="btn btn-sm btn-account-signed" id="btn-account" title="Signed in — click to manage account and cloud sync"><span class="account-dot"></span><span>${escHtml(user.username)}</span></button>`;
+      return `<button class="btn btn-sm btn-account-signed" id="btn-account" title="Signed in: click to manage account and cloud sync"><span class="account-dot"></span><span>${escHtml(user.username)}</span></button>`;
     }
     return `<button class="btn btn-sm btn-primary" id="btn-account">Sign In / Account</button>`;
   }
@@ -862,7 +862,7 @@ class DungeonWebApp {
 
   updateRiddleTimerDom(left, limit) {
     const urgent = left <= 5;
-    const text = urgent ? `⚠ ${left.toFixed(1)}s remaining — Hurry` : `${left.toFixed(1)}s remaining`;
+    const text = urgent ? `⚠ ${left.toFixed(1)}s remaining! Hurry` : `${left.toFixed(1)}s remaining`;
     if (text !== this.lastTimerLabelText) {
       this.lastTimerLabelText = text;
       const label = document.getElementById("riddle-timer-label");
@@ -1161,7 +1161,7 @@ class DungeonWebApp {
     }
   }
 
-  // Ashes of Falkreath — Prequel Campaign Handlers
+  // Ashes of Falkreath: Prequel Campaign Handlers
   startPrequel() {
     this.prequel.start();
     this.lastTimerSec = -1;
@@ -1286,7 +1286,7 @@ class DungeonWebApp {
           <p class="intro-tagline">${this.introPlaying
             ? (isMobile
               ? "Listen to the prologue of Aethoria, or tap anywhere to enter the Main Menu."
-              : "Listen to the prologue of Aethoria — or press Space / click anywhere to enter the Main Menu.")
+              : "Listen to the prologue of Aethoria, or press Space / click anywhere to enter the Main Menu.")
             : (isMobile
               ? "Princess Sophie has vanished beneath the mountains of Aethoria. Tap anywhere or choose below to begin."
               : "Princess Sophie has vanished beneath the mountains of Aethoria. Click anywhere or choose below to begin.")}</p>
@@ -1340,7 +1340,7 @@ class DungeonWebApp {
     const prequelBtnHtml = prequelOpen ? `
       <button class="btn btn-prequel-unlocked span-2" id="btn-prequel">
         <span class="prequel-btn-meta">
-          <strong>Ashes of Falkreath &mdash; Prequel Campaign</strong>
+          <strong>Ashes of Falkreath: Prequel Campaign</strong>
           <small>${this.codex.prequelCompleted
             ? "3-Act Chronicle Completed &middot; Replay as Eldred, Malvel &amp; Princess Sophie"
             : "Unlocked! Play the 3-Act prelude as Eldred, Malvel &amp; Princess Sophie"}</small>
@@ -1676,10 +1676,10 @@ class DungeonWebApp {
       "Haunted corridors, a chilling vision of the past, and gothic vaults shrouded in mist."
     ];
     const guardians = [
-      "Guardian: The Yeti — Glacial Slam (2x counterattack)",
-      "Guardian: The Jungle Warden — Thorned Carapace (1.6x thorns)",
-      "Guardian: Ahmose the Pharaoh — Curse of the Sands (strike drain)",
-      "Guardian: Count Dracula — Blood Siphon (lifesteal counter)"
+      "Guardian: The Yeti: Glacial Slam (2x counterattack)",
+      "Guardian: The Jungle Warden: Thorned Carapace (1.6x thorns)",
+      "Guardian: Ahmose the Pharaoh: Curse of the Sands (strike drain)",
+      "Guardian: Count Dracula: Blood Siphon (lifesteal counter)"
     ];
 
     const todayStr = dailyRunDateString();
@@ -1813,7 +1813,7 @@ class DungeonWebApp {
       const hpPct = Math.max(0, Math.min(100, (run.enemyHealth / run.enemyMaxHealth()) * 100));
       const intent = run.bossIntent();
       const intentPrefix = intent.telegraphed
-        ? "WARNING — "
+        ? "WARNING: "
         : (intent.isBoss ? "BOSS INTENT: " : "MONSTER TRAIT: ");
       const intentHtml = intent.active ? `
         <div class="boss-intent-banner ${intent.telegraphed ? "telegraphed" : ""}">
@@ -1922,7 +1922,7 @@ class DungeonWebApp {
       deckBody = `
         <div class="riddle-timer-wrap">
           <div class="riddle-timer-head">
-            <span id="riddle-timer-label">${run.timeLeft <= 5 ? `⚠ ${run.timeLeft.toFixed(1)}s remaining — Hurry` : `${run.timeLeft.toFixed(1)}s remaining`}</span>
+            <span id="riddle-timer-label">${run.timeLeft <= 5 ? `⚠ ${run.timeLeft.toFixed(1)}s remaining! Hurry` : `${run.timeLeft.toFixed(1)}s remaining`}</span>
             ${streakNote}
           </div>
           <div class="progress-track" role="progressbar" aria-label="Riddle time remaining" aria-valuemin="0" aria-valuemax="${Math.ceil(run.timeLimit)}" aria-valuenow="${Math.ceil(run.timeLeft)}"><div class="progress-fill" id="riddle-timer-fill" style="width:${pct}%;background:${run.timeLeft <= 5 ? "var(--negative)" : "var(--gold)"}"></div></div>
@@ -2447,8 +2447,8 @@ class DungeonWebApp {
             <div class="top-header-left">
               <h1 class="page-title">${isResults ? "DESCENT RESULTS" : "HIGH SCORES"}</h1>
               <p class="subtitle">${isGlobal
-                ? "Global rankings across all players — click any run to view its full stats, or click Replay to challenge its seed."
-                : "Local browser scores saved on this device — click any run to view its full stats, or switch to Global."}</p>
+                ? "Global rankings across all players: click any run to view its full stats, or click Replay to challenge its seed."
+                : "Local browser scores saved on this device: click any run to view its full stats, or switch to Global."}</p>
             </div>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
@@ -2702,7 +2702,7 @@ class DungeonWebApp {
                 <div class="kv-row"><span>Impossible clears</span><span>${c.impossibleVictories}</span></div>
                 <div class="kv-row"><span>Riddle accuracy</span><span>${c.totalRiddlesCorrect} / ${c.totalRiddlesAnswered} (${accPct}%)</span></div>
                 <div class="kv-row"><span>Best riddle streak</span><span>${c.bestRiddleStreak}</span></div>
-                <div class="kv-row"><span>Fastest victory</span><span>${c.fastestVictorySeconds > 0 ? formatDuration(c.fastestVictorySeconds) : "—"}</span></div>
+                <div class="kv-row"><span>Fastest victory</span><span>${c.fastestVictorySeconds > 0 ? formatDuration(c.fastestVictorySeconds) : "-"}</span></div>
                 <div class="kv-row"><span>Best Gauntlet run</span><span>${c.bestGauntletScore} pts (Streak ${c.bestGauntletStreak})</span></div>
                 <div class="kv-row"><span>Ashes of Falkreath</span><span style="color:${c.prequelCompleted ? "var(--gold)" : (isPrequelUnlocked(c) ? "var(--positive)" : "var(--muted)")}">${c.prequelCompleted ? "Completed" : (isPrequelUnlocked(c) ? "Unlocked" : "Sealed")}</span></div>
               </div>
@@ -2767,7 +2767,7 @@ class DungeonWebApp {
           <header class="top-header">
             <div class="top-header-left">
               <h1 class="page-title">CHRONICLES OF AETHORIA</h1>
-              ${user ? "" : `<p class="subtitle">Saved locally in this browser — sign in to sync your Codex across devices.</p>`}
+              ${user ? "" : `<p class="subtitle">Saved locally in this browser; sign in to sync your Codex across devices.</p>`}
             </div>
             <div class="top-header-actions">
               ${this.renderAccountButtonHtml()}
@@ -2838,7 +2838,7 @@ class DungeonWebApp {
                 <img src="${imgUrl}" alt="The Pedestal of Four Weapons">
               </div>
               <section class="panel narrative-panel">
-                <span class="kicker">The Chronicle Closes — Dungeon Descent Begins</span>
+                <span class="kicker">The Chronicle Closes: Dungeon Descent Begins</span>
                 <div class="narrative-text tall">${escHtml(pq.body)}</div>
                 <div class="prequel-summary-row">
                   <span class="thread-pill legacy">Legacy ${pq.legacy}</span>
@@ -2892,7 +2892,7 @@ class DungeonWebApp {
       const intent = en.intent;
       const intentLabel = intent && intent.active
         ? (intent.telegraphed
-            ? `WARNING — ${intent.name.replace(/^TELEGRAPHED:\s*/i, "")}`
+            ? `WARNING: ${intent.name.replace(/^TELEGRAPHED:\s*/i, "")}`
             : `BOSS INTENT: ${intent.name}`)
         : "";
       const intentHtml = intent && intent.active ? `
@@ -2935,7 +2935,7 @@ class DungeonWebApp {
     let deckBody = "";
     if (ph === PrequelPhase.ActIntro) {
       deckTitle = `ACT ${pq.actNumber()} PROLOGUE`;
-      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${this.kbLabel(`Begin Act ${pq.actNumber()} — ${escHtml(ch.name)}`, "Enter")}</span></button>`;
+      deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${this.kbLabel(`Begin Act ${pq.actNumber()}: ${escHtml(ch.name)}`, "Enter")}</span></button>`;
     } else if (ph === PrequelPhase.Scene) {
       deckTitle = "YOUR CHOICE";
       deckBody = `<div class="choice-list">${pq.choices.map((c, idx) => `
@@ -2944,7 +2944,7 @@ class DungeonWebApp {
           <span>${escHtml(c.label)}</span>
         </button>`).join("")}</div>`;
     } else if (ph === PrequelPhase.Parley) {
-      deckTitle = `TIMED PARLEY — ${pq.parley.speaker.toUpperCase()}`;
+      deckTitle = `TIMED PARLEY: ${pq.parley.speaker.toUpperCase()}`;
       const pl = pq.parley;
       const pct = pl.timeLimit > 0 ? Math.max(0, Math.min(100, (pl.timeLeft / pl.timeLimit) * 100)) : 0;
       const cunningNote = pl.hiddenIndex < 3
@@ -2993,9 +2993,9 @@ class DungeonWebApp {
     } else if (ph === PrequelPhase.ActComplete) {
       deckTitle = `ACT ${pq.actNumber()} COMPLETE`;
       const nextLabel = pq.act === PrequelAct.Act1_Eldred
-        ? this.kbLabel("Proceed to Act II — Malvel", "Enter")
+        ? this.kbLabel("Proceed to Act II: Malvel", "Enter")
         : pq.act === PrequelAct.Act2_Malvel
-          ? this.kbLabel("Proceed to Act III — Princess Sophie", "Enter")
+          ? this.kbLabel("Proceed to Act III: Princess Sophie", "Enter")
           : this.kbLabel("Enter the Epilogue", "Enter");
       deckBody = `<button class="btn btn-primary btn-choice" id="btn-prequel-advance"><span class="choice-key">&crarr;</span><span>${nextLabel}</span></button>`;
     } else if (ph === PrequelPhase.Defeat) {
@@ -3287,7 +3287,7 @@ class DungeonWebApp {
           <div class="top-header" style="margin-bottom:12px;">
             <div>
               <span class="kicker">Floor ${this.run.floorNumber} Chart</span>
-              <h2 class="section-title" id="ov-title">${escHtml(biomeName(this.run.biome))} — Room ${this.run.roomNumber()} / 9</h2>
+              <h2 class="section-title" id="ov-title">${escHtml(biomeName(this.run.biome))}: Room ${this.run.roomNumber()} / 9</h2>
             </div>
             <button class="btn btn-sm" id="ov-close">${this.kbLabel("Close", "Esc")}</button>
           </div>
@@ -3431,7 +3431,7 @@ class DungeonWebApp {
         if (Number.isInteger(rs.firstBiome) && rs.firstBiome >= 0 && rs.firstBiome <= 4) routeParts.push(biomeName(rs.firstBiome));
         if (Number.isInteger(rs.secondBiome) && rs.secondBiome >= 0 && rs.secondBiome <= 4) routeParts.push(biomeName(rs.secondBiome));
         if (rs.floorReached >= 3) routeParts.push(biomeName(Biome.Lava));
-        const routeLabel = routeParts.length ? routeParts.join(" -> ") : "—";
+        const routeLabel = routeParts.length ? routeParts.join(" -> ") : "-";
         const statIds = [Stat.Strength, Stat.Wisdom, Stat.Observation, Stat.Agility, Stat.Health, Stat.Accuracy];
         const attrsHtml = statIds.map((sid) => `
           <div class="panel-inset run-stats-attr">
@@ -3531,7 +3531,7 @@ class DungeonWebApp {
       try {
         this.store.saveSuspend(this.run, Math.round(this.playTimeSeconds));
         this.audio.playSfx("click");
-        this.toast("Run suspended — resume anytime from the Main Menu.");
+        this.toast("Run suspended; resume anytime from the Main Menu.");
         this.enter(Screen.Menu);
       } catch (err) {
         this.toast(err.message);
@@ -3545,7 +3545,7 @@ class DungeonWebApp {
           if (this.api.isSignedIn()) this.syncCodexToCloud({ silent: true });
         }
         this.audio.playSfx("click");
-        this.toast("Gauntlet run saved — resume anytime from the Main Menu.");
+        this.toast("Gauntlet run saved; resume anytime from the Main Menu.");
         this.enter(Screen.Menu);
       } catch (err) {
         this.toast(err.message || "Could not save Gauntlet run.");

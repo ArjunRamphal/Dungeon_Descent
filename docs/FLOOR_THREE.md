@@ -1,4 +1,4 @@
-# Floor 3 — Malvel's Domain
+# Floor 3: Malvel's Domain
 
 Defeating the second guardian opens **Enter Malvel's domain**. This leads directly into the Lava biome with the same hero, health, stats, reputation and counters. There is no extra biome choice, healing or repeated class ability. The descent continues until game over or an ending; floor clears and pause menus cannot start another run.
 
@@ -47,10 +47,10 @@ Class multipliers apply to rewards. Fixed individual-stat rewards do not scale w
 
 | Ending | Condition |
 | --- | --- |
-| **A Crown in Ashes** — perfect | Defeat Malvel after fighting and winning **all 9 battles**, answering **all 24 riddles correctly**, and earning **9 reputation**. |
-| **Justice for Falkreath** — true | When the perfect-run requirements are not met, defeat Malvel with reputation **at least 5**, and either **at least 14 correct riddles** or **at least 5 battles won**. |
-| **Hero of Aethoria?** — good | Defeat Malvel without meeting the true-ending requirements. |
-| **Dungeon Demise** — bad | Lose to Malvel through zero Health or exhausted strikes. |
+| **A Crown in Ashes** (perfect) | Defeat Malvel after fighting and winning **all 9 battles**, answering **all 24 riddles correctly**, and earning **9 reputation**. |
+| **Justice for Falkreath** (true) | When the perfect-run requirements are not met, defeat Malvel with reputation **at least 5**, and either **at least 14 correct riddles** or **at least 5 battles won**. |
+| **Hero of Aethoria?** (good) | Defeat Malvel without meeting the true-ending requirements. |
+| **Dungeon Demise** (bad) | Lose to Malvel through zero Health or exhausted strikes. |
 
 The perfect ending is checked before the true ending and requires exact complete-run totals, including Malvel's victory. A skipped battle, ordinary retreat, wrong/expired riddle or missed reputation event prevents it. The three battles on each floor are its two ordinary combat rooms and its guardian. Existing encounter reputation choices are unchanged.
 

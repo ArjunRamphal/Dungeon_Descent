@@ -1,4 +1,4 @@
-# Dungeon Descent — Single-Domain Oracle Cloud Hosting (Web Edition + Global API)
+# Dungeon Descent: Single-Domain Oracle Cloud Hosting (Web Edition + Global API)
 
 Lightweight, zero-dependency Node.js 22+ API server (`node:http`, `node:crypto`, built-in `node:sqlite`) + Caddy static web server designed for an **Oracle Cloud Free Tier Micro VM (1 GB RAM)** using **only ONE DuckDNS domain**: `https://dungeondescent.duckdns.org`.
 
@@ -13,7 +13,7 @@ Lightweight, zero-dependency Node.js 22+ API server (`node:http`, `node:crypto`,
 ### 1. Point `dungeondescent.duckdns.org` to Your Oracle VM
 Log in to [duckdns.org](https://www.duckdns.org) and update your `dungeondescent` domain IPv4 address to your VM's public IP address.
 
-*(Only 1 DuckDNS domain needed — no second domain required!)*
+*(Only 1 DuckDNS domain needed; no second domain required!)*
 
 ### 2. Open Ports 80 & 443 in Oracle Cloud VCN Security List
 In the Oracle Cloud Console:
@@ -40,7 +40,7 @@ You should see:
 {"ok":true,"service":"dungeon-descent-api","version":1,"users":0,"entries":0,"uptimeSeconds":...}
 ```
 
-Then open **https://dungeondescent.duckdns.org** in your browser — both the game and the Global Leaderboard / Accounts API run over HTTPS from your Oracle VM!
+Then open **https://dungeondescent.duckdns.org** in your browser; both the game and the Global Leaderboard / Accounts API run over HTTPS from your Oracle VM!
 
 ## Local Development
 ```bash

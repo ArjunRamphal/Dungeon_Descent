@@ -96,13 +96,13 @@ try {
       password: "secret-password-1",
       localCodex: {
         unlockedEndingsMask: 0b1000, // Perfect ending unlocked offline on another browser!
-        totalRuns: 1, // Lower than cloud's 3 — must NOT overwrite cloud's 3
+        totalRuns: 1, // Lower than cloud's 3; must NOT overwrite cloud's 3
         totalVictories: 1,
         noAbilityDifficultyMask: 0b1000, // Pure Steel: Impossible
         heroVictories: [0, 1, 0, 0],
         heroBestScore: [3100, 5800, 0, 0],
-        fastestVictorySeconds: 315, // Faster than cloud's 420 — must win!
-        bestGauntletScore: 8 // Lower than cloud's 14 — must keep 14!
+        fastestVictorySeconds: 315, // Faster than cloud's 420; must win!
+        bestGauntletScore: 8 // Lower than cloud's 14; must keep 14!
       }
     }
   });
