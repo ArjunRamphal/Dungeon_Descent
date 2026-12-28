@@ -27,22 +27,23 @@ struct EnemyProfile {
 
 struct BalanceConfig {
     // [difficulty][floor][encounter: 0=opening, 1=later, 2=guardian]
+    // Tuned via tools/balance_optimizer.py (6/6 Acceptance Gates passed across 768,000 runs).
     std::array<std::array<std::array<EnemyProfile, 3>, 3>, 4> enemies{{
-        {{{{{32.f, 3.f}, {32.f, 4.f}, {144.f, 5.f}}},
-          {{{68.f, 6.f}, {68.f, 8.f}, {306.f, 10.f}}},
-          {{{126.f, 9.f}, {126.f, 12.f}, {567.f, 15.f}}}}},
-        {{{{{36.f, 3.f}, {48.f, 4.25f}, {190.f, 5.25f}}},
-          {{{100.f, 6.25f}, {145.f, 8.25f}, {480.f, 10.5f}}},
-          {{{220.f, 9.25f}, {300.f, 12.25f}, {1000.f, 15.5f}}}}},
-        {{{{{48.f, 3.f}, {60.f, 4.5f}, {230.f, 5.25f}}},
-          {{{125.f, 6.5f}, {175.f, 8.5f}, {550.f, 10.5f}}},
-          {{{280.f, 9.5f}, {350.f, 12.5f}, {1200.f, 15.75f}}}}},
-        {{{{{56.f, 3.f}, {70.f, 4.75f}, {450.f, 5.5f}}},
-          {{{145.f, 6.75f}, {210.f, 8.75f}, {620.f, 10.75f}}},
-          {{{330.f, 9.75f}, {420.f, 12.75f}, {1450.f, 16.f}}}}}
+        {{{{{18.f, 1.75f}, {22.f, 1.75f}, {45.f, 2.25f}}},
+          {{{50.f, 2.25f}, {50.f, 2.25f}, {190.f, 3.5f}}},
+          {{{195.f, 4.5f}, {270.f, 5.f}, {750.f, 6.5f}}}}},
+        {{{{{24.f, 2.f}, {30.f, 2.f}, {85.f, 3.f}}},
+          {{{90.f, 2.5f}, {95.f, 2.5f}, {460.f, 4.f}}},
+          {{{310.f, 6.75f}, {435.f, 7.5f}, {1650.f, 10.25f}}}}},
+        {{{{{30.f, 2.5f}, {38.f, 2.75f}, {115.f, 3.75f}}},
+          {{{115.f, 4.5f}, {125.f, 5.f}, {630.f, 6.25f}}},
+          {{{360.f, 7.75f}, {510.f, 8.75f}, {1990.f, 11.5f}}}}},
+        {{{{{34.f, 2.75f}, {44.f, 3.f}, {135.f, 4.25f}}},
+          {{{120.f, 4.75f}, {130.f, 5.25f}, {670.f, 6.5f}}},
+          {{{410.f, 8.f}, {580.f, 9.25f}, {2300.f, 12.f}}}}}
     }};
-    // Per-hero growth multipliers: Warrior, Ranger, Mage, Rogue
-    std::array<float, 4> heroPrimaryGrowth{1.5f, 1.5f, 1.5f, 1.5f};
+    // Per-hero growth multipliers: Warrior, Ranger, Mage, Rogue (flat 1.0x primary, uniform 1.5x Health)
+    std::array<float, 4> heroPrimaryGrowth{1.f, 1.f, 1.f, 1.f};
     std::array<float, 4> heroHealthGrowth{1.5f, 1.5f, 1.5f, 1.5f};
     // Per-hero starting stats: {Strength, Wisdom, Observation, Agility, Health, Accuracy}
     std::array<std::array<float, 6>, 4> heroBaseStats{{
@@ -51,13 +52,13 @@ struct BalanceConfig {
         {1.f, 7.f, 3.f, 1.f, 40.f, 1.f},
         {2.f, 0.f, 4.f, 8.f, 30.f, 5.f}
     }};
-    float critAccuracyDivisor = 35.f;
-    float maxCritChance = 1.f;
-    float agilityStrikeDivisor = 3.f;
-    float allStatRewardScale = 1.f;
+    float critAccuracyDivisor = 50.f;
+    float maxCritChance = 0.95f;
+    float agilityStrikeDivisor = 10.f;
+    float allStatRewardScale = 0.95f;
     float singleStatRewardScale = 1.f;
-    float riddleStreak3Bonus = 1.15f;
-    float riddleStreak5Bonus = 1.30f;
+    float riddleStreak3Bonus = 1.f;
+    float riddleStreak5Bonus = 1.05f;
 };
 
 struct Player {

@@ -1055,7 +1055,7 @@ void GameApp::action(const std::string& id) {
                 }
                 gauntlet_.active = false;
                 overlay_ = Overlay::None;
-                statusBanner_ = "Riddle Gauntlet saved — resume anytime from the Main Menu.";
+                statusBanner_ = "Riddle Gauntlet saved; resume anytime from the Main Menu.";
                 sfx_.play(SfxId::UiClick, muted_);
                 enter(Screen::Menu);
             } catch (const std::exception& error) {
@@ -2100,7 +2100,7 @@ void GameApp::drawLore() {
         label(statGrid[s].first, {sx, sy}, 16, isPrimary ? Gold : Muted);
         label(std::to_string(static_cast<int>(basePlayer.stats[statGrid[s].second])), {sx + 132.f, sy}, 16, isPrimary ? Gold : Ink);
     }
-    label("Growth: 1.5x " + DungeonRun::statName(primaryStat) + " & Health", {58, 720}, 15, PositiveGreen);
+    label("Growth: 1.5x Health (1.0x all other stats)", {58, 720}, 15, PositiveGreen);
     label("Ability: " + DungeonRun::combatAbilityName(loreHero_) + " (1/battle)", {58, 746}, 15, Gold);
     label("Primary Damage: " + DungeonRun::statName(primaryStat), {58, 770}, 15, Ice);
 
@@ -2754,7 +2754,7 @@ void GameApp::drawPrequel() {
     panel({{592, 102}, {94, 94}}, {9, 14, 21}, Gold);
     image(ch.portrait, {{594, 104}, {90, 90}}, false);
 
-    label(ch.name + "  —  " + ch.title, {702, 102}, 21, Gold, true);
+    label(ch.name + " : " + ch.title, {702, 102}, 21, Gold, true);
     label("Weapon: " + ch.weapon + "   |   Ability: " + ch.abilityName, {702, 130}, 15, Muted);
 
     label("HP " + num(ch.hp) + " / " + num(ch.maxHp), {702, 158}, 16, Ink);
@@ -2854,7 +2854,7 @@ void GameApp::drawPrequel() {
         button("prequel-restart", "Restart Ashes of Falkreath from Act I", {{600, 708}, {784, 54}});
         button("menu", "Return to Main Menu", {{600, 776}, {784, 54}});
     } else if (phase == PrequelPhase::Epilogue) {
-        label("PRELUDE COMPLETE  —  " + PrequelRun::codaTitle(prequel_.coda()), {600, 594}, 15, Gold);
+        label("PRELUDE COMPLETE: " + PrequelRun::codaTitle(prequel_.coda()), {600, 594}, 15, Gold);
         label("Battles won: " + std::to_string(prequel_.battlesWon()) +
               "   |   Parleys won: " + std::to_string(prequel_.parleysWon()) +
               (prequel_.ironChronicleEligible() ? "   |   IRON CHRONICLE!" : ""),

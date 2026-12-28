@@ -407,10 +407,11 @@ async function main() {
       if (r.phase === Phase.Complete) {
         r.descend(r.floorNumber === 1 ? secondBio : Biome.Lava);
       } else if (r.phase === Phase.Room) {
-        if (r.room() === Room.Battle) r.choose(1); // sneak past earlier battles quickly
+        if (r.room() === Room.Battle) r.choose(0); // fight earlier battles so hero scales for Hard bosses
         else if (r.room() === Room.Respite) r.choose(1);
         else if (r.room() === Room.Shop) r.choose(r.displayChoiceFor(r.floorNumber === 3 ? 2 : 1));
         else if (r.room() === Room.Library) r.choose(r.displayChoiceFor(hero === Hero.Mage ? 2 : 0));
+        else if (r.room() === Room.Encounter) r.choose(1);
         else r.choose(0);
       } else if (r.phase === Phase.Combat) {
         const intent = r.bossIntent();
@@ -427,7 +428,7 @@ async function main() {
     throw new Error(`Failed to reach battle floor=${targetFloor} second=${targetIsSecondBattle}`);
   };
 
-  // 1) F1 Ice Battle 1: Glacier Troll — Runic Frost Club
+  // 1) F1 Ice Battle 1: Glacier Troll (Runic Frost Club)
   {
     const r = reachBattle(Biome.Ice, Biome.Desert, 1, false, Difficulty.Impossible);
     assert.equal(r.enemyName(), "Glacier Troll");
@@ -441,7 +442,7 @@ async function main() {
     assert.equal(r.bossIntent().counterMultiplier, 1.5);
   }
 
-  // 2) F1 Ice Battle 2: Ice Golem — Glacial Shell
+  // 2) F1 Ice Battle 2: Ice Golem (Glacial Shell)
   {
     const r = reachBattle(Biome.Ice, Biome.Desert, 1, true, Difficulty.Impossible);
     assert.equal(r.enemyName(), "Ice Golem");
@@ -460,7 +461,7 @@ async function main() {
     assert.equal(clone.bossTurn, r.bossTurn);
   }
 
-  // 3) F1 Jungle Battle 1: Jungle Troll — Moss Regeneration
+  // 3) F1 Jungle Battle 1: Jungle Troll (Moss Regeneration)
   {
     const r = reachBattle(Biome.Jungle, Biome.Desert, 1, false, Difficulty.Impossible);
     assert.equal(r.enemyName(), "Jungle Troll");
@@ -471,7 +472,7 @@ async function main() {
     assert.ok(r.lastCombatExchange.enemyHealed > 0, "Jungle Troll regenerates HP on surviving exchange");
   }
 
-  // 4) F1 Jungle Battle 2: Jungle Golem — Tangled Vines
+  // 4) F1 Jungle Battle 2: Jungle Golem (Tangled Vines)
   {
     const r = reachBattle(Biome.Jungle, Biome.Desert, 1, true, Difficulty.Impossible);
     assert.equal(r.enemyName(), "Jungle Golem");
@@ -486,7 +487,7 @@ async function main() {
     assert.equal(r.strikesLeft, strikesBefore - 2);
   }
 
-  // 5) F2 Desert Battle 1: The Sandwyrm — Sandstone Ambush & Armored Scales
+  // 5) F2 Desert Battle 1: The Sandwyrm (Sandstone Ambush & Armored Scales)
   {
     const r = reachBattle(Biome.Ice, Biome.Desert, 2, false, Difficulty.Hard);
     assert.equal(r.enemyName(), "The Sandwyrm");
@@ -499,7 +500,7 @@ async function main() {
     assert.equal(r.bossIntent().damageTakenMultiplier, 0.75);
   }
 
-  // 6) F2 Desert Battle 2: Giant Scorpion — Venomous Stinger + Suspend Save
+  // 6) F2 Desert Battle 2: Giant Scorpion (Venomous Stinger + Suspend Save)
   {
     const r = reachBattle(Biome.Ice, Biome.Desert, 2, true, Difficulty.Hard);
     assert.equal(r.enemyName(), "Giant Scorpion");
@@ -526,7 +527,7 @@ async function main() {
     assert.equal(clone.playerVenomStacks, 1);
   }
 
-  // 7) F2 Ghost Battle 1: Restless Zombie — Undying Resilience
+  // 7) F2 Ghost Battle 1: Restless Zombie (Undying Resilience)
   {
     const r = reachBattle(Biome.Ice, Biome.Ghost, 2, false, Difficulty.Easy);
     assert.equal(r.enemyName(), "Restless Zombie");
@@ -554,7 +555,7 @@ async function main() {
     assert.equal(r2.lastCombatExchange.undyingTriggered, false);
   }
 
-  // 8) F2 Ghost Battle 2: The Werewolf — Blood Frenzy
+  // 8) F2 Ghost Battle 2: The Werewolf (Blood Frenzy)
   {
     const r = reachBattle(Biome.Ice, Biome.Ghost, 2, true, Difficulty.Hard);
     assert.equal(r.enemyName(), "The Werewolf");
@@ -572,7 +573,7 @@ async function main() {
     assert.ok(r.lastCombatExchange.enemyHealed > 0, "Frenzied Werewolf heals on counterattack");
   }
 
-  // 9) F3 Lava Battle 1: Lava Mini Dragon — Searing Scales
+  // 9) F3 Lava Battle 1: Lava Mini Dragon (Searing Scales)
   {
     const r = reachBattle(Biome.Ice, Biome.Ghost, 3, false, Difficulty.Hard);
     assert.equal(r.enemyName(), "Lava Mini Dragon");
@@ -589,7 +590,7 @@ async function main() {
     }
   }
 
-  // 10) F3 Lava Battle 2: The Lava Knight — Volcanic Stance
+  // 10) F3 Lava Battle 2: The Lava Knight (Volcanic Stance)
   {
     const r = reachBattle(Biome.Ice, Biome.Ghost, 3, true, Difficulty.Hard);
     assert.equal(r.enemyName(), "The Lava Knight");

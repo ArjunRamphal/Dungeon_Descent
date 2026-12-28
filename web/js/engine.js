@@ -13,20 +13,38 @@ export const Stat = Object.freeze({ Strength: 0, Wisdom: 1, Observation: 2, Agil
 export const CombatAction = Object.freeze({ StandardStrike: 0, HeavyStrike: 1, GuardStrike: 2, ClassAbility: 3 });
 
 // Difficulty [0..3], Floor [0..2], Encounter [opening, later, guardian]
+// Tuned via tools/balance_optimizer.py (6/6 Acceptance Gates passed across 768,000 runs).
 const ENEMY_BALANCE = [
-  [[{ health: 32, damage: 3 }, { health: 32, damage: 4 }, { health: 144, damage: 5 }],
-   [{ health: 68, damage: 6 }, { health: 68, damage: 8 }, { health: 306, damage: 10 }],
-   [{ health: 126, damage: 9 }, { health: 126, damage: 12 }, { health: 567, damage: 15 }]],
-  [[{ health: 36, damage: 3 }, { health: 48, damage: 4.25 }, { health: 190, damage: 5.25 }],
-   [{ health: 100, damage: 6.25 }, { health: 145, damage: 8.25 }, { health: 480, damage: 10.5 }],
-   [{ health: 220, damage: 9.25 }, { health: 300, damage: 12.25 }, { health: 1000, damage: 15.5 }]],
-  [[{ health: 48, damage: 3 }, { health: 60, damage: 4.5 }, { health: 230, damage: 5.25 }],
-   [{ health: 125, damage: 6.5 }, { health: 175, damage: 8.5 }, { health: 550, damage: 10.5 }],
-   [{ health: 280, damage: 9.5 }, { health: 350, damage: 12.5 }, { health: 1200, damage: 15.75 }]],
-  [[{ health: 56, damage: 3 }, { health: 70, damage: 4.75 }, { health: 450, damage: 5.5 }],
-   [{ health: 145, damage: 6.75 }, { health: 210, damage: 8.75 }, { health: 620, damage: 10.75 }],
-   [{ health: 330, damage: 9.75 }, { health: 420, damage: 12.75 }, { health: 1450, damage: 16 }]]
+  [ // Easy
+    [{ health: 18, damage: 1.75 }, { health: 22, damage: 1.75 }, { health: 45, damage: 2.25 }],
+    [{ health: 50, damage: 2.25 }, { health: 50, damage: 2.25 }, { health: 190, damage: 3.5 }],
+    [{ health: 195, damage: 4.5 }, { health: 270, damage: 5 }, { health: 750, damage: 6.5 }]
+  ],
+  [ // Medium
+    [{ health: 24, damage: 2 }, { health: 30, damage: 2 }, { health: 85, damage: 3 }],
+    [{ health: 90, damage: 2.5 }, { health: 95, damage: 2.5 }, { health: 460, damage: 4 }],
+    [{ health: 310, damage: 6.75 }, { health: 435, damage: 7.5 }, { health: 1650, damage: 10.25 }]
+  ],
+  [ // Hard
+    [{ health: 30, damage: 2.5 }, { health: 38, damage: 2.75 }, { health: 115, damage: 3.75 }],
+    [{ health: 115, damage: 4.5 }, { health: 125, damage: 5 }, { health: 630, damage: 6.25 }],
+    [{ health: 360, damage: 7.75 }, { health: 510, damage: 8.75 }, { health: 1990, damage: 11.5 }]
+  ],
+  [ // Impossible
+    [{ health: 34, damage: 2.75 }, { health: 44, damage: 3 }, { health: 135, damage: 4.25 }],
+    [{ health: 120, damage: 4.75 }, { health: 130, damage: 5.25 }, { health: 670, damage: 6.5 }],
+    [{ health: 410, damage: 8 }, { health: 580, damage: 9.25 }, { health: 2300, damage: 12 }]
+  ]
 ];
+
+const HERO_PRIMARY_GROWTH = 1.0;
+const HERO_HEALTH_GROWTH = 1.5;
+const CRIT_ACCURACY_DIVISOR = 50;
+const MAX_CRIT_CHANCE = 0.95;
+const AGILITY_STRIKE_DIVISOR = 10;
+const ALL_STAT_REWARD_SCALE = 0.95;
+const RIDDLE_STREAK3_BONUS = 1.0;
+const RIDDLE_STREAK5_BONUS = 1.05;
 
 export function formatNum(value) {
   let s = Number(value).toFixed(2);
@@ -103,10 +121,10 @@ export function bossImage(biome) {
 
 export function heroAbilitySummary(hero) {
   switch (hero) {
-    case Hero.Warrior: return "Runic might / +3 Strength\n1.5x Strength & Health | Shield Bash";
-    case Hero.Ranger:  return "Steady aim / +3 Accuracy\n1.5x Accuracy & Health | Precision Shot";
-    case Hero.Mage:    return "Arcane insight / +3 Wisdom\n1.5x Wisdom & Health | Arcane Surge";
-    case Hero.Rogue:   return "Shadow step / +3 Agility\n1.5x Agility & Health | Shadow Step";
+    case Hero.Warrior: return "Runic might / +3 Strength\n1.5x Health | Shield Bash";
+    case Hero.Ranger:  return "Steady aim / +3 Accuracy\n1.5x Health | Precision Shot";
+    case Hero.Mage:    return "Arcane insight / +3 Wisdom\n1.5x Health | Arcane Surge";
+    case Hero.Rogue:   return "Shadow step / +3 Agility\n1.5x Health | Shadow Step";
     default: return "";
   }
 }
@@ -134,9 +152,9 @@ export function statTooltip(stat) {
     case Stat.Strength:    return "Strength: Primary combat damage for the Warrior (and scales Sword strikes).";
     case Stat.Wisdom:      return "Wisdom: Primary combat damage for the Mage and adds floor(Wisdom / 2)s to riddle timers.";
     case Stat.Observation: return "Observation: Above 30 eliminates one false answer on every riddle.";
-    case Stat.Agility:     return "Agility: Primary combat damage for the Rogue and adds floor(Agility / 3) extra strikes per battle.";
-    case Stat.Health:      return "Health: Your growing life pool. Reaching 0 in combat or riddles ends the descent.";
-    case Stat.Accuracy:    return "Accuracy: Primary combat damage for the Ranger and grants Accuracy / 35 chance for 2x critical hits.";
+    case Stat.Agility:     return "Agility: Primary combat damage for the Rogue and adds floor(Agility / 10) extra strikes per battle.";
+    case Stat.Health:      return "Health: Your growing life pool (1.5x all-stat growth). Reaching 0 in combat or riddles ends the descent.";
+    case Stat.Accuracy:    return "Accuracy: Primary combat damage for the Ranger and grants Accuracy / 50 chance (max 95%) for 2x critical hits.";
     default: return "";
   }
 }
@@ -350,24 +368,17 @@ export class DungeonRun {
   }
 
   addStat(stat, amount) {
-    const h = this.player.hero;
-    const bonus =
-      (h === Hero.Warrior && stat === Stat.Strength) ||
-      (h === Hero.Ranger && stat === Stat.Accuracy) ||
-      (h === Hero.Mage && stat === Stat.Wisdom) ||
-      (h === Hero.Rogue && stat === Stat.Agility);
-    this.player.stats[stat] += amount * (bonus ? 1.5 : 1);
+    const mult = (stat === this.primaryCombatStat()) ? HERO_PRIMARY_GROWTH : 1;
+    this.player.stats[stat] += amount * mult;
   }
 
   addAll(amount) {
-    const h = this.player.hero;
+    const primary = this.primaryCombatStat();
     for (let s = 0; s < 6; s++) {
-      const bonus = s === Stat.Health ||
-        (h === Hero.Warrior && s === Stat.Strength) ||
-        (h === Hero.Ranger && s === Stat.Accuracy) ||
-        (h === Hero.Mage && s === Stat.Wisdom) ||
-        (h === Hero.Rogue && s === Stat.Agility);
-      this.player.stats[s] += amount * this.floorNumber * (bonus ? 1.5 : 1);
+      let mult = 1;
+      if (s === Stat.Health) mult = HERO_HEALTH_GROWTH;
+      else if (s === primary) mult = HERO_PRIMARY_GROWTH;
+      this.player.stats[s] += amount * this.floorNumber * ALL_STAT_REWARD_SCALE * mult;
     }
   }
 
@@ -508,7 +519,7 @@ export class DungeonRun {
             intent.shattersOnPierce = true;
           } else {
             intent.name = "Glacial Shell (Shattered)";
-            intent.detail = "Ice armor cracked — all attacks deal full damage!";
+            intent.detail = "Ice armor cracked; all attacks deal full damage!";
           }
         } else {
           if (this.bossTurn % 2 === 0) {
@@ -533,7 +544,7 @@ export class DungeonRun {
             intent.name = "Tangled Vines";
             intent.detail = this.bossTurn % 3 === 1
               ? "Next turn: Tangled Vines (drains 1 strike unless Guarded)."
-              : "Vines coiling — standard retaliation this turn.";
+              : "Vines coiling; standard retaliation this turn.";
           }
         } else {
           intent.regenRatio = 0.10;
@@ -586,10 +597,10 @@ export class DungeonRun {
             intent.critPierces = true;
             intent.telegraphed = this.enemyHealth <= this.enemyMaxHealth() * 0.5;
             intent.name = "Undying Resilience";
-            intent.detail = "Survives one killing blow at 1 HP — Heavy Strike, Crit, or Ability destroys it!";
+            intent.detail = "Survives one killing blow at 1 HP; Heavy Strike, Crit, or Ability destroys it!";
           } else {
             intent.name = "Undying Resilience (Spent)";
-            intent.detail = "Cannot cling to unlife again — any lethal blow finishes it!";
+            intent.detail = "Cannot cling to unlife again; any lethal blow finishes it!";
           }
         }
         break;
@@ -636,10 +647,10 @@ export class DungeonRun {
   enemyTraitSummary() {
     if (this.room() === Room.Boss) {
       return [
-        "2x counterattack every 3rd turn — Guard or negate.",
-        "1.6x thorns every 3rd turn — Guard or Ability bypasses.",
-        "1.75x counter + strike drain every 3rd turn — Guard to block.",
-        "1.5x counter + 2x lifesteal every 3rd turn — Guard to starve heal.",
+        "2x counterattack every 3rd turn; Guard or negate.",
+        "1.6x thorns every 3rd turn; Guard or Ability bypasses.",
+        "1.75x counter + strike drain every 3rd turn; Guard to block.",
+        "1.5x counter + 2x lifesteal every 3rd turn; Guard to starve heal.",
         "Turn 2 Arcane Ward (Heavy pierces); Turn 3 2.25x Cataclysm."
       ][this.biome] || "";
     }
@@ -647,7 +658,7 @@ export class DungeonRun {
       case Biome.Ice:
         return this.roomNumber() === 5
           ? "30% dmg reduction vs open hits; Heavy/Crit/Ability shatters shell."
-          : "1.5x counterattack on every 2nd turn — Guard on even turns.";
+          : "1.5x counterattack on every 2nd turn; Guard on even turns.";
       case Biome.Jungle:
         return this.roomNumber() === 5
           ? "Drains 1 strike on turn 2 (and every 3rd turn after) unless Guarded."
@@ -663,7 +674,7 @@ export class DungeonRun {
       case Biome.Lava:
         return this.roomNumber() === 5
           ? "Odd turns: 35% Volcanic Plate (Heavy pierces). Even: 1.65x Cleave."
-          : "Heavy Strikes provoke +30% extra counter backlash — avoid Heavy.";
+          : "Heavy Strikes provoke +30% extra counter backlash; avoid Heavy.";
       default: return "";
     }
   }
@@ -710,11 +721,11 @@ export class DungeonRun {
         counterMult = 1.25 * (intent.heavyBacklash ? intent.heavyCounterBonus : 1);
         piercesWard = true;
         if (intent.heavyBacklash) {
-          effect = "Costs 2 strikes, 1.85x dmg — WARNING: Searing Scales backlash!";
+          effect = "Costs 2 strikes, 1.85x dmg (WARNING: Searing Scales backlash!)";
         } else if (intent.shattersOnPierce) {
-          effect = "Costs 2 strikes, 1.85x dmg — Shatters Glacial Shell!";
+          effect = "Costs 2 strikes, 1.85x dmg (Shatters Glacial Shell!)";
         } else if (intent.undyingActive) {
-          effect = "Costs 2 strikes, 1.85x dmg — Destroys Undying cleanly!";
+          effect = "Costs 2 strikes, 1.85x dmg (Destroys Undying cleanly!)";
         } else {
           effect = `Costs 2 strikes, 1.85x dmg, 1.25x counter${intent.heavyPierces && intent.damageTakenMultiplier < 1 ? " (Pierces armor!)" : "."}`;
         }
@@ -780,8 +791,8 @@ export class DungeonRun {
 
   combatSummary() {
     const base = Math.max(1, this.player.stats[this.primaryCombatStat()]);
-    const critChance = Math.max(0, Math.min(1, this.player.stats[Stat.Accuracy] / 35));
-    const agiBonus = Math.floor(Math.max(0, this.player.stats[Stat.Agility]) / 3);
+    const critChance = Math.max(0, Math.min(MAX_CRIT_CHANCE, this.player.stats[Stat.Accuracy] / CRIT_ACCURACY_DIVISOR));
+    const agiBonus = Math.floor(Math.max(0, this.player.stats[Stat.Agility]) / AGILITY_STRIKE_DIVISOR);
     const abilityMult = [1.35, 2.5, 1.5, 1.15][this.player.hero];
     return {
       baseDamage: base,
@@ -947,7 +958,7 @@ export class DungeonRun {
         }
         this.player.battlesFought++;
         this.enemyHealth = this.enemyMaxHealth();
-        this.strikesLeft = this.rng.nextInt(3, 5) + Math.floor(this.player.stats[Stat.Agility] / 3);
+        this.strikesLeft = this.rng.nextInt(3, 5) + Math.floor(Math.max(0, this.player.stats[Stat.Agility]) / AGILITY_STRIKE_DIVISOR);
         this.bossTurn = 1;
         this.enemyShellBroken = false;
         this.enemyUndyingUsed = false;
@@ -989,13 +1000,13 @@ export class DungeonRun {
       this.player.riddlesCorrect++;
       this.player.riddleStreak++;
       this.player.bestRiddleStreak = Math.max(this.player.bestRiddleStreak, this.player.riddleStreak);
-      const streakMult = this.player.riddleStreak >= 5 ? 1.30 : (this.player.riddleStreak >= 3 ? 1.15 : 1);
+      const streakMult = this.player.riddleStreak >= 5 ? RIDDLE_STREAK5_BONUS : (this.player.riddleStreak >= 3 ? RIDDLE_STREAK3_BONUS : 1);
       this.addAll(0.75 * streakMult);
       this.chestUnlocked = this.room() === Room.Chest;
-      this.message = `Correct. All stats increase by ${formatNum(0.75 * streakMult * this.floorNumber)}, with your class bonuses.`;
-      if (this.player.riddleStreak >= 3) {
-        const pct = this.player.riddleStreak >= 5 ? 30 : 15;
-        this.message += `\nRiddle streak x${this.player.riddleStreak} (+${pct}% bonus)!`;
+      this.message = `Correct. All stats increase by ${formatNum(0.75 * streakMult * this.floorNumber * ALL_STAT_REWARD_SCALE)}, with your class bonuses.`;
+      const streakPct = Math.round((streakMult - 1) * 100);
+      if (streakPct > 0) {
+        this.message += `\nRiddle streak x${this.player.riddleStreak} (+${streakPct}% bonus)!`;
       }
       if (this.chestUnlocked) this.message += "\nThe chest is unlocked. Claim it on the next screen.";
     } else {
@@ -1048,7 +1059,10 @@ export class DungeonRun {
     let bypassesThorns = false;
     let prefix = "You strike. ";
 
-    const rollCrit = () => this.rng.nextInt(0, 34) < this.player.stats[Stat.Accuracy];
+    const rollCrit = () => {
+      const prob = Math.max(0, Math.min(MAX_CRIT_CHANCE, this.player.stats[Stat.Accuracy] / CRIT_ACCURACY_DIVISOR));
+      return (this.rng.nextUint32() / 4294967296) < prob;
+    };
 
     switch (action) {
       case CombatAction.StandardStrike:

@@ -869,10 +869,10 @@ void DungeonRun::resolveRiddle(bool correct, bool timeout) {
                                  : (player_.riddleStreak >= 3 ? balance_.riddleStreak3Bonus : 1.f);
         addAll(.75f * streakMult);
         chestUnlocked_ = room() == Room::Chest;
-        message_ = "Correct. All stats increase by " + number(.75f * streakMult * floorNumber_) + ", with your class bonuses.";
-        if (player_.riddleStreak >= 3) {
-            const int pct = player_.riddleStreak >= 5 ? 30 : 15;
-            message_ += "\nRiddle streak x" + std::to_string(player_.riddleStreak) + " (+" + std::to_string(pct) + "% bonus)!";
+        message_ = "Correct. All stats increase by " + number(.75f * streakMult * static_cast<float>(floorNumber_) * balance_.allStatRewardScale) + ", with your class bonuses.";
+        const int streakPct = static_cast<int>(std::lround((streakMult - 1.f) * 100.f));
+        if (streakPct > 0) {
+            message_ += "\nRiddle streak x" + std::to_string(player_.riddleStreak) + " (+" + std::to_string(streakPct) + "% bonus)!";
         }
         if (chestUnlocked_) message_ += "\nThe chest is unlocked. Claim it on the next screen.";
     } else {
@@ -1265,10 +1265,10 @@ std::string DungeonRun::portrait(Hero hero) {
 }
 std::string DungeonRun::ability(Hero hero) {
     switch (hero) {
-    case Hero::Warrior: return "Runic might / +3 Strength\n1.5x Strength & Health | Shield Bash";
-    case Hero::Ranger:  return "Steady aim / +3 Accuracy\n1.5x Accuracy & Health | Precision Shot";
-    case Hero::Mage:    return "Arcane insight / +3 Wisdom\n1.5x Wisdom & Health | Arcane Surge";
-    case Hero::Rogue:   return "Shadow step / +3 Agility\n1.5x Agility & Health | Shadow Step";
+    case Hero::Warrior: return "Runic might / +3 Strength\n1.5x Health | Shield Bash";
+    case Hero::Ranger:  return "Steady aim / +3 Accuracy\n1.5x Health | Precision Shot";
+    case Hero::Mage:    return "Arcane insight / +3 Wisdom\n1.5x Health | Arcane Surge";
+    case Hero::Rogue:   return "Shadow step / +3 Agility\n1.5x Health | Shadow Step";
     }
     return {};
 }
@@ -1298,9 +1298,9 @@ std::string DungeonRun::statTooltip(Stat stat) {
     case Strength:    return "Strength: Primary combat damage for the Warrior (and scales Sword strikes).";
     case Wisdom:      return "Wisdom: Primary combat damage for the Mage and adds floor(Wisdom / 2)s to riddle timers.";
     case Observation: return "Observation: Above 30 eliminates one false answer on every riddle.";
-    case Agility:     return "Agility: Primary combat damage for the Rogue and adds floor(Agility / 3) extra strikes per battle.";
-    case Health:      return "Health: Your growing life pool. Reaching 0 in combat or riddles ends the descent.";
-    case Accuracy:    return "Accuracy: Primary combat damage for the Ranger and grants Accuracy / 35 chance for 2x critical hits.";
+    case Agility:     return "Agility: Primary combat damage for the Rogue and adds floor(Agility / 10) extra strikes per battle.";
+    case Health:      return "Health: Your growing life pool (1.5x all-stat growth). Reaching 0 in combat or riddles ends the descent.";
+    case Accuracy:    return "Accuracy: Primary combat damage for the Ranger and grants Accuracy / 50 chance (max 95%) for 2x critical hits.";
     }
     return {};
 }

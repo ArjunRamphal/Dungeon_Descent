@@ -155,7 +155,7 @@ int main(int argc, char** argv) {
         // Verify v6 Suspend Save preserves mid-combat monster trait flags (Ice Golem shattered Glacial Shell + bossTurn).
         {
             DungeonRun traitRun(assets);
-            traitRun.start(Hero::Warrior, Biome::Ice, 42u, Difficulty::Impossible);
+            traitRun.start(Hero::Mage, Biome::Ice, 42u, Difficulty::Impossible);
             while (traitRun.inProgress() && !(traitRun.phase() == Phase::Room && traitRun.room() == Room::Battle && traitRun.roomNumber() == 5)) {
                 if (traitRun.phase() == Phase::Room) {
                     traitRun.choose(traitRun.room() == Room::Battle ? 1 : traitRun.displayChoiceFor(0));

@@ -427,8 +427,12 @@ CombatAction chooseSmartAction(const DungeonRun& run) {
     }
 
     // 6. Use high-value Class Abilities proactively on Bosses or dangerous enemies.
+    // Ranger saves Precision Shot (2.5x) for a 0-retaliation finisher (Rule 1), armor pierce (Rule 4),
+    // or urgent burst when low on strikes so Ranger avoids unnecessary counterattacks.
     if (abilPrev.available) {
-        if (hero == Hero::Ranger && enemyHp >= summary.baseDamage * 1.6f) return CombatAction::ClassAbility;
+        if (hero == Hero::Ranger && (strikes <= 2 || (run.room() == Room::Boss && enemyHp <= abilPrev.minDamage * 1.15f))) {
+            return CombatAction::ClassAbility;
+        }
         if (hero == Hero::Mage && (hp < 40.f * run.floorNumber() || run.room() == Room::Boss)) return CombatAction::ClassAbility;
         if (hero == Hero::Rogue && (run.room() == Room::Boss || intent.regenRatio > 0.f || hp <= stdPrev.expectedCounter * 2.f)) {
             return CombatAction::ClassAbility;
@@ -438,8 +442,19 @@ CombatAction chooseSmartAction(const DungeonRun& run) {
         }
     }
 
-    // 7. Survival guard when a standard retaliation would kill us but Guard keeps us alive.
+    // 7. Survival & HP-conservation guard:
+    //    - Always guard if an unguarded counter would kill us.
+    //    - Also guard to preserve HP across the descent when we have comfortable strike surplus
+    //      (this reflects real skilled play: trading surplus strikes for 75% less counter damage).
     if (hp <= stdPrev.expectedCounter && guardPrev.expectedCounter < hp) {
+        return CombatAction::GuardStrike;
+    }
+    const float expectedGuardDmg = std::max(1.f, summary.expectedDamage * 0.75f *
+        (intent.damageTakenMultiplier < 1.f ? intent.damageTakenMultiplier : 1.f));
+    const float estGuardHits = std::ceil(enemyHp / expectedGuardDmg);
+    const bool hasStrikeSurplus = static_cast<float>(strikes) >= estGuardHits + (run.room() == Room::Boss ? 2.f : 1.f);
+    if (hasStrikeSurplus && stdPrev.expectedCounter > guardPrev.expectedCounter &&
+        hp < 45.f * static_cast<float>(run.floorNumber()) + stdPrev.expectedCounter * 3.f) {
         return CombatAction::GuardStrike;
     }
 

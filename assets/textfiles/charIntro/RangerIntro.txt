@@ -1,4 +1,4 @@
-HALT — THE RANGER
+HALT: THE RANGER
 Weapon: Hunting Longbow
 
 BACKSTORY
@@ -9,14 +9,14 @@ As a young man, he enlisted in the kingdom's elite ranger corps, quickly disting
 When rumors of Princess Sophie's abduction reached the wilds, Halt felt an undeniable pull to return. Whether driven by the hope of redemption or the chance to clear his name, he steps into the depths armed with his trusty longbow, his keen wits, and a quiet resolve to see justice served.
 
 CLASS SPECIALTY & TACTICAL ABILITY
-• Steady Aim: Begins with +3 Accuracy (8 total) and gains 1.5x growth on Accuracy and Health rewards.
+• Steady Aim: Begins with +3 Accuracy (8 total); all heroes share flat 1.0x stat growth and 1.5x Health growth on all-stat rewards.
 • Primary Combat Stat: Accuracy governs both the Ranger's base attack damage and critical-hit frequency.
-• Precision Shot (Once per Battle): Fires a guaranteed critical strike dealing 2.5x Accuracy damage that pierces boss defensive wards — unmatched for finishing off wounded guardians.
+• Precision Shot (Once per Battle): Fires a guaranteed critical strike dealing 2.5x Accuracy damage that pierces boss defensive wards, unmatched for finishing off wounded guardians.
 
 HOW STATS WORK IN THE DUNGEON
-• Accuracy — Primary attack damage for the Ranger, and grants an Accuracy / 35 chance for 2x critical hits.
-• Health — Your life pool across all three floors. Reaching 0 in combat or riddles ends the descent.
-• Agility — Adds floor(Agility / 3) extra strikes per battle.
-• Wisdom — Adds floor(Wisdom / 2) bonus seconds to every timed riddle.
-• Observation — Above 30, automatically eliminates one false answer on every riddle.
-• Strength — Contributes to your overall journey score and serves as the Warrior's primary weapon stat.
+• Accuracy: Primary attack damage for the Ranger, and grants an Accuracy / 50 chance (max 95%) for 2x critical hits.
+• Health: Your life pool across all three floors. Reaching 0 in combat or riddles ends the descent.
+• Agility: Adds floor(Agility / 10) extra strikes per battle.
+• Wisdom: Adds floor(Wisdom / 2) bonus seconds to every timed riddle.
+• Observation: Above 30, automatically eliminates one false answer on every riddle.
+• Strength: Contributes to your overall journey score and serves as the Warrior's primary weapon stat.

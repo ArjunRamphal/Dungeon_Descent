@@ -138,7 +138,7 @@ int main(int argc, char** argv) {
         check(game.phase() == Phase::Loot, "Correct chest answer unlocks treasure");
         const auto beforeLoot = game.player().stats;
         game.advance();
-        check(std::abs(game.player().stats[Health] - beforeLoot[Health] - 3) < .001f, "Mage chest health multiplier");
+        check(std::abs(game.player().stats[Health] - beforeLoot[Health] - 2.f * 0.95f * 1.5f) < .001f, "Chest health growth multiplier");
         const auto afterLoot = game.player().stats;
         game.advance();
         check(game.player().stats == afterLoot, "Chest reward is claimed once");
@@ -194,8 +194,8 @@ int main(int argc, char** argv) {
                     }
                     check(std::filesystem::exists(assets / "music" / game.musicFile()), "Biome music exists");
                     check(std::filesystem::exists(assets / game.mapImage()), "Second-floor map exists");
-                    if (game.room() == Room::Boss) check(game.enemyMaxHealth() == 306, "Original floor 2 guardian health");
-                    else check(game.enemyMaxHealth() == 68, "Original floor 2 ordinary enemy health");
+                    if (game.room() == Room::Boss) check(game.enemyMaxHealth() == 190.f, "Easy floor 2 guardian health");
+                    else check(game.enemyMaxHealth() == 50.f, "Easy floor 2 ordinary enemy health");
                     if (game.roomNumber() < 9) questions.insert(game.riddle().question);
                     // Inspect actual riddle hints before resolving this room.
                     const int room = game.roomNumber();
@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
                     check(std::filesystem::exists(assets / game.image()), "Floor 3 artwork exists: " + game.image());
                     check(!DungeonRun::readText(assets / game.storyFile()).empty(), "Floor 3 story exists");
                     check(std::filesystem::exists(assets / "music" / game.musicFile()) && std::filesystem::exists(assets / game.mapImage()), "Lava map and music exist");
-                    check(game.enemyMaxHealth() == (game.room() == Room::Boss ? 567.f : 126.f), "Original third-floor enemy health");
+                    check(game.enemyMaxHealth() == (game.room() == Room::Boss ? 750.f : (game.roomNumber() <= 3 ? 195.f : 270.f)), "Easy third-floor enemy health");
                     if (game.room() == Room::Battle) {
                         const auto story = DungeonRun::readText(assets / game.storyFile());
                         check(story.find(game.roomNumber() == 5 ? "knight" : "dragon") != std::string::npos, "Lava enemy artwork matches its story");
@@ -262,9 +262,9 @@ int main(int argc, char** argv) {
                         check(game.timeLimit() == 10 + std::floor(game.player().stats[Wisdom] / 2), "Floor 3 uses the hard timer base");
                         const float health = game.player().stats[Health];
                         const int nextStreak = game.player().riddleStreak + 1;
-                        const float streakMult = nextStreak >= 5 ? 1.30f : (nextStreak >= 3 ? 1.15f : 1.f);
+                        const float streakMult = nextStreak >= 5 ? 1.05f : 1.f;
                         game.answer(game.riddle().correct);
-                        check(std::abs(game.player().stats[Health] - health - 2.25f * 1.5f * streakMult) < .001f, "Hard-riddle rewards use floor, class and streak scaling");
+                        check(std::abs(game.player().stats[Health] - health - 2.25f * 0.95f * 1.5f * streakMult) < .001f, "Hard-riddle rewards use floor, class and streak scaling");
                     } else if (game.phase() == Phase::Room) {
                         std::size_t choice = game.room() == Room::Respite ? 1 : game.room() == Room::Shop ? 2 : 0;
                         if (game.room() == Room::Library && game.player().hero == Hero::Mage) choice = 2;
@@ -272,7 +272,7 @@ int main(int argc, char** argv) {
                         game.choose(game.displayChoiceFor(choice));
                     } else if (game.phase() == Phase::Combat) {
                         const float health = game.player().stats[Health];
-                        const float baseRetaliation = (game.room() == Room::Boss ? 15.f : (game.roomNumber() == 5 ? 12.f : 9.f)) * game.bossIntent().counterMultiplier;
+                        const float baseRetaliation = (game.room() == Room::Boss ? 6.5f : (game.roomNumber() <= 3 ? 4.5f : 5.f)) * game.bossIntent().counterMultiplier;
                         game.attack();
                         if (game.phase() == Phase::Combat)
                             check(std::abs(health - game.player().stats[Health] - baseRetaliation) < .001f,
@@ -313,7 +313,7 @@ int main(int argc, char** argv) {
         const auto beforeVision = game.player();
         game.advance();
         check(game.player().reputation == beforeVision.reputation + 1 &&
-              std::abs(game.player().stats[Health] - beforeVision.stats[Health] - 6.f) < .001f &&
+              std::abs(game.player().stats[Health] - beforeVision.stats[Health] - 4.f * 0.95f * 1.5f) < .001f &&
               game.message().find("Sophie") != std::string::npos, "Vision chest applies scaled reward and original revelation");
         const auto visionStats = game.player().stats;
         game.choose(0); game.answer(0); game.advance();
@@ -365,7 +365,7 @@ int main(int argc, char** argv) {
             const auto before = game.player();
             const bool opening = game.roomNumber() <= 3;
             game.advance();
-            check(std::abs(game.player().stats[Health] - before.stats[Health] - 9.f) < .001f &&
+            check(std::abs(game.player().stats[Health] - before.stats[Health] - 6.f * 0.95f * 1.5f) < .001f &&
                   game.player().reputation == before.reputation + (opening ? 1 : 0), "Both lava chests give scaled loot; only the opening orb gives reputation");
             if (opening) check(game.message().find("Malvel") != std::string::npos, "Orb reveals Malvel's presence");
             const auto claimed = game.player();
@@ -380,7 +380,7 @@ int main(int argc, char** argv) {
             shop.choose(displayed);
             if (choice == 0) check(std::abs(shop.player().stats[Health] - before.stats[Health] - 5.f) < .001f, "Emberheart retains its fixed individual reward");
             if (choice == 1) check(std::abs(shop.player().stats[Strength] - before.stats[Strength] - 2.f) < .001f, "Corebound retains its fixed individual reward");
-            if (choice == 2) check(std::abs(shop.player().stats[Health] - before.stats[Health] - 9.f) < .001f, "Inferno grants scaled all-stat rewards");
+            if (choice == 2) check(std::abs(shop.player().stats[Health] - before.stats[Health] - 6.f * 0.95f * 1.5f) < .001f, "Inferno grants scaled all-stat rewards");
         }
         playRoom(game);
         for (std::size_t choice = 0; choice < 2; ++choice) {
@@ -389,7 +389,7 @@ int main(int argc, char** argv) {
             encounter.choose(choice);
             check(encounter.player().reputation == before.reputation + (choice == 0 ? 1 : 0), "Threatening minions is the reputation choice");
             if (choice == 0) check(encounter.message().find(DungeonRun::readText(assets / "textfiles/biomes/lava/encounter/lavaminionfree.txt")) != std::string::npos, "Threatened minions reveal their original story");
-            else check(std::abs(encounter.player().stats[Health] - before.stats[Health] - 9.f) < .001f, "Killing minions awards scaled stats");
+            else check(std::abs(encounter.player().stats[Health] - before.stats[Health] - 6.f * 0.95f * 1.5f) < .001f, "Killing minions awards scaled stats");
         }
 
         // All three endings are reachable through real runs, without test-only
@@ -517,20 +517,20 @@ int main(int argc, char** argv) {
             }
         }
 
-        // Feature #6: Balanced Mage growth matches Warrior/Ranger/Rogue (1.5x Health and 1.5x Wisdom only).
+        // Feature #6: Balanced class growth (flat 1.0x primary/non-health stats, uniform 1.5x Health on all-stat rewards).
         {
             game.start(Hero::Mage, Biome::Ice, 5);
             while (game.room() != Room::Library) playRoom(game);
             const auto beforeStrBook = game.player().stats;
             game.choose(game.displayChoiceFor(0));
             check(std::abs(game.player().stats[Strength] - beforeStrBook[Strength] - 2.f) < .001f,
-                  "Mage does not get 1.5x on off-class Strength book");
+                  "Mage does not get extra multiplier on off-class Strength book");
             game.start(Hero::Mage, Biome::Ice, 5);
             while (game.room() != Room::Library) playRoom(game);
             const auto beforeWisBook = game.player().stats;
             game.choose(game.displayChoiceFor(2));
-            check(std::abs(game.player().stats[Wisdom] - beforeWisBook[Wisdom] - 3.f) < .001f,
-                  "Mage retains 1.5x bonus on primary stat Wisdom");
+            check(std::abs(game.player().stats[Wisdom] - beforeWisBook[Wisdom] - 2.f) < .001f,
+                  "Mage uses flat 1.0x growth on primary stat Wisdom");
         }
 
         // Feature #8, #2, #10: Tactical combat choices, CombatMathSummary, Stat Tooltips, and Stat Deltas.
@@ -540,8 +540,8 @@ int main(int argc, char** argv) {
                 check(!tooltips[s].empty() && tooltips[s] == DungeonRun::statTooltip(static_cast<Stat>(s)),
                       "Each stat provides a non-empty descriptive tooltip");
             }
-            check(DungeonRun::statTooltip(Accuracy).find("35") != std::string::npos, "Accuracy tooltip documents crit denominator");
-            check(DungeonRun::statTooltip(Agility).find("3") != std::string::npos, "Agility tooltip documents strike scaling");
+            check(DungeonRun::statTooltip(Accuracy).find("50") != std::string::npos, "Accuracy tooltip documents crit denominator");
+            check(DungeonRun::statTooltip(Agility).find("10") != std::string::npos, "Agility tooltip documents strike scaling");
             check(DungeonRun::statTooltip(Wisdom).find("2") != std::string::npos, "Wisdom tooltip documents timer scaling");
 
             for (int h = 0; h < 4; ++h) {
@@ -613,16 +613,16 @@ int main(int argc, char** argv) {
             game.start(Hero::Warrior, Biome::Ice, 12, Difficulty::Easy);
             while (game.room() != Room::Library) playRoom(game);
             game.choose(game.displayChoiceFor(0));
-            check(game.phase() == Phase::Outcome && std::abs(game.lastStatDeltas()[Strength] - 3.f) < .001f &&
+            check(game.phase() == Phase::Outcome && std::abs(game.lastStatDeltas()[Strength] - 2.f) < .001f &&
                   game.lastStatDeltas()[Wisdom] == 0.f, "Outcome tracks exact per-stat deltas");
             game.advance();
             check(game.phase() == Phase::Riddle && game.lastStatDeltas()[Strength] == 0.f,
                   "Entering Riddle clears prior stat deltas");
             const int nextStreak = game.player().riddleStreak + 1;
-            const float streakMult = nextStreak >= 5 ? 1.30f : (nextStreak >= 3 ? 1.15f : 1.f);
+            const float streakMult = nextStreak >= 5 ? 1.05f : 1.f;
             game.answer(game.riddle().correct);
-            check(game.phase() == Phase::RiddleOutcome && std::abs(game.lastStatDeltas()[Health] - 0.75f * 1.5f * streakMult) < .001f &&
-                  std::abs(game.lastStatDeltas()[Strength] - 0.75f * 1.5f * streakMult) < .001f,
+            check(game.phase() == Phase::RiddleOutcome && std::abs(game.lastStatDeltas()[Health] - 0.75f * 0.95f * 1.5f * streakMult) < .001f &&
+                  std::abs(game.lastStatDeltas()[Strength] - 0.75f * 0.95f * streakMult) < .001f,
                   "RiddleOutcome tracks positive stat deltas");
             game.advance();
             check(game.phase() == Phase::Room && game.lastStatDeltas()[Health] == 0.f, "Advancing to next room clears deltas");
@@ -672,9 +672,9 @@ int main(int argc, char** argv) {
                     } else {
                         game.answer(game.riddle().correct);
                         const int s = game.player().riddleStreak;
-                        const float mult = s >= 5 ? 1.30f : (s >= 3 ? 1.15f : 1.f);
-                        check(std::abs(game.player().stats[Health] - before - 0.75f * 1.5f * mult) < .001f,
-                              "Riddle streak applies exact +15% (3-4) and +30% (5+) stat bonus");
+                        const float mult = s >= 5 ? 1.05f : 1.f;
+                        check(std::abs(game.player().stats[Health] - before - 0.75f * 0.95f * 1.5f * mult) < .001f,
+                              "Riddle streak applies exact +5% (5+) stat bonus");
                     }
                     ++streakChecked;
                 } else if (game.phase() == Phase::Room) {
@@ -753,10 +753,11 @@ int main(int argc, char** argv) {
                     if (r.phase() == Phase::Complete) {
                         r.descend(r.floorNumber() == 1 ? secondBio : Biome::Lava);
                     } else if (r.phase() == Phase::Room) {
-                        if (r.room() == Room::Battle) r.choose(1);
+                        if (r.room() == Room::Battle) r.choose(0);
                         else if (r.room() == Room::Respite) r.choose(1);
                         else if (r.room() == Room::Shop) r.choose(r.displayChoiceFor(r.floorNumber() == 3 ? 2 : 1));
                         else if (r.room() == Room::Library) r.choose(r.displayChoiceFor(0));
+                        else if (r.room() == Room::Encounter) r.choose(1);
                         else r.choose(0);
                     } else if (r.phase() == Phase::Combat) {
                         const auto intent = r.bossIntent();
@@ -773,7 +774,7 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("Failed to reach monster battle for trait verification");
             };
 
-            // 1. Glacier Troll — Runic Frost Club
+            // 1. Glacier Troll: Runic Frost Club
             {
                 auto r = reachBattle(Biome::Ice, Biome::Desert, 1, false, Difficulty::Impossible);
                 check(r.enemyName() == "Glacier Troll" && r.enemyTraitName() == "Runic Frost Club", "Glacier Troll name and trait");
@@ -783,7 +784,7 @@ int main(int argc, char** argv) {
                 check(r.bossTurn() == 2 && r.bossIntent().telegraphed && std::abs(r.bossIntent().counterMultiplier - 1.5f) < .001f,
                       "Glacier Troll even turns trigger 1.5x Runic Frost Club");
             }
-            // 2. Ice Golem — Glacial Shell
+            // 2. Ice Golem: Glacial Shell
             {
                 auto r = reachBattle(Biome::Ice, Biome::Desert, 1, true, Difficulty::Impossible);
                 check(r.enemyName() == "Ice Golem" && r.enemyTraitName() == "Glacial Shell", "Ice Golem name and trait");
@@ -794,7 +795,7 @@ int main(int argc, char** argv) {
                 check(r.enemyShellBroken() && r.lastCombatExchange().shellShattered && r.bossIntent().damageTakenMultiplier == 1.f,
                       "Heavy Strike shatters Glacial Shell permanently");
             }
-            // 3. Jungle Troll — Moss Regeneration
+            // 3. Jungle Troll: Moss Regeneration
             {
                 auto r = reachBattle(Biome::Jungle, Biome::Desert, 1, false, Difficulty::Impossible);
                 check(r.enemyName() == "Jungle Troll" && r.enemyTraitName() == "Moss Regeneration", "Jungle Troll name and trait");
@@ -803,7 +804,7 @@ int main(int argc, char** argv) {
                 r.attack(CombatAction::GuardStrike);
                 check(r.lastCombatExchange().enemyHealed > 0.f, "Jungle Troll heals after surviving exchange");
             }
-            // 4. Jungle Golem — Tangled Vines
+            // 4. Jungle Golem: Tangled Vines
             {
                 auto r = reachBattle(Biome::Jungle, Biome::Desert, 1, true, Difficulty::Impossible);
                 check(r.enemyName() == "Jungle Golem" && r.enemyTraitName() == "Tangled Vines", "Jungle Golem name and trait");
@@ -816,7 +817,7 @@ int main(int argc, char** argv) {
                 check(r.lastCombatExchange().strikesDrained == 1 && r.strikesLeft() == beforeStrikes - 2,
                       "Unguarded strike against Tangled Vines drains 1 extra strike");
             }
-            // 5. The Sandwyrm — Sandstone Ambush & Armored Scales
+            // 5. The Sandwyrm: Sandstone Ambush & Armored Scales
             {
                 auto r = reachBattle(Biome::Ice, Biome::Desert, 2, false, Difficulty::Hard);
                 check(r.enemyName() == "The Sandwyrm" && r.enemyTraitName() == "Sandstone Ambush", "Sandwyrm name and trait");
@@ -829,7 +830,7 @@ int main(int argc, char** argv) {
                       std::abs(r.bossIntent().damageTakenMultiplier - 0.75f) < .001f,
                       "Sandwyrm turn 2 keeps 25% Armored Scales without ambush");
             }
-            // 6. Giant Scorpion — Venomous Stinger
+            // 6. Giant Scorpion: Venomous Stinger
             {
                 auto r = reachBattle(Biome::Ice, Biome::Desert, 2, true, Difficulty::Hard);
                 check(r.enemyName() == "Giant Scorpion" && r.enemyTraitName() == "Venomous Stinger", "Giant Scorpion name and trait");
@@ -852,7 +853,7 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            // 7. Restless Zombie — Undying Resilience
+            // 7. Restless Zombie: Undying Resilience
             {
                 auto r = reachBattle(Biome::Ice, Biome::Ghost, 2, false, Difficulty::Hard);
                 check(r.enemyName() == "Restless Zombie" && r.enemyTraitName() == "Undying Resilience", "Restless Zombie name and trait");
@@ -861,7 +862,7 @@ int main(int argc, char** argv) {
                 check(r.previewCombatAction(CombatAction::HeavyStrike).effect.find("Undying") != std::string::npos,
                       "Heavy Strike preview notes Undying bypass");
             }
-            // 8. The Werewolf — Blood Frenzy
+            // 8. The Werewolf: Blood Frenzy
             {
                 auto r = reachBattle(Biome::Ice, Biome::Ghost, 2, true, Difficulty::Hard);
                 check(r.enemyName() == "The Werewolf" && r.enemyTraitName() == "Blood Frenzy", "Werewolf name and trait");
@@ -878,7 +879,7 @@ int main(int argc, char** argv) {
                           "Werewolf below 50% HP activates Blood Frenzy (1.45x counter + 100% lifesteal)");
                 }
             }
-            // 9. Lava Mini Dragon — Searing Scales
+            // 9. Lava Mini Dragon: Searing Scales
             {
                 auto r = reachBattle(Biome::Ice, Biome::Ghost, 3, false, Difficulty::Hard);
                 check(r.enemyName() == "Lava Mini Dragon" && r.enemyTraitName() == "Searing Scales", "Lava Mini Dragon name and trait");
@@ -889,7 +890,7 @@ int main(int argc, char** argv) {
                 check(std::abs(prevHeavy.expectedCounter - r.enemyDamage() * 1.25f * 1.30f) < .001f,
                       "Lava Mini Dragon Heavy Strike preview includes Searing Scales backlash");
             }
-            // 10. The Lava Knight — Volcanic Stance
+            // 10. The Lava Knight: Volcanic Stance
             {
                 auto r = reachBattle(Biome::Ice, Biome::Ghost, 3, true, Difficulty::Hard);
                 check(r.enemyName() == "The Lava Knight" && r.enemyTraitName() == "Volcanic Stance", "Lava Knight name and trait");
