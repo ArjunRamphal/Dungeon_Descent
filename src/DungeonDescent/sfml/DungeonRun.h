@@ -20,6 +20,46 @@ enum Stat { Strength, Wisdom, Observation, Agility, Health, Accuracy };
 
 enum class CombatAction { StandardStrike, HeavyStrike, GuardStrike, ClassAbility };
 
+struct EnemyProfile {
+    float health = 0.f;
+    float damage = 0.f;
+};
+
+struct BalanceConfig {
+    // [difficulty][floor][encounter: 0=opening, 1=later, 2=guardian]
+    std::array<std::array<std::array<EnemyProfile, 3>, 3>, 4> enemies{{
+        {{{{{32.f, 3.f}, {32.f, 4.f}, {144.f, 5.f}}},
+          {{{68.f, 6.f}, {68.f, 8.f}, {306.f, 10.f}}},
+          {{{126.f, 9.f}, {126.f, 12.f}, {567.f, 15.f}}}}},
+        {{{{{36.f, 3.f}, {48.f, 4.25f}, {190.f, 5.25f}}},
+          {{{100.f, 6.25f}, {145.f, 8.25f}, {480.f, 10.5f}}},
+          {{{220.f, 9.25f}, {300.f, 12.25f}, {1000.f, 15.5f}}}}},
+        {{{{{48.f, 3.f}, {60.f, 4.5f}, {230.f, 5.25f}}},
+          {{{125.f, 6.5f}, {175.f, 8.5f}, {550.f, 10.5f}}},
+          {{{280.f, 9.5f}, {350.f, 12.5f}, {1200.f, 15.75f}}}}},
+        {{{{{56.f, 3.f}, {70.f, 4.75f}, {450.f, 5.5f}}},
+          {{{145.f, 6.75f}, {210.f, 8.75f}, {620.f, 10.75f}}},
+          {{{330.f, 9.75f}, {420.f, 12.75f}, {1450.f, 16.f}}}}}
+    }};
+    // Per-hero growth multipliers: Warrior, Ranger, Mage, Rogue
+    std::array<float, 4> heroPrimaryGrowth{1.5f, 1.5f, 1.5f, 1.5f};
+    std::array<float, 4> heroHealthGrowth{1.5f, 1.5f, 1.5f, 1.5f};
+    // Per-hero starting stats: {Strength, Wisdom, Observation, Agility, Health, Accuracy}
+    std::array<std::array<float, 6>, 4> heroBaseStats{{
+        {7.f, 1.f, 0.f, 3.f, 35.f, 2.f},
+        {2.f, 2.f, 4.f, 2.f, 30.f, 8.f},
+        {1.f, 7.f, 3.f, 1.f, 40.f, 1.f},
+        {2.f, 0.f, 4.f, 8.f, 30.f, 5.f}
+    }};
+    float critAccuracyDivisor = 35.f;
+    float maxCritChance = 1.f;
+    float agilityStrikeDivisor = 3.f;
+    float allStatRewardScale = 1.f;
+    float singleStatRewardScale = 1.f;
+    float riddleStreak3Bonus = 1.15f;
+    float riddleStreak5Bonus = 1.30f;
+};
+
 struct Player {
     Hero hero = Hero::Warrior;
     std::array<float, 6> stats{};
@@ -123,6 +163,9 @@ struct CombatExchangeResult {
 class DungeonRun {
 public:
     explicit DungeonRun(const std::filesystem::path& assets);
+    void setBalanceConfig(const BalanceConfig& config);
+    const BalanceConfig& balanceConfig() const { return balance_; }
+    static BalanceConfig defaultBalanceConfig() { return BalanceConfig{}; }
     void start(Hero hero, Biome biome, std::uint32_t seed, Difficulty difficulty = Difficulty::Easy);
     bool descend(Biome biome);
     void choose(std::size_t choice);
@@ -190,6 +233,7 @@ public:
     void deserializeState(const std::string& serialized);
 
     static Player makePlayer(Hero hero);
+    static Player makePlayer(Hero hero, const BalanceConfig& config);
     static Ending resolveEnding(bool malvelDefeated, const Player& player);
     static std::string endingName(Ending ending);
     static std::string endingKey(Ending ending);
@@ -235,6 +279,7 @@ private:
     Stat primaryCombatStat() const;
     std::string biomeKey() const { return biomeKey(biome_); }
     std::filesystem::path assets_;
+    BalanceConfig balance_{};
     Player player_;
     Difficulty difficulty_ = Difficulty::Easy;
     Biome biome_ = Biome::Ice;

@@ -54,6 +54,27 @@ build/balance/dungeon_balance assets 1000 80 > build/balance/answers-80.csv
 
 For a Visual Studio CMake generator, the executable is `build/balance/Release/dungeon_balance.exe`. CSV rows include per-policy/class floor-clear rates, completion, all-nine victories, perfect endings, mean guardian attack counts and remaining Health. Guardian attack means include all attempts that reached that guardian, including losses.
 
+### Extended sweeps, overrides, and Google Colab optimization
+
+`dungeon_balance` also supports multi-threaded parameter sweeps without recompiling, plus intent-aware `smart` and `casual` policies and per-encounter death telemetry:
+
+```sh
+# Print the active C++ BalanceConfig as JSON
+build/balance/dungeon_balance --dump-config > balance.json
+
+# Run a multi-threaded sweep across policies and riddle accuracies with JSON telemetry
+build/balance/dungeon_balance --assets assets --seeds 500 --accuracies 60,80,100 \
+  --policies casual,power,tactical,smart --format json --config balance.json
+
+# Test single-parameter overrides inline (enemy HP/damage, growth multipliers, scaling divisors)
+build/balance/dungeon_balance --assets assets --difficulties impossible --policies smart \
+  --seeds 250 --extended --override hero_primary_growth=1.0,1.0,1.0,1.0 \
+  --override enemy.3.2.2.hp=3200 --override enemy.3.2.2.dmg=28
+```
+
+For large 250,000 to 500,000+ run parameter sweeps and automated Optuna tuning against target win-rate curves, open [tools/balance_sweep.ipynb](../tools/balance_sweep.ipynb) in Google Colab (or locally in Jupyter). Once pushed to `main`, it can be launched directly via:
+`https://colab.research.google.com/github/ArjunRamphal/Dungeon_Descent/blob/main/tools/balance_sweep.ipynb`
+
 ## Regression checks
 
 `combat_difficulty_tests` plays 16,384 additional seeded full-battle attempts. It checks actual retaliation, killing blows, increasing profiles, floor carryover, locked difficulty, unchanged starting stats and non-combat rewards/timers, valid terminal states and genuine victories. The existing 800 first-floor and 1,600 three-floor regression runs continue to use Easy, as do the four-ending checks.

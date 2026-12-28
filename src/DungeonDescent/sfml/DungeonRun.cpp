@@ -14,16 +14,6 @@
 
 namespace dungeon {
 namespace {
-struct EnemyStats { float health, damage; };
-// Difficulty, floor, then opening battle / later battle / guardian.
-// Easy is the original game. Each encounter has its own health/damage budget;
-// opening damage stays low while guardians test both health and strike limits.
-constexpr EnemyStats EnemyBalance[4][3][3] = {
-    {{{32, 3}, {32, 4}, {144, 5}}, {{68, 6}, {68, 8}, {306, 10}}, {{126, 9}, {126, 12}, {567, 15}}},
-    {{{36, 3}, {48, 4.25f}, {190, 5.25f}}, {{100, 6.25f}, {145, 8.25f}, {480, 10.5f}}, {{220, 9.25f}, {300, 12.25f}, {1000, 15.5f}}},
-    {{{48, 3}, {60, 4.5f}, {230, 5.25f}}, {{125, 6.5f}, {175, 8.5f}, {550, 10.5f}}, {{280, 9.5f}, {350, 12.5f}, {1200, 15.75f}}},
-    {{{56, 3}, {70, 4.75f}, {450, 5.5f}}, {{145, 6.75f}, {210, 8.75f}, {620, 10.75f}}, {{330, 9.75f}, {420, 12.75f}, {1450, 16}}}
-};
 std::string number(float value) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(2) << value;
@@ -118,16 +108,19 @@ DungeonRun::DungeonRun(const std::filesystem::path& assets) : assets_(assets) {
     riddles_ = sourceRiddles_[0];
 }
 
-Player DungeonRun::makePlayer(Hero hero) {
+void DungeonRun::setBalanceConfig(const BalanceConfig& config) {
+    balance_ = config;
+}
+
+Player DungeonRun::makePlayer(Hero hero, const BalanceConfig& config) {
     Player p;
     p.hero = hero;
-    switch (hero) {
-    case Hero::Warrior: p.stats = {7, 1, 0, 3, 35, 2}; break;
-    case Hero::Ranger: p.stats = {2, 2, 4, 2, 30, 8}; break;
-    case Hero::Mage: p.stats = {1, 7, 3, 1, 40, 1}; break;
-    case Hero::Rogue: p.stats = {2, 0, 4, 8, 30, 5}; break;
-    }
+    p.stats = config.heroBaseStats.at(static_cast<std::size_t>(hero));
     return p; // Includes the original automatic +3 class ability, applied once.
+}
+
+Player DungeonRun::makePlayer(Hero hero) {
+    return makePlayer(hero, defaultBalanceConfig());
 }
 
 void DungeonRun::start(Hero hero, Biome biome, std::uint32_t seed, Difficulty difficulty) {
@@ -137,7 +130,7 @@ void DungeonRun::start(Hero hero, Biome biome, std::uint32_t seed, Difficulty di
         throw std::invalid_argument("Unknown combat difficulty.");
     seed_ = seed;
     rng_.seed(seed);
-    player_ = makePlayer(hero);
+    player_ = makePlayer(hero, balance_);
     difficulty_ = difficulty;
     firstBiome_ = biome_ = biome;
     secondBiome_.reset();
@@ -217,26 +210,22 @@ void DungeonRun::recordStatDeltas(const std::array<float, 6>& beforeStats, int b
 }
 
 void DungeonRun::addStat(Stat stat, float amount) {
-    const auto hero = player_.hero;
-    const bool bonus =
-        (hero == Hero::Warrior && stat == Strength) ||
-        (hero == Hero::Ranger && stat == Accuracy) ||
-        (hero == Hero::Mage && stat == Wisdom) ||
-        (hero == Hero::Rogue && stat == Agility);
-    player_.stats[stat] += amount * (bonus ? 1.5f : 1.f);
+    const auto idx = static_cast<std::size_t>(player_.hero);
+    const float mult = (stat == primaryCombatStat()) ? balance_.heroPrimaryGrowth[idx] : 1.f;
+    player_.stats[stat] += amount * balance_.singleStatRewardScale * mult;
 }
 
 void DungeonRun::addAll(float amount) {
+    const auto idx = static_cast<std::size_t>(player_.hero);
+    const Stat primary = primaryCombatStat();
     for (std::size_t s = 0; s < player_.stats.size(); ++s) {
         float multiplier = 1.f;
-        if (s == Health ||
-            (player_.hero == Hero::Warrior && s == Strength) ||
-            (player_.hero == Hero::Ranger && s == Accuracy) ||
-            (player_.hero == Hero::Mage && s == Wisdom) ||
-            (player_.hero == Hero::Rogue && s == Agility)) {
-            multiplier = 1.5f;
+        if (s == Health) {
+            multiplier = balance_.heroHealthGrowth[idx];
+        } else if (static_cast<Stat>(s) == primary) {
+            multiplier = balance_.heroPrimaryGrowth[idx];
         }
-        player_.stats[s] += amount * floorNumber_ * multiplier;
+        player_.stats[s] += amount * static_cast<float>(floorNumber_) * balance_.allStatRewardScale * multiplier;
     }
 }
 
@@ -633,7 +622,8 @@ CombatMathSummary DungeonRun::combatSummary() const {
     CombatMathSummary summary;
     const Stat primary = primaryCombatStat();
     const float base = std::max(1.f, player_.stats[primary]);
-    const float critChance = std::clamp(player_.stats[Accuracy] / 35.f, 0.f, 1.f);
+    const float critDivisor = std::max(1.f, balance_.critAccuracyDivisor);
+    const float critChance = std::clamp(player_.stats[Accuracy] / critDivisor, 0.f, std::clamp(balance_.maxCritChance, 0.f, 1.f));
     summary.baseDamage = base;
     summary.heavyDamage = base * 1.85f;
     summary.guardDamage = std::max(1.f, base * 0.75f);
@@ -647,7 +637,8 @@ CombatMathSummary DungeonRun::combatSummary() const {
     summary.critMultiplier = 2.f;
     summary.critDamage = base * 2.f;
     summary.expectedDamage = base * (1.f + critChance);
-    const int agilityBonus = static_cast<int>(std::max(0.f, player_.stats[Agility]) / 3.f);
+    const float strikeDivisor = std::max(0.5f, balance_.agilityStrikeDivisor);
+    const int agilityBonus = static_cast<int>(std::max(0.f, player_.stats[Agility]) / strikeDivisor);
     summary.minStrikes = 3 + agilityBonus;
     summary.maxStrikes = 5 + agilityBonus;
     summary.expectedStrikes = 4.f + static_cast<float>(agilityBonus);
@@ -831,7 +822,8 @@ void DungeonRun::choose(std::size_t choice) {
         }
         ++player_.battlesFought;
         enemyHealth_ = enemyMaxHealth();
-        strikesLeft_ = std::uniform_int_distribution<int>(3, 5)(rng_) + static_cast<int>(player_.stats[Agility] / 3);
+        const float strikeDivisor = std::max(0.5f, balance_.agilityStrikeDivisor);
+        strikesLeft_ = std::uniform_int_distribution<int>(3, 5)(rng_) + static_cast<int>(std::max(0.f, player_.stats[Agility]) / strikeDivisor);
         bossTurn_ = 1;
         enemyShellBroken_ = false;
         enemyUndyingUsed_ = false;
@@ -873,7 +865,8 @@ void DungeonRun::resolveRiddle(bool correct, bool timeout) {
         ++player_.riddlesCorrect;
         ++player_.riddleStreak;
         player_.bestRiddleStreak = std::max(player_.bestRiddleStreak, player_.riddleStreak);
-        const float streakMult = player_.riddleStreak >= 5 ? 1.30f : (player_.riddleStreak >= 3 ? 1.15f : 1.f);
+        const float streakMult = player_.riddleStreak >= 5 ? balance_.riddleStreak5Bonus
+                                 : (player_.riddleStreak >= 3 ? balance_.riddleStreak3Bonus : 1.f);
         addAll(.75f * streakMult);
         chestUnlocked_ = room() == Room::Chest;
         message_ = "Correct. All stats increase by " + number(.75f * streakMult * floorNumber_) + ", with your class bonuses.";
@@ -926,6 +919,14 @@ void DungeonRun::attack(CombatAction action) {
     }
 
     const float base = std::max(1.f, player_.stats[primaryCombatStat()]);
+    const auto rollCritical = [&]() -> bool {
+        if (balance_.critAccuracyDivisor == 35.f && balance_.maxCritChance >= 1.f) {
+            return std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+        }
+        const float critDivisor = std::max(1.f, balance_.critAccuracyDivisor);
+        const float prob = std::clamp(player_.stats[Accuracy] / critDivisor, 0.f, std::clamp(balance_.maxCritChance, 0.f, 1.f));
+        return std::uniform_real_distribution<float>(0.f, 1.f)(rng_) < prob;
+    };
     bool critical = false;
     float actionMultiplier = 1.f;
     float counterMultiplier = 1.f;
@@ -935,19 +936,19 @@ void DungeonRun::attack(CombatAction action) {
 
     switch (action) {
     case CombatAction::StandardStrike:
-        critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+        critical = rollCritical();
         actionMultiplier = critical ? 2.f : 1.f;
         prefix = critical ? "Critical hit! " : "You strike. ";
         break;
     case CombatAction::HeavyStrike:
-        critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+        critical = rollCritical();
         actionMultiplier = 1.85f * (critical ? 2.f : 1.f);
         counterMultiplier = 1.25f * (intent.heavyBacklash ? intent.heavyCounterBonus : 1.f);
         piercesWard = true;
         prefix = critical ? "Devastating critical Heavy Strike! " : "Heavy Strike! ";
         break;
     case CombatAction::GuardStrike:
-        critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+        critical = rollCritical();
         actionMultiplier = 0.75f * (critical ? 2.f : 1.f);
         counterMultiplier = 0.25f;
         bypassesThorns = true;
@@ -959,7 +960,7 @@ void DungeonRun::attack(CombatAction action) {
         switch (player_.hero) {
         case Hero::Warrior:
             // Shield Bash: solid blow + blocks enemy counterattack this exchange.
-            critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+            critical = rollCritical();
             actionMultiplier = 1.35f * (critical ? 2.f : 1.f);
             counterMultiplier = 0.f;
             prefix = critical ? "Critical Shield Bash! Enemy staggered. " : "Shield Bash! Enemy staggered. ";
@@ -973,7 +974,7 @@ void DungeonRun::attack(CombatAction action) {
             break;
         case Hero::Mage:
             // Arcane Surge: burst arcane strike + restores 3 + floor HP.
-            critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+            critical = rollCritical();
             actionMultiplier = 1.5f * (critical ? 2.f : 1.f);
             counterMultiplier = 1.f;
             player_.stats[Health] += 3.f + static_cast<float>(floorNumber_);
@@ -981,7 +982,7 @@ void DungeonRun::attack(CombatAction action) {
             break;
         case Hero::Rogue:
             // Shadow Step: swift strike that refunds its strike and evades retaliation.
-            critical = std::uniform_int_distribution<int>(0, 34)(rng_) < player_.stats[Accuracy];
+            critical = rollCritical();
             actionMultiplier = 1.15f * (critical ? 2.f : 1.f);
             counterMultiplier = 0.f;
             ++strikesLeft_;
@@ -1246,11 +1247,11 @@ std::string DungeonRun::endingName() const { return endingName(ending_); }
 
 float DungeonRun::enemyMaxHealth() const {
     const int encounter = room() == Room::Boss ? 2 : roomNumber() <= 3 ? 0 : 1;
-    return EnemyBalance[static_cast<int>(difficulty_)][floorNumber_ - 1][encounter].health;
+    return balance_.enemies[static_cast<std::size_t>(difficulty_)][static_cast<std::size_t>(floorNumber_ - 1)][static_cast<std::size_t>(encounter)].health;
 }
 float DungeonRun::enemyDamage() const {
     const int encounter = room() == Room::Boss ? 2 : roomNumber() <= 3 ? 0 : 1;
-    return EnemyBalance[static_cast<int>(difficulty_)][floorNumber_ - 1][encounter].damage;
+    return balance_.enemies[static_cast<std::size_t>(difficulty_)][static_cast<std::size_t>(floorNumber_ - 1)][static_cast<std::size_t>(encounter)].damage;
 }
 std::string DungeonRun::difficultyName(Difficulty difficulty) {
     return std::array<std::string, 4>{"Easy", "Medium", "Hard", "Impossible"}.at(static_cast<std::size_t>(difficulty));
