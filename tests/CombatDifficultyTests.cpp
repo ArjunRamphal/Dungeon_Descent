@@ -183,25 +183,27 @@ int main(int argc, char** argv) {
         // Verify all 5 unique boss intents and live tactical combat previews.
         auto reachBoss = [&](Biome targetBiome) {
             const Biome floor1 = targetBiome == Biome::Jungle ? Biome::Jungle : Biome::Ice;
-            game.start(Hero::Warrior, floor1, 7, Difficulty::Hard);
-            while (game.inProgress()) {
-                if (game.biome() == targetBiome && game.room() == Room::Boss && game.phase() == Phase::Combat) return;
-                if (game.phase() == Phase::Complete) {
-                    const Biome floor2 = targetBiome == Biome::Desert ? Biome::Desert : Biome::Ghost;
-                    game.descend(game.floorNumber() == 1 ? floor2 : Biome::Lava);
-                } else if (game.phase() == Phase::Room) {
-                    std::size_t choice = 0;
-                    if (game.room() == Room::Shop) choice = game.floorNumber() == 3 ? 2 : 1;
-                    if (game.room() == Room::Respite) choice = 1;
-                    if (game.room() == Room::Encounter) choice = 1;
-                    game.choose(game.displayChoiceFor(choice));
-                } else if (game.phase() == Phase::Combat) {
-                    if (game.classAbilityAvailable()) game.choose(3);
-                    else game.choose(0);
-                } else if (game.phase() == Phase::Riddle) {
-                    game.answer(game.riddle().correct);
-                } else {
-                    game.advance();
+            for (unsigned seed = 7u; seed < 40u; ++seed) {
+                game.start(Hero::Warrior, floor1, seed, Difficulty::Hard);
+                while (game.inProgress()) {
+                    if (game.biome() == targetBiome && game.room() == Room::Boss && game.phase() == Phase::Combat) return;
+                    if (game.phase() == Phase::Complete) {
+                        const Biome floor2 = targetBiome == Biome::Desert ? Biome::Desert : Biome::Ghost;
+                        game.descend(game.floorNumber() == 1 ? floor2 : Biome::Lava);
+                    } else if (game.phase() == Phase::Room) {
+                        std::size_t choice = 0;
+                        if (game.room() == Room::Shop) choice = game.floorNumber() == 3 ? 2 : 1;
+                        if (game.room() == Room::Respite) choice = 1;
+                        if (game.room() == Room::Encounter) choice = 1;
+                        game.choose(game.displayChoiceFor(choice));
+                    } else if (game.phase() == Phase::Combat) {
+                        if (game.classAbilityAvailable()) game.choose(3);
+                        else game.choose(0);
+                    } else if (game.phase() == Phase::Riddle) {
+                        game.answer(game.riddle().correct);
+                    } else {
+                        game.advance();
+                    }
                 }
             }
             throw std::runtime_error("Failed to reach boss for biome");

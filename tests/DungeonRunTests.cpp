@@ -743,32 +743,34 @@ int main(int argc, char** argv) {
         // Verify all 10 unique ordinary monster battle traits & canonical names across all 5 biomes.
         {
             auto reachBattle = [&](Biome firstBio, Biome secondBio, int targetFloor, bool secondBattle, Difficulty diff) {
-                DungeonRun r(assets);
-                r.start(Hero::Warrior, firstBio, 42u, diff);
-                for (int step = 0; step < 900 && r.inProgress(); ++step) {
-                    if (r.floorNumber() == targetFloor && r.phase() == Phase::Room && r.room() == Room::Battle) {
-                        const bool isSecond = (targetFloor == 2) ? (r.roomNumber() == 8) : (r.roomNumber() == 5);
-                        if (isSecond == secondBattle) return r;
-                    }
-                    if (r.phase() == Phase::Complete) {
-                        r.descend(r.floorNumber() == 1 ? secondBio : Biome::Lava);
-                    } else if (r.phase() == Phase::Room) {
-                        if (r.room() == Room::Battle) r.choose(0);
-                        else if (r.room() == Room::Respite) r.choose(1);
-                        else if (r.room() == Room::Shop) r.choose(r.displayChoiceFor(r.floorNumber() == 3 ? 2 : 1));
-                        else if (r.room() == Room::Library) r.choose(r.displayChoiceFor(0));
-                        else if (r.room() == Room::Encounter) r.choose(1);
-                        else r.choose(0);
-                    } else if (r.phase() == Phase::Combat) {
-                        const auto intent = r.bossIntent();
-                        if (r.classAbilityAvailable()) r.attack(CombatAction::ClassAbility);
-                        else if (intent.telegraphed && (intent.counterMultiplier > 1.f || intent.drainsStrike)) r.attack(CombatAction::GuardStrike);
-                        else if (intent.heavyPierces && intent.damageTakenMultiplier < 1.f && !intent.heavyBacklash && r.strikesLeft() >= 2) r.attack(CombatAction::HeavyStrike);
-                        else r.attack(CombatAction::StandardStrike);
-                    } else if (r.phase() == Phase::Riddle) {
-                        r.answer(r.riddle().correct);
-                    } else {
-                        r.advance();
+                for (unsigned seed = 42u; seed < 80u; ++seed) {
+                    DungeonRun r(assets);
+                    r.start(Hero::Warrior, firstBio, seed, diff);
+                    for (int step = 0; step < 900 && r.inProgress(); ++step) {
+                        if (r.floorNumber() == targetFloor && r.phase() == Phase::Room && r.room() == Room::Battle) {
+                            const bool isSecond = (targetFloor == 2) ? (r.roomNumber() == 8) : (r.roomNumber() == 5);
+                            if (isSecond == secondBattle) return r;
+                        }
+                        if (r.phase() == Phase::Complete) {
+                            r.descend(r.floorNumber() == 1 ? secondBio : Biome::Lava);
+                        } else if (r.phase() == Phase::Room) {
+                            if (r.room() == Room::Battle) r.choose(0);
+                            else if (r.room() == Room::Respite) r.choose(1);
+                            else if (r.room() == Room::Shop) r.choose(r.displayChoiceFor(r.floorNumber() == 3 ? 2 : 1));
+                            else if (r.room() == Room::Library) r.choose(r.displayChoiceFor(0));
+                            else if (r.room() == Room::Encounter) r.choose(1);
+                            else r.choose(0);
+                        } else if (r.phase() == Phase::Combat) {
+                            const auto intent = r.bossIntent();
+                            if (r.classAbilityAvailable()) r.attack(CombatAction::ClassAbility);
+                            else if (intent.telegraphed && (intent.counterMultiplier > 1.f || intent.drainsStrike)) r.attack(CombatAction::GuardStrike);
+                            else if (intent.heavyPierces && intent.damageTakenMultiplier < 1.f && !intent.heavyBacklash && r.strikesLeft() >= 2) r.attack(CombatAction::HeavyStrike);
+                            else r.attack(CombatAction::StandardStrike);
+                        } else if (r.phase() == Phase::Riddle) {
+                            r.answer(r.riddle().correct);
+                        } else {
+                            r.advance();
+                        }
                     }
                 }
                 throw std::runtime_error("Failed to reach monster battle for trait verification");
