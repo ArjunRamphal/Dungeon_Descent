@@ -86,11 +86,17 @@ int main(int argc, char** argv) {
         check(argc == 2, "Pass the assets directory");
         const std::filesystem::path assets = argv[1];
         DungeonRun game(assets);
-        check(game.riddles().size() == 70, "Load all 70 Easy riddles");
+        check(game.riddles().size() == 350, "Load all 350 Easy riddles");
         int completed = 0;
         std::set<std::array<Room, 3>> permutations;
         for (int hero = 0; hero < 4; ++hero) for (int biome = 0; biome < 2; ++biome) for (unsigned seed = 0; seed < 100; ++seed) {
             game.start(static_cast<Hero>(hero), static_cast<Biome>(biome), seed);
+            for (const std::size_t idx : game.riddleOrder()) {
+                const auto& r = game.riddles()[idx];
+                check(r.question.empty() || r.question[0] != '[', "Floor 1 riddle route tag prefix is stripped");
+                check(!r.requiredBiome.has_value() || *r.requiredBiome == game.firstBiome(),
+                      "Floor 1 riddle pool excludes unchosen Floor 1 biome");
+            }
             permutations.insert({game.route()[0], game.route()[1], game.route()[2]});
             check(game.roomNumber() == 1 && game.player().riddlesAnswered == 0, "New run resets progress");
             std::set<std::string> questions;
@@ -172,7 +178,7 @@ int main(int argc, char** argv) {
                 check(game.player().stats == carried.stats && game.player().hero == carried.hero &&
                       game.player().reputation == carried.reputation && game.player().riddlesAnswered == 8 &&
                       game.player().battlesFought == carried.battlesFought, "Stats, health, class and counters carry unchanged");
-                check(game.riddles().size() == 75, "Load all 75 medium riddles");
+                check(game.riddles().size() == 350, "Load all 350 medium riddles");
                 for (const std::size_t idx : game.riddleOrder()) {
                     const auto& r = game.riddles()[idx];
                     check(r.question.empty() || r.question[0] != '[', "Riddle route tag prefix is stripped");
@@ -234,7 +240,7 @@ int main(int argc, char** argv) {
                       game.player().battlesWon == carriedToLava.battlesWon && game.player().battlesFought == carriedToLava.battlesFought &&
                       game.player().riddlesAnswered == 16 && game.player().hero == carriedToLava.hero,
                       "The final floor carries the exact existing player");
-                check(game.riddles().size() == 75 && game.floorNumber() == 3 && game.biome() == Biome::Lava, "Load all 75 hard riddles on floor 3");
+                check(game.riddles().size() == 350 && game.floorNumber() == 3 && game.biome() == Biome::Lava, "Load all 350 hard riddles on floor 3");
                 for (const std::size_t idx : game.riddleOrder()) {
                     const auto& r = game.riddles()[idx];
                     check(r.question.empty() || r.question[0] != '[', "Floor 3 riddle route tag prefix is stripped");
@@ -652,12 +658,12 @@ int main(int argc, char** argv) {
                   "Matching custom seed produces identical shuffle and riddles");
         }
 
-        // Riddle Streak Bonus (+15% at 3-4, +30% at 5+, reset on wrong answer) and sourceRiddles (220 total).
+        // Riddle Streak Bonus and sourceRiddles (1,050 total).
         {
-            check(game.sourceRiddles()[0].size() == 70 &&
-                  game.sourceRiddles()[1].size() == 75 &&
-                  game.sourceRiddles()[2].size() == 75,
-                  "sourceRiddles exposes all 220 riddles across Easy/Medium/Hard");
+            check(game.sourceRiddles()[0].size() == 350 &&
+                  game.sourceRiddles()[1].size() == 350 &&
+                  game.sourceRiddles()[2].size() == 350,
+                  "sourceRiddles exposes all 1,050 riddles across Easy/Medium/Hard");
 
             game.start(Hero::Warrior, Biome::Ice, 12, Difficulty::Easy);
             int streakChecked = 0;

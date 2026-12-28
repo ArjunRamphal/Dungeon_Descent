@@ -187,6 +187,7 @@ void GameApp::recordPrequelIfNeeded() {
 }
 
 void GameApp::startGauntlet() {
+    static constexpr std::size_t kGauntletPerTier = 30; // 90-riddle random draw (30 Easy, 30 Medium, 30 Hard)
     gauntlet_ = {};
     gauntlet_.active = true;
     gauntlet_.lives = 3;
@@ -194,6 +195,7 @@ void GameApp::startGauntlet() {
     for (int tier = 0; tier < 3; ++tier) {
         std::vector<Riddle> tierCopy = banks[static_cast<std::size_t>(tier)];
         std::shuffle(tierCopy.begin(), tierCopy.end(), gauntletRng_);
+        if (tierCopy.size() > kGauntletPerTier) tierCopy.resize(kGauntletPerTier);
         for (auto& r : tierCopy) {
             const std::string correct = r.answers[r.correct];
             std::shuffle(r.answers.begin(), r.answers.end(), gauntletRng_);

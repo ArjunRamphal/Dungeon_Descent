@@ -18,7 +18,7 @@ Defeating the second guardian opens **Enter Malvel's domain**. This leads direct
 
 The library's **The Princess Diary** gives Strength and reputation, alongside the original diary revelation. Its other books increase Agility, Wisdom or Observation. Solving and claiming the opening chest reveals the original glowing orb story and gives reputation. The fourth-room chest gives treasure without additional reputation. Both chests require their own correct riddle answer; loot and reputation can only be claimed once.
 
-Room illustrations, descriptions, diary/orb/minion stories, the third-floor map, lava music and the first three endings come from the original game. The fourth ending has a new story and the supplied princess-confrontation image. The existing 35 hard riddles are unchanged. Each floor selects eight questions without replacement and shuffles answer positions.
+Room illustrations, descriptions, diary/orb/minion stories, the third-floor map, lava music and the first three endings come from the original game. The fourth ending has a new story and the supplied princess-confrontation image. The Floor 3 bank contains 350 route-filtered hard riddles. Each floor selects eight questions without replacement and shuffles answer positions.
 
 ## Rules and rewards
 

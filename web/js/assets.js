@@ -1,4 +1,4 @@
-// Asset loader for textfiles and 220 original riddles (works in browser via single text-bundle.json or fetch, and in Node via injected reader).
+// Asset loader for textfiles and 1,050 route-filtered riddles (works in browser via single text-bundle.json or fetch, and in Node via injected reader).
 
 const STORY_FILES = [
   "textfiles/introduction/introduction.txt",

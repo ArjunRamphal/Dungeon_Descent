@@ -78,10 +78,10 @@ I reveal a betrayal, a pawn's tragic fate, in a web of deceit, where darkness aw
 Vision in the chest
 Butler's secret
 The warden's scroll
-I have keys, but open no locks; I have a space, but enter no rooms. You can enter, but can't go outside. What am I?
-A book
-A castle
-A chest
+I wear a spine yet hold no bone, have leaves that never feel the sun, and speak with dead men's tongues when opened in the candlelight. What am I?
+A grimoire
+A reliquary
+A sarcophagus
 I am born of fire, yet I fear water's touch. I am shaped by man, yet I serve his clutch. I defend the weak, yet I can slay the brave. What am I?
 A sword
 A goblet
@@ -298,3 +298,1103 @@ I have neither sword nor sorcery, yet I force every hero in the depths to pause,
 A riddle
 A parley
 A gauntlet
+[lava] Forged from obsidian and pulsing magma, which towering guardian speaks in a voice like shifting tectonic plates before his Floor 3 treasure chest?
+Vorthak, the Embermind
+Varkas, the Merchant
+Malvel, the Sorcerer
+[lava] Behind a jagged basalt counter in soot-streaked robes stands a dealer in volcanic rarities with molten-gold eyes. What is his name?
+Varkas
+Vorthak
+Khalil
+[lava] Which glowing crimson vial sold by Varkas seals a flame-walker's wounds with restorative volcanic heat?
+Emberheart Elixir
+Corebound Tincture
+Inferno Draught
+[lava] Which dense magma-coloured vial from Varkas's obsidian slab grants raw Strength drawn from the mountain's heart?
+Corebound Tincture
+Emberheart Elixir
+Inferno Draught
+[lava] Which revered flask from Varkas makes every stat burn brighter at once, though he warns fire leaves ashes when it dies?
+Inferno Draught
+Corebound Tincture
+Emberheart Elixir
+[lava] What small yet ferocious reptilian predator guards the opening molten grotto with lava-dripping claws and obsidian tail spines?
+The Lava Mini Dragon
+The Lava Knight
+A winged hound
+[lava] What combat trait on the Lava Mini Dragon punishes Heavy Strikes with thirty percent extra counterattack backlash?
+Searing Scales
+Volcanic Plate
+Molten Cleave
+[lava] Against the Lava Mini Dragon's Searing Scales, which combat action should you normally avoid unless delivering a killing blow?
+Heavy Strike
+Guard Strike
+Standard Strike
+[lava] Clad in cooled volcanic rock with a vortex of incandescent light where a face should be, what sentinel blocks room five?
+The Lava Knight
+The Obsidian Golem
+The Ember Warden
+[lava] On odd-numbered turns, which stance gives the Lava Knight thirty-five percent damage reduction against Standard and Guard hits?
+Volcanic Plate
+Molten Cleave
+Arcane Ward
+[lava] On even-numbered turns, which Lava Knight stance unleashes a 1.65x molten counterattack that rewards Guard Strike or negation?
+Molten Cleave
+Volcanic Plate
+Searing Scales
+[lava] During the Lava Knight battle, which attack pattern matches its alternating Volcanic Plate and Molten Cleave rhythm best?
+Heavy on odd turns, Guard on even
+Guard on odd turns, Heavy on even
+Only Standard Strikes every turn
+[lava] On turn one of Malvel's cycle, what intent warns you that his fifty-percent Arcane Ward will rise on the next turn?
+Molten Focus
+Obsidian Cataclysm
+Crimson Gaze
+[lava] On turn three of Malvel's battle cycle, what devastating 2.25x counterattack demands Guard Strike or counter-negation?
+Obsidian Cataclysm
+Arcane Ward
+Molten Focus
+[lava] Which three-turn rhythm governs Malvel's boss intents throughout the final confrontation in the volcanic arena?
+Focus, Arcane Ward, Obsidian Cataclysm
+Cataclysm, Focus, Arcane Ward
+Ward, Ward, Blood Siphon
+[lava] In the blistered obsidian library of Malvel's Domain, which hand-sized book with gold etchings reveals Princess Sophie's secret plot?
+The Princess Diary
+The Magma Script
+The Ashen Eye
+[lava] Which slim crimson-hide book in the lava library bears a drifting cinder and teaches Agility across flame-forged ground?
+The Smoldering Whisper
+The Magma Script
+The Ashen Eye
+[lava] Which massive obsidian slab in the lava library pulses with volatile earthbound runes to sharpen Wisdom?
+The Magma Script
+The Princess Diary
+The Smoldering Whisper
+[lava] Which grey flake-parchment book in the lava library bears a phoenix's eye to sharpen Observation through smoke and heat?
+The Ashen Eye
+The Smoldering Whisper
+The Magma Script
+[lava] Beyond granting Strength, what vital extra reward does reading The Princess Diary in the lava library provide?
+One reputation and her confession
+Double Health for the boss fight
+Two extra strikes against Malvel
+[lava] In room seven of Malvel's Domain, what twisted creatures with skeletal wings and molten eyes circle you from the ceiling?
+Malvel's winged hounds
+Obsidian gargoyles
+Ember wyverns
+[lava] If you threaten Malvel's winged hounds instead of slaying them, what shocking hierarchy do they rasp out in terror?
+Sophie leads and Malvel follows
+The King hired Malvel secretly
+Varkas forged the obsidian throne
+[lava] What stark choice awaits you in room seven when Malvel's fire-scorched hounds hover above the magma fissures?
+Threaten for reputation or slay for stats
+Pay gold or solve two riddles
+Retreat to Floor 2 or fight Malvel early
+[lava] What calming scents fill the steaming volcanic sauna that serves as Floor 3's respite chamber?
+Cedarwood, herbs, and eucalyptus
+Sulfur, coal, and burnt iron
+Sandstone, myrrh, and frankincense
+[lava] Carved into a polished plaque by the volcanic sauna door, what quiet invitation greets weary heroes?
+Draw out what the soul dares not speak
+Quench your thirst in liquid sapphire
+Beware spirits bound to the forgotten beyond
+[lava] What hangs suspended above Malvel's obsidian throne as you step into the final molten arena?
+Princess Sophie inside a cage
+A blazing chandelier of skulls
+The stolen banner of Falkreath
+[lava] In her diary hidden inside the lava library, what fuels the weapon Sophie plans to trigger against Aethoria?
+Molten energy deep in the dungeon
+Captured lightning from the north
+Cursed sand from Ahmose's tomb
+[lava] Even as Sophie vows to rule over Aethoria's ashes in her diary, what haunting question creeps into her final entries?
+Whether she can live with vengeance's cost
+Whether Malvel will betray her first
+Whether the King will pay her ransom
+[lava] What brief vision does the glowing orb inside the opening Floor 3 sealed chest reveal once unlocked?
+That Malvel resides on this floor
+That Sir Henry survived in secret
+That the King marches down the stairs
+[lava] When Malvel greets you before his obsidian throne, what chilling claim does he make about your arrival?
+The story was written before you drew steel
+He never intended to harm the princess
+His minions locked him in the volcano
+[lava] In the Lava biome, which room holds the second sealed treasure chest that grants loot without extra reputation?
+Room four
+Room six
+Room eight
+[lava] What all-stat treasure bonus does each Floor 3 sealed chest bestow before class multipliers when solved?
++6 to all stats
++4 to all stats
++2 to all stats
+[lava] What all-stat boost do you gain if you slay Malvel's winged minions in room seven instead of intimidating them?
++6 to all stats, no reputation
++3 to all stats and one reputation
++10 Health and two reputation
+[lava] Which Floor 3 merchant item from Varkas grants a flat +2 Strength rather than Health or all stats?
+Corebound Tincture
+Emberheart Elixir
+Inferno Draught
+[lava] Unlike the harsh desert heat or deadly lava rivers, how does the respite plaque frame the steam inside Floor 3's sauna?
+As gentle, healing warmth
+As a test of royal endurance
+As a trap set by Vorthak
+[lava] I sleep as crimson stone beneath mountain roots until pressure wakes me to climb dark chimneys and spill across the sky. What molten blood am I?
+Magma
+Slag
+Quicksilver
+[lava] Once I burst from a fiery summit and cool into dark jagged stone, I wear a new name upon the mountain slope. What flowing rock am I?
+Lava
+Pumice
+Granite
+[lava] I am volcanic stone so full of trapped gas bubbles that, though born of rock and fire, I float lightly upon water. What stone am I?
+Pumice
+Basalt
+Slate
+[lava] I am dark hexagonal columns of cooled volcanic rock lining cavern walls and jagged bridges above glowing chasms. What stone am I?
+Basalt
+Marble
+Sandstone
+[lava] I am the sunken bowl left behind when a volcano empties its fiery throat and collapses inward upon itself. What landform am I?
+A caldera
+A delta
+An atoll
+[lava] I hiss through cracks in volcanic bedrock, belching scalding steam and rotten-egg vapors from deep chambers below. What vent am I?
+A fumarole
+A cistern
+A culvert
+[lava] I am the choking grey avalanche of superheated ash and gas that races down fiery slopes faster than any warhorse. What volcanic peril am I?
+A pyroclastic flow
+A dust devil
+A monsoon squall
+[lava] I am the glassy scum skimmed off molten iron inside a roaring furnace, worthless dross left behind when pure steel is born. What waste am I?
+Slag
+Ore
+Flux
+[lava] I am the mineral powder tossed into white-hot ore to bind impurities and help molten metal flow clean in the crucible. What smith's aid am I?
+Flux
+Brine
+Tallow
+[lava] Plunged screaming from white-hot coals into cold oil or water, my steel crystalizes hard enough to keep a razor edge. What forge rite am I?
+Quenching
+Annealing
+Smelting
+[lava] Gently reheated after hardening so brittle steel regains toughness and flex without snapping in battle, what smithing step am I?
+Tempering
+Casting
+Gilding
+[lava] I am a legendary lizard of alchemical lore said to walk unharmed through roaring hearth flames and extinguish coals by touch. What elemental beast am I?
+A salamander
+A basilisk
+A cockatrice
+[lava] I am a towering mythical forge-god who hammered lightning bolts and unbreakable shields deep beneath smoking volcanic peaks. Who am I?
+Hephaestus
+Hermes
+Poseidon
+[lava] Born of charred wood starved of air inside smoldering kilns, I burn far hotter and cleaner than raw timber for master swordsmiths. What fuel am I?
+Charcoal
+Peat
+Tinder
+[lava] I am a glowing white spark flung off hammer and anvil, dying in a heartbeat unless I land upon dry straw or oil. What brief ember am I?
+A cinder
+A pebble
+A shard
+[lava] I am the blinding yellow-white colour of forge iron heated to its fiercest pitch just before metal begins to melt. What heat stage am I?
+White heat
+Blue frost
+Dull ash
+[lava] I am the scorched ring of glowing cinders left when an entire wooden fortress collapses into smoke at midnight. What remnant am I?
+Smoldering ruins
+Salt flats
+Peat bogs
+[lava] I am a heavy forked iron bar used to stir roaring coals and drag glowing crucibles from deep furnace mouths. What hearth tool am I?
+A fire poker
+A plumb bob
+A grappling hook
+[lava] I am dark soot-blackened volcanic dust that blocks out noon sunlight for days and buries distant orchards in silent grey snow. What fallout am I?
+Volcanic ash
+Sea spray
+Rime frost
+[lava] I am a glowing crack torn across cooled obsidian crust where liquid fire peeks out like veins beneath dark skin. What volcanic rift am I?
+A magma fissure
+A glacial crevasse
+A dry wadi
+[ice] If you fight the Ice Golem without shattering its Glacial Shell first, what fraction of your non-critical Standard Strike damage gets through?
+Seventy percent
+Fifty percent
+Thirty percent
+[ice] Which three attack outcomes in the Frozen Depths can shatter the Ice Golem's Glacial Shell permanently in one stroke?
+Heavy Strike, critical hit, or ability
+Guard Strike, sneak, or retreat
+Riddle streak, potion, or respite
+[ice] Why is timing Guard Strike on even turns effective against the Glacier Troll's Runic Frost Club?
+Even turns trigger its 1.5x counter
+Odd turns drain two strikes
+Even turns heal the troll
+[ice] On which turn numbers does the Yeti unleash its doubled Glacial Slam retaliation during a nine-turn fight?
+Turns three, six, and nine
+Turns two, four, and six
+Turns one, four, and seven
+[ice] How does the Glacier Troll's opening chamber description foreshadow its combat trait?
+A massive ice club etched with frost runes
+A chest gleaming with golden coins
+A swarm of tiny snow bats overhead
+[ice] What happens to the Ice Golem's Glacial Shell once shattered by a Heavy Strike or critical hit?
+All further hits deal full damage
+It regrows after two exchanges
+It reflects double damage back
+[ice] Why did the captive warrior in the ice cell warn that Frost Warden's sentinels would seal his fate before dawn?
+He expected execution on their return
+He wanted you to steal his armor
+He planned to betray you to Kael
+[ice] What grim detail distinguishes the Frozen Depths respite well from the Jungle respite well?
+Crystalline bucket and blue flames
+Wooden bucket and rusty chain
+Spring pool and blooming flowers
+[ice] Which single Floor 1 Ice foe relies on a three-turn telegraphed cycle rather than an every-other-turn or shell trait?
+The Yeti
+The Glacier Troll
+The Ice Golem
+[ice] In northern myth, I am the howling three-winter freeze without a single summer between, heralding the twilight of the gods. What endless winter am I?
+Fimbulwinter
+Solstice
+Equinox
+[ice] I am a vertical chasm hidden beneath thin wind-packed snow bridges on a glacier, swallowing careless explorers without a sound. What hazard am I?
+A crevasse
+A caldera
+A moraine
+[ice] I am the long ridge of shattered boulders and gravel pushed forward and left behind by a slowly retreating river of ice. What glacial feature am I?
+A moraine
+A terrace
+A dune
+[ice] I am frozen subsoil lying permanently locked beneath arctic moss for thousands of years, refusing pickaxe and plow alike. What ground am I?
+Permafrost
+Bedrock
+Loam
+[ice] When freezing air chills moist wind below zero without turning it to ice until it touches bare stone, what feathery white crystals grow?
+Hoarfrost
+Graupel
+Sleet
+[ice] I am a ring of pale glowing light encircling the winter moon when high icy clouds bend moonbeams into a ghostly crown. What sky sign am I?
+A lunar halo
+An eclipse
+A nebula
+[jungle] On which turn numbers does the Jungle Golem's Tangled Vines drain a strike if left unguarded?
+Turns two, five, and eight
+Turns one, three, and five
+Turns three, six, and nine
+[jungle] Why can a low-damage hero get trapped in a war of attrition against the opening Jungle Troll?
+Moss Regeneration heals 10% Max HP per turn
+It gains armor every time you Guard
+It steals two strikes on turn one
+[jungle] On which turns does the Jungle Warden raise Thorned Carapace to punish unguarded strikes with 1.6x retaliation?
+Turns three, six, and nine
+Turns two, four, and six
+Turns one, two, and three
+[jungle] Unlike normal counterattacks that Guard Strike merely quarters, what special property does Guard Strike have against Thorned Carapace?
+Guard and Abilities bypass thorns
+Guard triggers double thorn damage
+Guard shatters the vines permanently
+[jungle] Which glowing colour in the Jungle Golem's chest hints at the ancient nature magic animating its stone fists?
+Amber crystals
+Blue sapphires
+Blood rubies
+[jungle] What two clues in the jungle chest room reveal the long-forgotten history beneath the vines?
+A king's statue and Zha'thik's pedestal
+A broken throne and a golden crown
+A sunken ship and silver oars
+[jungle] Which Floor 1 Jungle enemy is the only one that actively heals itself after surviving each exchange?
+The Jungle Troll
+The Jungle Golem
+The Jungle Warden
+[jungle] What makes saving a Class Ability or Guard Strike for turn two against the Jungle Golem so tactically valuable?
+It prevents losing a strike to vines
+It halts ten-percent HP regeneration
+It breaks thirty-percent stone armor
+[jungle] I am a strangler tree of tropical ruins that germinates high in another tree's fork, sending roots down until I encase and swallow my host. What plant am I?
+A strangler fig
+A cypress pine
+A silver birch
+[jungle] I am a silent forest predator disguised as dead leaves on the jungle floor, waiting motionless for days before striking with hinged fangs. What viper am I?
+A bushmaster
+A grass snake
+A blindworm
+[jungle] I am the thick decayed mat of fallen leaves, fungi, and roots carpeting tropical woods where nutrients vanish back into life within weeks. What layer am I?
+Humus
+Shale
+Chalk
+[jungle] I am a plant that climbs no soil at all, clinging high on wet rainforest boughs to drink clouds and rain directly from the air. What botanical type am I?
+An epiphyte
+A tuber
+A conifer
+[jungle] I am a bright jewel-colored amphibian whose gleaming gold and crimson skin warns predators of lethal venom hidden in my pores. What creature am I?
+A poison dart frog
+A bullfrog
+A marsh newt
+[jungle] I am a wide wooden blowpipe crafted by forest hunters to launch silent feather-fletched darts across dense canopy shadows. What weapon am I?
+A blowgun
+A sling
+A javelin
+[jungle] I am a sudden wall of muddy foaming water roaring down narrow jungle ravines minutes after unseen mountain downpours. What peril am I?
+A flash flood
+A high tide
+A glacier surge
+[desert] Why is opening the Sandwyrm fight with Guard Strike on turn one a savvy tactical play?
+It blunts the turn-one 1.35x ambush
+It prevents Venom stacks from forming
+It drains the Sandwyrm's strike count
+[desert] Even after turn one passes, what passive defense on the Sandwyrm reduces non-critical Standard and Guard strikes by a quarter?
+Armored Scales
+Volcanic Plate
+Glacial Shell
+[desert] What is the maximum number of Venom stacks the Giant Scorpion can inflict, and how much extra counter damage does each stack add?
+Three stacks, +20% counter each
+Five stacks, +10% counter each
+Two stacks, +50% counter each
+[desert] Why does Guard Strike offer double value against the Giant Scorpion in room eight of the Sunken Sands?
+It quarters counter and blocks new Venom
+It purges all Venom and heals ten HP
+It staggers the scorpion for two turns
+[desert] What dual penalty makes Ahmose the Pharaoh's turn-three Curse of the Sands so perilous if left unguarded?
+1.75x counter plus draining one strike
+1.5x counter plus double lifesteal
+50% damage reduction plus Venom
+[desert] Which of Khalil's three desert wares gives a fixed +1.5 Strength rather than Health or Wisdom?
+Essence of Fortitude
+Draught of Revitalization
+Scroll of Ancient Wisdom
+[desert] Why do the Desert opening battle and room eight battle require careful file mapping compared to other biomes?
+Sandwyrm opens, Giant Scorpion is eighth
+Ahmose appears in room five first
+Khalil replaces the room-three battle
+[desert] Which desert library emblem distinguishes The Oasis Eye from The Sands of Strategy?
+A soaring hawk versus crossed scimitars
+A rising moon versus a coiled viper
+A golden scarab versus a torch
+[desert] Which dying detail from Ahmose proves Sophie was never held in harsh captivity beneath the dunes?
+She dined over wine as Malvel's partner
+She commanded the Sandwyrms directly
+She forged Khalil's desert potions
+[desert] In Egyptian funerary lore, what four lidded stone vessels guarded a pharaoh's embalmed organs beside his sarcophagus?
+Canopic jars
+Alchemical retorts
+Reliquary caskets
+[desert] In ancient Egyptian myth, against what light object was a dead soul's heart weighed in the Hall of Two Truths?
+The feather of Ma'at
+A grain of desert sand
+A silver scarab coin
+[desert] I am the jackal-headed guardian of desert tombs and embalming rites who guides souls across the scales of judgment. Who am I?
+Anubis
+Ra
+Osiris
+[desert] I am an ancient looped cross carried by desert kings and gods as the sacred hieroglyph of eternal life. What symbol am I?
+The ankh
+The trident
+The caduceus
+[desert] I am a burning, dry seasonal wind blowing out of northern desert interiors, turning afternoon skies ochre for days on end. What wind am I?
+The sirocco
+The mistral
+The trade wind
+[desert] I am a flat-topped desert mountain with sheer sandstone cliffs carved by millennia of wind and flash floods. What landform am I?
+A mesa
+A fjord
+A moraine
+[desert] I am a natural salt crust gleaming white across a vanished desert lakebed, blinding travelers like snow under a blazing sun. What terrain am I?
+A salt flat
+A glacier field
+A chalk cliff
+[desert] In Arabian Nights tales, what wise scholar-maiden outwitted a panel of royal sages in riddles, astronomy, medicine, and law?
+Tawaddud
+Scheherazade
+Morgiana
+[desert] I am a smokeless fire spirit of desert folklore, neither angel nor mortal, bound inside brass lamps or roaming empty wastes. What being am I?
+A djinn
+A dryad
+A kelpie
+[desert] I am a sunken underground stone channel dug by ancient desert engineers to carry cool mountain groundwater miles beneath scorching plains without evaporating. What marvel am I?
+A qanat
+A moat
+A weir
+[desert] I am a natural desert glass fused into pale yellow-green shards when intense celestial fire strikes quartz sand. What rare glass am I?
+Desert glass
+Mica slate
+Pumice stone
+[ghost] How can a hero finish the Restless Zombie in one lethal blow without letting Undying Resilience leave it clinging at 1 HP?
+Heavy Strike, critical hit, or ability
+Guard Strike on turn three
+Retreating and re-entering
+[ghost] At what Health threshold does the Werewolf in room eight awaken Blood Frenzy, gaining 1.45x counter and full counter lifesteal?
+At or below fifty percent HP
+Only on turn one of battle
+Only after three Guard Strikes
+[ghost] Why is bursting the Werewolf from above fifty percent HP down to zero with Heavy Strike or a Class Ability so effective?
+It minimizes turns spent in Blood Frenzy
+It strips away Undying Resilience
+It prevents strike drain completely
+[ghost] How much Health does Count Dracula restore when his turn-three Blood Siphon lands counterattack damage?
+Twice the counter damage dealt
+Half the damage you dealt him
+Ten percent of his maximum HP
+[ghost] Which merchant item in Morwen's haunted shop provides a dramatic +4 all-stat boost instead of single-stat Strength like Khalil's shop?
+Phantom's Breath
+Elixir of Restless Slumber
+Scroll of Lost Echoes
+[ghost] Which Floor 2 Ghost library tome pairs an obsidian cover and spiralling runes with werewolf-swift Agility?
+The Weeping Wolfman
+The Immortal Alucard
+The Cyclops Might
+[ghost] Which pale-blue velvet manuscript in the ghost library links Count Alucard's name to supernatural endurance?
+The Immortal Alucard
+The Eyes of the Raven
+The Weeping Wolfman
+[ghost] In the haunted respite chamber, what eerie warning accompanies the invitation to drink from the cracked fountain?
+Seekers may be bound to the forgotten beyond
+The water turns to boiling magma at dusk
+Drinking erases all learned library tomes
+[ghost] What subtle architectural detail of Count Dracula's chamber differs from Ahmose's sandstone crypt?
+Flickering candlelight and ancestral portraits
+Sand-strewn floors and hieroglyphic walls
+Rivers of magma and obsidian pillars
+[ghost] Why does the Restless Zombie's Undying Resilience only matter once per battle?
+Once spent, any lethal hit finishes it
+It only triggers on odd turns
+It stops working after turn two
+[ghost] I am an ancient nocturnal demon of folklore whose name gave birth to our word for terrifying dreams pressing down upon a sleeper's chest. What spirit am I?
+A mare
+A sprite
+A brownie
+[ghost] I am a spectral horseman or headless rider of northern legends who gallops through storm-lashed woods carrying doom to those who cross his bridge. Who am I?
+The Headless Horseman
+The Pied Piper
+The Wandering Jew
+[ghost] I am a bell rigged by a cord down into a Victorian coffin so a person mistakenly buried alive might summon the night watchman. What grim device am I?
+A safety coffin bell
+A passing bell
+A curfew bell
+[ghost] I am an undead sorcerer of dark fantasy who seals his soul inside a hidden phylactery to outlive mortal flesh forever. What being am I?
+A lich
+A ghoul
+A wight
+[ghost] I am the enchanted vessel or amulet where a dark lich hides its bound soul so destroying its body cannot end its reign. What relic am I?
+A phylactery
+A censer
+A talisman of luck
+[ghost] I am a hollow-eyed corpse-eater of desert and graveyard folklore who haunts freshly dug tombs by starlight. What creature am I?
+A ghoul
+A sprite
+A satyr
+[ghost] I am a translucent double of a living person seen wandering castle corridors; folklore warns meeting your own likeness foretells doom. What omen am I?
+A doppelganger
+A familiar
+A homunculus
+[ghost] I am a restless armored corpse guarding ancient burial mounds and barrows, clutching a rusted blade that chills living bone. What undead am I?
+A barrow-wight
+A kobold
+A dryad
+[ghost] I am a ghostly black ship condemned to sail stormy capes forever without ever making port, bringing terror to any lookout who sights my glowing sails. What vessel am I?
+The Flying Dutchman
+The Golden Hind
+The Argo
+[ghost] I am a nocturnal phantom lantern borne by skeletal hands along misty marshes; follow my cold beacon and you sink without a trace. What dread light am I?
+A corpse-light
+A beacon fire
+A hearth glow
+What are the exact requirements to unlock the perfect ending, A Crown in Ashes?
+Defeat Malvel, 9 battles, 24 riddles, 9 rep
+Defeat Malvel with 5 rep and 14 riddles
+Defeat Malvel with full Health remaining
+What are the exact requirements to unlock the true ending, Justice for Falkreath, when a perfect run is missed?
+Beat Malvel, 5+ rep, and 14+ riddles or 5+ wins
+Beat Malvel with 0 rep and all 24 riddles
+Lose to Malvel with 9 reputation earned
+Which ending do you receive if you defeat Malvel without gathering enough truth and reputation for the true ending?
+Hero of Aethoria?
+Justice for Falkreath
+A Crown in Ashes
+Which ending concludes your descent if Malvel reduces your Health to zero or exhausts your combat strikes?
+Dungeon Demise
+Hero of Aethoria?
+A Crown in Ashes
+In A Crown in Ashes, why does the hero strike Princess Sophie down before she can finish speaking beside the obsidian pillar?
+To stop her activating the focusing seal
+Because Malvel hypnotized her mid-speech
+To claim her royal crown for Aethoria
+In A Crown in Ashes, what final gesture does the hero make with Sophie's fallen crown before leaving the volcano?
+Leaves it beside her on the stone
+Carries it back to her grieving father
+Melts it inside the magma channels
+In A Crown in Ashes, which two surviving witnesses step forward at the palace gates to back your testimony against the King?
+The freed warrior and the saved butler
+Surtees the merchant and Sir Henry
+Khalil and Morwen from Floor 2
+In Justice for Falkreath, how does the hero resolve Sophie's betrayal after defeating Malvel?
+Returns her to expose truth and face justice
+Joins her in burning the royal capital
+Allows her to vanish into the wilds
+In Hero of Aethoria?, what nagging unease shadows the victory parade after you return Princess Sophie to her cheering father?
+Her smile feels too rehearsed and distant
+The King refuses to reward your valor
+Malvel's minions attack the city gates
+How many total battles across all three floors must be fought and won for a flawless 9/9 combat record?
+Two ordinary and one boss per floor
+Three bosses and six chests total
+Nine guardians across three biomes
+Across Floors 1, 2, and 3, how many total reputation events exist for a hero chasing all nine points?
+Three per floor across three floors
+Five on Floor 1 and four on Floor 3
+Two per floor plus three from riddles
+Which three first-floor choices together grant all three points of Floor 1 reputation?
+Free prisoner, drink respite, shop book
+Both chests, sneak battle, kill prisoner
+Search respite, stat potion, library book
+Which three second-floor milestones together award all three points of Floor 2 reputation?
+Room-five chest, save butler, beat boss
+Drink respite, open chest one, shop scroll
+Take butler vial, sneak room eight, library
+Which three third-floor actions together earn all three points of Floor 3 reputation?
+Opening chest, Princess Diary, spare minions
+Second chest, sauna rest, kill minions
+Varkas draught, Lava Knight, sneak dragon
+Why does sneaking past a single ordinary monster on any floor lock you out of A Crown in Ashes?
+Perfect ending requires all 9 battles won
+Sneaking removes one point of reputation
+Sneaking skips that room's timed riddle
+Why does even one wrong or timed-out riddle prevent A Crown in Ashes?
+Perfect ending requires all 24 riddles solved
+Wrong answers reset your reputation to zero
+One miss locks Malvel's final arena door
+When does a hero's descent playtime clock freeze permanently?
+At an ending or game over screen
+Whenever a timed riddle begins
+During every floor stairway transition
+What happens to the reward from defeating Malvel compared to Floor 1 and Floor 2 guardians?
+No post-battle stat gain; ending triggers
+All stats double for a fourth floor
+You receive a bonus reputation point
+Which four core pieces of evidence does the hero lay before Sophie in A Crown in Ashes?
+Letter, book, diary, orb and witness accounts
+A broken sword, silver coin, helm, and key
+Four library tomes from Floor 1 alone
+When you free the Floor 1 warrior, what startling confession connects him directly to Malvel's wrath?
+He slew House Falkreath's leader in battle
+He burned the Ancient Library of Wan
+He framed Halt for treason in the north
+Why did Malvel keep the captured Floor 1 kingdom soldier alive in chains rather than executing him at once?
+Because that soldier cut down Falkreath's lord
+Because he needed a guard for the chest
+Because the King offered a silver ransom
+Which three heroes entered the dungeon at least partly out of devotion or loyalty to Princess Sophie?
+Cassio, Elian, and Asher
+Halt, Surtees, and Khalil
+Malvel, Varkas, and Razul
+What hidden personal motive drove Halt the Ranger back from northern exile when Sophie vanished?
+Redemption and clearing his framed name
+Claiming the throne of House Falkreath
+Collecting a bounty from House Luminari
+Why does Elian the Mage enjoy longer riddle countdowns than other heroes from the very first room?
+His high starting Wisdom adds extra seconds
+His runic wand pauses the clock once
+Observation doubles every riddle timer
+What makes the Ranger's Precision Shot uniquely potent against Malvel's Arcane Ward on turn two?
+It pierces wards with a guaranteed 2.5x crit
+It heals ten Health and blocks retaliation
+It refunds its combat strike automatically
+Why is the Rogue's Shadow Step uniquely valuable against Malvel's turn-three Obsidian Cataclysm?
+It evades retaliation and refunds its strike
+It doubles Wisdom for the next riddle
+It permanently shatters Volcanic Plate
+How does the Mage's Arcane Surge sustain long three-floor runs across higher combat difficulties?
+1.5x Wisdom ward-piercing hit plus healing
+Infinite strikes until the boss falls
+Eliminating two wrong riddle answers
+Which combat choice costs two strikes, deals 1.5x base damage, and bypasses ward and armor reductions?
+Heavy Strike
+Guard Strike
+Standard Strike
+How many extra strikes does an Agility score of thirty grant a hero on top of their base roll?
+Three extra strikes
+Ten extra strikes
+Thirty extra strikes
+At what Accuracy value does a hero reach the maximum ninety-five percent critical-hit chance cap?
+At 47.5 or higher Accuracy
+At twenty Accuracy
+At one hundred Accuracy
+How many bonus seconds does a Wisdom score of twenty-five add to a Floor 3 riddle's ten-second base clock?
+Twelve bonus seconds
+Twenty-five bonus seconds
+Five bonus seconds
+What happens to a hero's hidden third answer when Observation climbs above thirty on a timed riddle?
+One false option is removed and disabled
+The correct option glows crimson
+All three options stay clickable
+Why does the Codex milestone Pure Steel refuse to unlock if you trigger Shield Bash or Arcane Surge once?
+It requires winning without Class Abilities
+It requires answering zero riddles right
+It requires playing only on Easy mode
+What happens to a Floor 3 room's riddle if you sneak past the Lava Knight in room five?
+You still must solve the room's riddle
+Both combat and riddle are skipped
+You lose one point of reputation
+Why does retreating from an ordinary Floor 3 fight sting more than retreating on Floor 1?
+Retreat penalty scales by 0.75 per floor
+Floor 3 retreats instantly end the run
+Floor 3 retreats strip all reputation
+What is the all-stat penalty for running out of strikes and retreating from an ordinary battle on Floor 3?
+-2.25 to all stats
+-0.75 to all stats
+-4.5 to all stats
+Which three room types are shuffled at the start of Floor 3 before room four's second sealed chest?
+Library, chest, and mini dragon battle
+Sauna, shop, and Malvel's arena
+Minions, Lava Knight, and second chest
+Why can a hero with high Wisdom still lose to the clock if they alt-tab during a dungeon riddle?
+Elapsed wall-clock time is charged on return
+Alt-tab immediately fails the active riddle
+Timers double speed while unfocused
+What distinguishes a Daily Run seed from a normal custom seed in Dungeon Descent?
+Every player shares one deterministic date seed
+Daily Runs disable all timed riddles
+Daily Runs start directly on Floor 3
+What happens when a hero reaches a riddle streak of five or more consecutive correct answers?
+Correct riddle stat gains rise by five percent
+Riddle timers double permanently
+All future chests unlock automatically
+What four scoring pillars combine to determine a hero's final journey score on the results screen?
+Stats, Health, leftover strikes, and time
+Only gold coins and potions bought
+Only battles won and reputation
+In Norse saga lore, King Heidrek solved Gestumblindi's riddle: "What drinks neither wine nor water, has no life, yet grows fiercely when fed and dies when watered?" What is it?
+Fire
+A shadow
+A glacier
+In Norse kennings, skalds called the ocean the "whale-road" and a sword the "wound-icicle." What did they call a sailing warship?
+Wave-steed
+Sky-chariot
+Iron-plow
+In the Eddic riddle of Gestumblindi, who are the "white maidens in pale cloaks who walk softly across the field and fall silent upon the ground"?
+Snowflakes
+Swans
+Ghosts
+In the classic riddle of Princess Turandot, what phantom is "born every night and dies every dawn, gleaming in every heart in the dark"?
+Hope
+Revenge
+Pride
+In Princess Turandot's second riddle, what "flickers like flame yet is not fire, turns cold in defeat, and glows crimson as the sunset"?
+Blood
+Wine
+Ruby
+In the Anglo-Saxon Exeter Book, a creature boasts: "I am the enemy of my own mother, born of her freezing womb, yet I vanish when the sun warms me back into her." What am I?
+An iceberg
+A stormcloud
+A hailstone
+In an Exeter Book riddle, a silent beast eats words all day, swallowing whole songs of noble kings without growing a single ounce wiser. What creature am I?
+A bookworm
+A raven
+A scribe
+In Symphosius's Latin riddles, "I bite those who bite me, though I have no teeth of my own; none ever curses my bite, for I bring tears that season the stew." What am I?
+An onion
+A nettle
+A peppercorn
+In Symphosius's ancient tercet, "I carry a house wherever I creep, born without bones yet armored in spiral stone; I leave silver tracks behind." What am I?
+A snail
+A tortoise
+A hermit crab
+In Aldhelm's medieval Latin riddle, "I draw my breath from iron jaws and blow without lungs, waking slumbering coals into white-hot fury." What tool am I?
+Bellows
+A flute
+A chimney
+What alchemical metal is liquid at room temperature, rolls like living silver drops across marble, and was named for the swift Roman messenger god?
+Quicksilver
+Antimony
+Bismuth
+In medieval alchemy, what three primal substances did Paracelsus name as the pillars of all matter: body, soul, and spirit?
+Salt, sulfur, and mercury
+Iron, copper, and tin
+Ash, clay, and flint
+What mythical crimson substance did medieval alchemists seek for centuries, believing it could turn lead into gold and grant immortal youth?
+The Philosopher's Stone
+The Emerald Tablet
+The Aqua Regia
+What fierce acid mixture of medieval alchemists earned the title "Royal Water" because it alone could dissolve pure gold?
+Aqua regia
+Oil of vitriol
+Vinegar of lead
+What gleaming golden mineral fooled countless greedy miners into thinking they struck riches, though it sparks when struck with steel?
+Pyrite
+Galena
+Cinnabar
+What heavy scarlet ore was roasted in medieval furnaces to distill shimmering drops of liquid quicksilver?
+Cinnabar
+Malachite
+Hematite
+In medieval astronomy, what eerie daytime event occurs when the moon slips precisely between earth and sun, casting noon into twilight?
+A solar eclipse
+A vernal equinox
+A meteor shower
+Twice each year, daylight and darkness stand in near-perfect balance across the whole world. What astronomical day is this?
+An equinox
+A solstice
+A perihelion
+I am the fixed northern star that scarcely moves while every other constellation wheels around me through the night. What celestial guide am I?
+Polaris
+Sirius
+Betelgeuse
+I am a wandering ice-and-dust visitor with a glowing silver tail streaming away from the sun, feared by medieval kings as a herald of war. What omen am I?
+A comet
+A planet
+A shooting star
+I am the longest night of the dark year, when the winter sun sinks lowest before slowly turning back toward spring. What turning point am I?
+Winter solstice
+Autumn equinox
+Harvest moon
+I am a paradoxical door inscription reading: "Every word carved upon this arch is false." What classical logic puzzle does it embody?
+The Liar Paradox
+The Ship of Theseus
+Zeno's Arrow
+A wizard replaces every splinter of his heirloom staff over a century until no original grain remains. Which ancient paradox asks if it is still the same staff?
+The Ship of Theseus
+Occam's Razor
+The Prisoner's Dilemma
+Two sentinels guard twin dungeon doors: one always tells the truth, one always lies. Whom should you ask about what the other guard would say?
+Either guard, then choose the opposite door
+Only the left guard, then follow his answer
+Both guards at once, then flip a coin
+An arrow in flight occupies a single motionless point at every instant of time. Which ancient Greek paradox argues motion is impossible?
+Zeno's Arrow
+The Sorites Paradox
+Buridan's Ass
+Remove one grain of sand from a dune and it remains a dune; keep removing single grains until one stays. What vagueness paradox is this?
+The Sorites Paradox
+The Liar Paradox
+Pascal's Wager
+A starving warhorse stands precisely equidistant between two identical bales of hay and dies unable to choose. What medieval paradox is this?
+Buridan's Ass
+The Ship of Theseus
+Achilles and the Tortoise
+If an unstoppable lance strikes an immovable shield in an ancient legend, what fundamental logical flaw does the tale expose?
+Self-contradictory definitions
+Lack of iron tempering
+Unbalanced combat stats
+If a king's decree forbids every citizen from shaving himself, and orders the royal barber to shave everyone who does not shave himself, who shaves the barber?
+No one; the decree is a paradox
+The king himself
+The barber's apprentice
+I am always arriving, yet never truly here; the moment you touch me I change my name to today. What am I?
+Tomorrow
+Yesterday
+Midnight
+I can be cracked, made, told, and played in a castle hall, yet never held inside an iron chest. What am I?
+A joke
+A sword
+A jewel
+The more you take away from me with shovel and pickaxe, the larger I grow beneath the dungeon floor. What am I?
+A pit
+A cairn
+A wall
+I have cities without citizens, peaks without stone, and seas without a single drop of salt. What flat guide am I?
+A chart
+A chronicle
+A mosaic
+I belong solely to you, yet knights, merchants, and enemies alike speak me far more often than you ever do. What am I?
+Your name
+Your shadow
+Your oath
+I am seen once in a minute, twice in a moment, yet never once in a thousand years. What hidden riddle answer am I?
+The letter M
+A crescent moon
+A fleeting breath
+What word in the scholar's tongue becomes shorter the moment you add two letters to its end?
+Short
+Brief
+Small
+What five-letter word loses four of its letters yet sounds completely unchanged when spoken aloud?
+Queue
+Blade
+Stone
+I start with an E, end with an E, yet ordinarily hold only one letter tucked inside my wax-sealed folds. What am I?
+An envelope
+An epistle
+An emblem
+Forward I am heavy as an iron anvil; read me backward and I am not. What humble three-letter word am I?
+Ton
+Ore
+Bar
+I am the only place in the scholar's tome where victory always comes before battle and treasure comes before toil. What book am I?
+A dictionary
+A grimoire
+A ledger
+Two fathers and two sons ride into a forest tavern and order three tankards of ale, yet every man drinks his own full cup. How many riders entered?
+Three men
+Four men
+Two men
+A merchant pays ten silver pieces for a horse, sells it for twelve, buys it back for fourteen, and sells it for sixteen. How much silver did he gain?
+Four silver pieces
+Two silver pieces
+Six silver pieces
+If three stonemasons carve three gargoyles in three days, how many days does one stonemason need to carve one gargoyle?
+Three days
+One day
+Nine days
+A snail climbs three feet up a ten-foot dungeon well each day and slips down two feet each night. On which day does it escape the rim?
+Day eight
+Day ten
+Day nine
+A guard walks one league south, one league east, and one league north, returning to his exact starting watchtower where a white bear waits. Where does his tower stand?
+The North Pole
+The Equator
+The South Pole
+In a dark cellar without a torch sit ten black gauntlets and ten white gauntlets loose in a chest. What is the fewest you must pull to guarantee a matching color pair?
+Three gauntlets
+Eleven gauntlets
+Two gauntlets
+Before the highest mountain on earth was ever charted by explorers, what was the tallest peak standing on the planet?
+That same mountain
+Mount Olympus
+Mount Aethor
+A knight's portrait hangs in the gallery. Looking at it he says, "Brothers and sisters I have none, yet that man's father is my father's son." Whose portrait hangs there?
+His own son's
+His own father's
+His own brother's
+Two uneven lengths of fuse each burn for exactly one hour from end to end. How can a sapper time forty-five minutes with them?
+Light fuse one at both ends, fuse two at one
+Cut one fuse precisely into quarters
+Burn both fuses from one end together
+A messenger runs past the hero currently in second place during a royal footrace. What place does the messenger now hold?
+Second place
+First place
+Third place
+I have thirteen hearts in a royal parlor, yet not a single lung, vein, or drop of living blood. What am I?
+A deck of cards
+A chandelier
+A suit of armor
+I can fill an entire throne room from flagstones to vaulted ceiling without weighing a single grain or occupying solid space. What am I?
+Light
+Smoke
+Water
+I have hands that move without stopping around a pale face, yet I can never applaud a king or draw a blade. What instrument am I?
+A clock
+A compass
+A balance scale
+I am always in front of your eyes, yet no scout or mage in the realm can ever catch sight of me. What am I?
+The future
+The horizon
+The wind
+I have teeth that never feel hunger and a back that never aches, yet I sing as I chew sturdy oak into fragrant dust. What am I?
+A handsaw
+A harrow
+A portcullis
+I am weightless, invisible to the sharpest ranger's eye, and yet when put inside a wooden barrel I make it lighter. What am I?
+A hole
+A ghost
+A flame
+I grow taller the more I am cut down at both ends, yet no blade can make me bleed. What trench am I?
+A ditch
+A hedge
+A tower
+I have four fingers and a thumb, yet no living flesh, pulse, or bone inside my leather skin. What am I?
+A glove
+A shadow
+A puppet
+I am wettest when I am doing my work of drying kings and beggars alike after a bath. What cloth am I?
+A towel
+A cloak
+A sail
+I plunge from towering cliffs and storm clouds without bruising a single bone, yet shatter into a thousand drops upon bare stone. What am I?
+Water
+Glass
+Snow
+I have a ring without a finger, a voice without a throat, and summon whole garrisons without ever walking a step. What am I?
+A war bell
+A signet
+A horn
+I live only while I am hungry and eating; the instant my banquet ends, I starve into cold grey powder. What am I?
+Blaze
+Rust
+Mold
+I am taken before you can ever spend me, kept even after you give me away, and broken the moment you betray me. What am I?
+Your word
+A silver coin
+A wooden staff
+I travel faster than any falcon, cross stone walls without doors, and bend silently when entering clear spring water. What am I?
+A sunbeam
+A gust
+A whisper
+I hold up entire bridges without lifting a finger, pressing stone against stone at the exact center of every arch. What crucial block am I?
+A keystone
+A cornerstone
+A flagstone
+I am a silent twin of iron and brass holding two empty pans; neither bribed nor frightened, I bow only to true weight. What symbol of justice am I?
+A balance scale
+An astrolabe
+A sundial
+I am a coiled metal ribbon wound tight inside a brass case, storing a craftsman's twist to drive gears long after his hand leaves. What mechanism am I?
+A mainspring
+A flywheel
+A ratchet
+I am the heavy hanging lead bob on a braided line that never lies to a stonemason about which way stands straight down. What tool am I?
+A plumb line
+A sextant
+A caliper
+I am nested brass tubes fitted with curved crystal lenses that draw distant warships and moons close to a lookout's eye. What tool am I?
+A spyglass
+A prism
+A monocle
+I am a triangular wedge of clear cut crystal that splits a single white ray of sunlight into seven hidden jewels. What optical wonder am I?
+A prism
+A mirror
+A lens
+I am a circular serpent of ancient alchemical emblem who devours his own tail, symbolizing endless cycles of ruin and rebirth. What symbol am I?
+Ouroboros
+Leviathan
+Charybdis
+I am the mythical twin-headed Roman god of thresholds, doorways, and January, gazing backward into the past and forward into the future at once. Who am I?
+Janus
+Saturn
+Vulcan
+I am the blindfolded Greek titan condemned to hold the vault of heaven upon his shoulders forever at the western rim of the world. Who am I?
+Atlas
+Prometheus
+Chronos
+I am the daring titan who stole sacred fire from Olympus inside a hollow fennel stalk to warm shivering mortals and paid in eternal chains. Who am I?
+Prometheus
+Icarus
+Orpheus
+I am the gifted musician of myth who charmed stone and death itself with his lyre, losing his bride at the very threshold by looking back. Who am I?
+Orpheus
+Theseus
+Perseus
+I am the clever craftsman who built Crete's twisting labyrinth and fashioned wings of feathers and wax to flee his own stone prison. Who am I?
+Daedalus
+Hephaestus
+Midas
+I am the golden thread Ariadne pressed into Theseus's palm so he could trace his path back out of the Minotaur's twisting maze. What aid am I?
+A ball of twine
+A silver compass
+A chalk rune
+I am the cursed Phrygian monarch whose greedy wish turned food, wine, and even his own daughter into cold motionless metal. Who am I?
+King Midas
+King Croesus
+King Sisyphus
+I am the deceitful king condemned in the underworld to roll a massive boulder up a steep hill, only to watch it tumble down forever. Who am I?
+Sisyphus
+Tantalus
+Ixion
+I am the punished mortal standing chin-deep in cool underworld water beneath low fruit boughs that forever recoil when he reaches. Who am I?
+Tantalus
+Sisyphus
+Charon
+I am the silent hooded boatman who poles pale souls across the dark river Styx in exchange for a single coin placed beneath the tongue. Who am I?
+Charon
+Cerberus
+Thanatos
+I am the three-headed hound chained at the iron gates of Hades, fawning on arriving ghosts yet tearing apart any soul that tries to flee. Who am I?
+Cerberus
+Fenrir
+Orthrus
+I am the monstrous wolf of Norse prophecy bound by a magic ribbon forged from impossible things like a cat's footfall and a mountain's roots. Who am I?
+Fenrir
+Jormungandr
+Garm
+I am the immense Norse world-ash whose three mighty roots drink from springs of fate, wisdom, and roaring underworld rivers. What cosmic tree am I?
+Yggdrasil
+Bifrost
+Valhalla
+I am the shimmering rainbow bridge guarded by watchful Heimdall, linking the realm of mortals to the golden halls of the gods. What bridge am I?
+Bifrost
+Asgard
+Midgard
+I am the two ravens perched upon Odin's shoulders, flying across the nine worlds each dawn to whisper Thought and Memory into his ear. Who are we?
+Huginn and Muninn
+Geri and Freki
+Skoll and Hati
+I am the mythical three-part monster breathing fire from a lion's jaws, crowned with a goat's mid-head and trailing a venomous serpent's tail. What beast am I?
+A chimera
+A manticore
+A cockatrice
+I am a lion-bodied terror of Persian legend with a human face, three rows of iron-sharp teeth, and a scorpion's tail that shoots venomous spikes. What beast am I?
+A manticore
+A sphinx
+A griffin
+I am a small winged terror hatched from a rooster's egg brooded by a toad, whose breath withers grass and whose stare slays knights instantly. What monster am I?
+A cockatrice
+A wyvern
+A harpy
+I am the giant bronze automaton forged to circle ancient Crete three times daily, hurling boulders at invading ships until his single ankle bolt was pulled. Who am I?
+Talos
+Colossus
+Golem
+I am the knotted tangled cord binding a royal wagon in Phrygia; prophecy promised Asia's crown to whoever untied me, until Alexander drew his sword. What knot am I?
+The Gordian Knot
+The Bowline
+The Hangman's Loop
+I am a naked sword hung by a single horsehair above a flattering courtier's banquet seat to teach the constant peril of wearing a crown. What warning am I?
+The Sword of Damocles
+Excalibur
+The Spear of Destiny
+I am a hollow wooden beast left outside besieged walls as a false peace offering, carrying armed warriors hidden inside my timber belly. What ruse am I?
+The Trojan Horse
+A siege ram
+A belfry tower
+I am a costly triumph whose ruinous casualties leave the victor nearly as broken as the vanquished foe. What bitter victory am I?
+A Pyrrhic victory
+A bloodless coup
+A hollow truce
+I am the narrow mountain pass where three hundred Spartan shields held back an empire's vast host for three legendary days. What battleground am I?
+Thermopylae
+Marathon
+Cannae
+I am the golden cup of Arthurian legend sought across perilous forests by pure-hearted knights, said to heal grievous wounds and grant grace. What relic am I?
+The Holy Grail
+The Philosopher's Stone
+The Horn of Plenty
+I am the misty enchanted island of Arthurian lore where apples grow without toil and wounded kings are ferried after their final battle. What isle am I?
+Avalon
+Atlantis
+Thule
+I am the silent sword thrust deep into stone and anvil before London's abbey, waiting for the rightful heir whose hand alone could draw it free. What legend am I?
+The Sword in the Stone
+Durandal
+Gram
+I am the curved blade of ancient myth that grows dull with use yet sharpens every time a scholar tests wits against another mind. What metaphor am I?
+Iron sharpening iron
+Steel quenching water
+Stone grinding grain
+I am the narrow golden ratio woven into nautilus shells, sunflower spirals, and cathedral proportions since ancient times. What harmony am I?
+The Golden Ratio
+The Prime Sieve
+The Square Root
+I am the silent invisible force that pulls every dropped arrow, falling boulder, and orbiting moon forever toward the center of mass. What law am I?
+Gravity
+Inertia
+Magnetism
+I am the strange lodestone force mined from dark hills that pulls iron needles across water without ever touching them. What hidden power am I?
+Magnetism
+Alchemy
+Friction
+I am a secret cipher forged by Roman generals that shifts every letter of a war dispatch a fixed number of steps down the alphabet. What code am I?
+A Caesar cipher
+A runic seal
+A wax signet
+I am an invisible heat-revealed ink squeezed from tart yellow lemons; a spy's parchment stays blank until held gently above a candle flame. What trick am I?
+Invisible ink
+Oak-gall ink
+Silverpoint
+I am the ancient rule of medieval logic warning scholars never to invent needless spirits or complex causes when the simplest explanation suffices. What principle am I?
+Occam's Razor
+The Liar Paradox
+Pascal's Wager
+I am a sealed stone room with no windows, no chimney, and no door, yet I open effortlessly when a hero realizes the truth hidden in his own mind. What lock am I?
+A riddle seal
+A portcullis
+A drawbridge
+I am the silent price paid by every hero who learns too late that saving a kingdom can mean losing the very person they came to rescue. What bitter truth am I?
+Sacrifice
+Cowardice
+Avarice
+I am a map without parchment, a blade without steel, and a shield without oak; carried only inside a cool head, I win wars before the first arrow flies. What am I?
+Strategy
+Luck
+Brute force
+I am the quiet courage that rises when your last torch gutters out, your strikes run thin, and only steady nerves stand between triumph and the dark. What virtue am I?
+Resolve
+Vanity
+Greed

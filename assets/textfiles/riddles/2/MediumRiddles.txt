@@ -298,3 +298,1103 @@ My iron spikes lie hidden in the mud before the gate, built to lame the warhorse
 Caltrop
 Flail
 Poniard
+[ice] Every second turn in the Frozen Depths, the Glacier Troll swings its frostbitten weapon for heavier retaliation. What is this battle trait called?
+Runic Frost Club
+Glacial Shell
+Glacial Slam
+[ice] Which defensive armor on the Ice Golem reduces standard hits by thirty percent until shattered by a Heavy Strike, critical hit, or Class Ability?
+Glacial Shell
+Frost Carapace
+Rime Barrier
+[ice] Every third turn in the frozen cavern, the Yeti prepares a double-damage retaliation blow. What is this telegraphed boss intent named?
+Glacial Slam
+Blizzard Roar
+Permafrost Crush
+[ice] Before the Yeti unleashes Glacial Slam on its third beat, what calmer telegraph warns you that frost is building?
+Gathering Frost
+Biting Wind
+Shivering Ground
+[ice] Which tactical choice against the Ice Golem permanently cracks its Glacial Shell so every subsequent attack deals full damage?
+Heavy Strike, critical, or ability
+Guard Strike alone
+Sneaking behind the pillar
+[ice] In the Frozen Depths, which turn cadence makes the Glacier Troll swing its Runic Frost Club for 1.5x counter damage?
+Every even turn
+Only turn one
+Every fifth turn
+[ice] When you freed the shackled kingdom soldier in the ice cell, what hidden corridor past his prison did he hint you should explore?
+Another door past the Hall of Chains
+A hidden hatch beneath Surtees' counter
+A frozen stair behind Kael's pedestal
+[ice] Which of the four frost-rimmed tomes in the ice library grants an Agility boost rather than Strength or Wisdom?
+The Whispering Winds
+The Art of Warfare
+The Ancient Lore
+[ice] Which ice-library volume bears an embossed eagle and sharpens your Observation inside the dungeon?
+The Heart of the Forest
+The Whispering Winds
+The Ancient Lore
+[ice] What bitter fate befell the captured kingdom warrior's armor and skin inside the frosted cell?
+Brittle cracked steel and frostbite
+Melted plate and ash burns
+Rusted mail and snake venom
+[ice] Why did Kael, the Icekeeper demand an answer before allowing passage to his frozen treasure chest?
+To test whether a trespasser is worthy
+To collect royal tolls for Aethoria
+To summon the Glacier Troll
+[ice] Which tactical response on turn three of the Yeti fight saves your Health from a doubled Glacial Slam counterattack?
+Guard Strike or counter-negating ability
+Repeating Standard Strikes blindly
+Waiting until strikes expire
+[ice] Beneath the ice-covered archway, what strange sound accompanied the Yeti's furious growl as it closed in?
+Ice cracking around its steps
+Iron chains rattling from above
+Distant bells tolling midnight
+[ice] Which pair of weapons or features makes the Ice Golem's ambush in room five so perilous to hasty fighters?
+Frost-coated slick stone and ice-shard fists
+Venomous barbs and quicksand pits
+Flaming whips and sulfur vents
+[ice] Carved in pale stone above frozen waters, what dual healing does the sapphire well promise weary travelers?
+Wounds of both flesh and spirit
+Broken blades and lost gold
+Shattered shields and empty quivers
+[ice] I am a silent winter ship that sails no wind, nine parts hidden beneath cold waves while my pale crown splits oak hulls. What am I?
+An iceberg
+A reef
+A sandbar
+[ice] Born without flame yet biting like fire, I turn green branches to crackling glass whenever freezing rain coats winter boughs. What am I?
+Glaze frost
+Morning mist
+Dry hail
+[ice] I am the bitter wind that races down alpine peaks at night, stealing warmth through mail and wool alike. What cold gale am I?
+A katabatic gust
+A sea breeze
+A trade wind
+[ice] Men build me in northern rivers using oak logs and frozen blocks to haul timber across deep currents until spring breaks me apart. What winter crossing am I?
+An ice bridge
+A pontoon dock
+A ferry barge
+[ice] In northern folklore, I am the pale rimed spirit said to etch fern-like silver patterns across cottage glass before dawn. Who am I?
+Jack Frost
+The Sandman
+The Green Man
+[jungle] After every exchange it survives in the Overgrown Halls, the Jungle Troll knits back ten percent of its maximum Health. What is this trait called?
+Moss Regeneration
+Tangled Vines
+Thorned Carapace
+[jungle] On turn two and every third turn after, the Jungle Golem lashes out to drain one strike on an unguarded counter. What is this trait named?
+Tangled Vines
+Moss Regeneration
+Coiling Roots
+[jungle] Every third turn in the jungle clearing, the colossal ape guardian bristles with 1.6x retaliatory spikes. What is this boss intent called?
+Thorned Carapace
+Moss Regeneration
+Canopy Smash
+[jungle] Before the Jungle Warden raises Thorned Carapace on its third beat, what warning intent signals its vines tightening?
+Coiling Vines
+Shaking Canopy
+Primal Roar
+[jungle] Which tactical action lets a hero bypass the Jungle Warden's Thorned Carapace retaliation safely?
+Guard Strike or Class Ability
+Repeated open Standard Strikes
+Retreating to the previous room
+[jungle] Against the Jungle Troll's Moss Regeneration, why is dragging the fight out with timid strikes dangerous?
+It heals 10% Max HP each exchange
+It summons a second troll on turn four
+It doubles its armor every round
+[jungle] What rough natural texture covered the gold-embossed bindings of the four tomes in the jungle library?
+Bark of ancient trees
+Scales of river serpents
+Woven palm leaves
+[jungle] In the mossy jungle cell, what grim nickname did the chained soldier give the Jungle Warden's patrolling servants?
+Those butchers
+The ash hounds
+The sand raiders
+[jungle] Which glowing stones embedded in the Jungle Golem's chest pulse as its stone fists crackle with snapping roots?
+Amber-like crystals
+Crimson rubies
+Frost-blue opals
+[jungle] How tall does the colossal ape monarch of the Overgrown Halls tower when it steps out of the parting trees?
+Nearly thirty feet tall
+Barely eight feet tall
+Over ninety feet tall
+[jungle] Which sound echoed through the jungle clearing as the giant ape challenged you before charging?
+Beating its chest like thunder
+Ringing a bronze temple bell
+Hissing like boiling steam
+[jungle] Unlike the frozen library's silver titles, what precious metal embossed the covers of the four jungle library books?
+Gold
+Copper
+Pewter
+[jungle] When you stepped into the jungle respite chamber, what warm light reflected off the calm surface of the wooden well?
+Soft flickering candles
+Blue frost lanterns
+Crimson magma veins
+[jungle] Why did Zha'thik, the Jungleheart guard the clearing where a forgotten king's statue stood on a pedestal?
+To test intruders with a riddle
+To trade rare healing potions
+To hide from the Yeti
+[jungle] Which tactical defense stops the Jungle Golem's Tangled Vines from draining a precious strike on turn two?
+Guard Strike or a negating ability
+Using an unguarded Heavy Strike
+Ignoring the telegraph completely
+[jungle] I am a towering rainforest giant whose broad roots flare like castle buttresses to hold me upright in shallow wet soil. What am I?
+A kapok tree
+A weeping willow
+A desert palm
+[jungle] I am a silent emerald hunter coiled high in mossy boughs, squeezing breath from careless prey rather than striking with venom. What serpent am I?
+A constrictor
+A viper
+A cobra
+[jungle] I am a bright forest jewel that hums without a song, beating my tiny wings so fast I hover backward before red blossoms. What bird am I?
+A hummingbird
+A kingfisher
+A toucan
+[jungle] My cup-shaped crimson leaves hold pools of rainwater scented with nectar, luring clumsy insects down slippery walls to drown. What jungle plant am I?
+A pitcher plant
+A bramble bush
+A lotus pad
+[jungle] I travel in black rivers across the damp jungle floor, stripping fallen beasts to clean white bone before vanishing into the undergrowth. What swarm am I?
+Army ants
+Locusts
+Hornets
+[desert] Behind a makeshift counter of woven rugs inside a dimly lit desert tent sits a lean, grey-bearded merchant. What is his name?
+Khalil
+Surtees
+Morwen
+[desert] Which greeting does Khalil speak as he welcomes weary travelers into his incense-scented desert tent?
+Ahlan wa sahlan
+Hail and well met
+Peace to the dead
+[desert] Inside Khalil's dimly lit desert tent, what kind of vessel holds his shimmering golden Essence of Fortitude?
+A thin glass vial
+A bronze goblet
+A leather waterskin
+[desert] Which stoppered flask from Khalil's desert tent mends a parched traveler's body by restoring Health?
+Draught of Revitalization
+Essence of Fortitude
+Scroll of Ancient Wisdom
+[desert] Which shimmering golden vial sold by Khalil renews a hero's Strength with the spirit of the desert?
+Essence of Fortitude
+Draught of Revitalization
+Oasis Nectar
+[desert] Which brittle, faded parchment sold by Khalil sharpens a seeker's Wisdom with forgotten lore of the sands?
+Scroll of Ancient Wisdom
+The Hidden Glyphs
+The Silent Zephyrs
+[desert] In the sandstone desert library, which dark cracked-leather scroll bears crossed scimitars and teaches desert warfare?
+The Sands of Strategy
+The Silent Zephyrs
+The Oasis Eye
+[desert] Which pale sky-blue roll in the desert library bears a stylized dune and carries subtle whispers on the wind?
+The Silent Zephyrs
+The Sands of Strategy
+The Hidden Glyphs
+[desert] Which massive brown-leather tablet in the desert library is etched with spiralling symbols of forgotten magic?
+The Hidden Glyphs
+The Oasis Eye
+The Sands of Strategy
+[desert] Which faded green bundle in the desert library bears a soaring hawk emblem to sharpen Observation?
+The Oasis Eye
+The Silent Zephyrs
+The Hidden Glyphs
+[desert] Sculpted from swirling sand and sun-baked clay with glowing amber eyes, who demands an answer before his desert chest?
+Razul, the Sandshaper
+Ahmose, the Crypt Lord
+Khalil, the Merchant
+[desert] What colossal eyeless predator erupts in a geyser of sand using sensory barbs to track vibrations across the dunes?
+The Sandwyrm
+The Giant Scorpion
+The Dune Viper
+[desert] Which opening-turn ambush trait lets the Sandwyrm strike back for 1.35x counter damage while its armored plates cut normal hits by a quarter?
+Sandstone Ambush
+Venomous Stinger
+Curse of the Sands
+[desert] Which attacks pierce straight through the Sandwyrm's Armored Scales without suffering twenty-five percent damage reduction?
+Heavy Strike, critical, or ability
+Guard Strike alone
+Standard non-critical strikes
+[desert] Which colossal arachnid guards room eight of the Sunken Sands with obsidian eyes and a barbed venomous tail?
+The Giant Scorpion
+The Sandwyrm
+The Crypt Spider
+[desert] What battle trait allows the Giant Scorpion to inject stacking poison (+20% counter damage per stack, up to three) on unguarded hits?
+Venomous Stinger
+Sandstone Ambush
+Desert Blight
+[desert] How can a careful hero prevent the Giant Scorpion from adding new Venom stacks during its retaliation?
+Use Guard Strike or negate retaliation
+Spend two strikes on Heavy Strike
+Let the timer run low
+[desert] Emerging from a sandstone sarcophagus wrapped in centuries-old linen, who is the seven-foot undead guardian of the Sunken Sands?
+Ahmose the Pharaoh
+Razul the Sandshaper
+Athelon the Specter
+[desert] Every third turn in the sandstone crypt, Ahmose unleashes a 1.75x counterattack that also drains one strike unless blocked. What is this intent called?
+Curse of the Sands
+Blood Siphon
+Sandstone Ambush
+[desert] Before Ahmose casts Curse of the Sands on turn three, what ominous warning intent precedes it on turn two?
+Shifting Dunes
+Rising Dust
+Sarcophagus Seal
+[desert] What perilous trap holds the Princess's tattered butler waist-deep in the crumbling desert ruins?
+A shimmering patch of quicksand
+A sunken iron spike pit
+A tangled net of reeds
+[desert] What tempting prize glints half-buried near the sinking butler if you choose greed over mercy in the desert?
+A potion vial
+A pharaoh's crown
+A ruby scimitar
+[desert] In the cool desert respite grotto, what clear water source shimmers at the center beneath dappled sunlight?
+A spring-fed oasis pool
+A cracked marble fountain
+A wooden dungeon well
+[desert] What faint scent fills the colossal sandstone crypt where Ahmose the Pharaoh rises beside flickering braziers?
+Decay and ancient spices
+Fresh cedar and steam
+Wet moss and pine needles
+[desert] In Ahmose's dying whisper before the sands swallow his linen form, what chilling truth does he reveal about Sophie and Malvel?
+She is his partner, not a prisoner
+She stole his golden scepter
+She fled back to the northern wilds
+[desert] I shimmer like cool blue water on the scorching horizon, yet vanish into dry dust whenever a parched caravan rides near. What desert illusion am I?
+A mirage
+An oasis
+A cloudburst
+[desert] Built of millions of fitted limestone blocks to shelter royal mummies beneath the burning sun, what triangular tomb am I?
+A pyramid
+An aqueduct
+A citadel
+[desert] Carved in sacred bird, eye, and reed shapes along crypt walls, what ancient picture-writing guards forgotten dynasties?
+Hieroglyphs
+Runestones
+Calligraphy
+[desert] I am a tall carved four-sided pillar of granite tapering to a pointed peak, set beside desert temples to catch the first rays of dawn. What monument am I?
+An obelisk
+A parapet
+A belfry
+[desert] I am a curved blade favored by desert riders, sweeping like a crescent moon to slice cleanly from horseback. What weapon am I?
+A scimitar
+A halberd
+A claymore
+[desert] I am a living ship of the dry sea, carrying heavy bales across trackless dunes for days without drinking from any spring. What beast am I?
+A camel
+An ox
+A destrier
+[desert] I am a sacred winged beetle carved from lapis or gold and tucked inside linen wrappings to guard a pharaoh's heart. What desert charm am I?
+A scarab
+A locust
+A moth
+[desert] Pressed from split river reeds along sunlit banks, I carried ancient scrolls long before calfskin parchment ruled northern halls. What writing sheet am I?
+Papyrus
+Vellum
+Canvas
+[desert] I am a howling wall of blinding yellow grit driven across the wastes by scorching gusts, burying roads and tents alike. What storm am I?
+A sandstorm
+A squall
+A hailstorm
+[desert] I am a hollowed stone casket carved with royal reliefs to hold an embalmed king inside a sealed crypt. What vessel am I?
+A sarcophagus
+A reliquary
+A brazier
+[desert] I am a long-necked desert bloom of palm shade and cold spring water, treasured above rubies by every caravan master. What refuge am I?
+An oasis
+A canyon
+A plateau
+[desert] Filled with cool spring water and slung from a camel's saddle, my stitched goat-hide belly keeps desert scouts alive. What container am I?
+A waterskin
+A cauldron
+A chalice
+[desert] I am a thorny ribbed pillar of green that stores rare desert rain inside my flesh, warning thirsty beasts away with needles. What plant am I?
+A cactus
+A cypress
+A fern
+[desert] I am a golden band of coiled bronze or linen wound around a traveler's head to shield face and eyes from blowing grit. What desert wear am I?
+A turban
+A visor
+A gorget
+[desert] I am a line of merchants, pack beasts, and armed guards crossing desolate dunes together so bandits dare not strike. What traveling company am I?
+A caravan
+A garrison
+A guild
+[desert] I am a small venomous desert reptile with hooded ribs that sways before striking swiftly across warm stone. What serpent am I?
+A cobra
+An eel
+A salamander
+[desert] I am a swirling spinning cone of hot grit that dances briefly across sun-baked flats before collapsing back into stillness. What desert whirl am I?
+A dust devil
+A waterspout
+A glacier wind
+[desert] I am fragrant dried tree resin burned on glowing coals in temple braziers to perfume ancient sandstone halls. What offering am I?
+Frankincense
+Sulfur
+Tar
+[desert] I am a shallow dried riverbed carved through desert rock, bone-dry for months until sudden mountain storms turn me into a torrent. What landform am I?
+A wadi
+A fjord
+A glacier
+[desert] I am a wind-sculpted hill of loose golden grains that slowly marches across the wasteland without ever taking a step. What am I?
+A dune
+A cliff
+A mesa
+[ghost] Cloaked in dark robes behind cobwebbed shelves in the Haunted Halls stands a gaunt keeper of forgotten things. What is her name?
+Morwen, the Witch
+Khalil, the Merchant
+Surtees, the Peddler
+[ghost] What eerie colour glows inside the glass vial of Phantom's Breath that Morwen holds up with a cryptic smile?
+Faintly glowing lavender mist
+Bubbling crimson oil
+Swirling emerald flame
+[ghost] Which dark iridescent vial from Morwen's shop eases nightmares and restores Health in the Haunted Halls?
+Elixir of Restless Slumber
+Phantom's Breath
+Scroll of Lost Echoes
+[ghost] Which glowing lavender mist sold by Morwen grants an all-stat surge in the Haunted Halls?
+Phantom's Breath
+Elixir of Restless Slumber
+Graveyard Dew
+[ghost] Which torn, fire-singed parchment from Morwen's shelves holds memories of lost wanderers and increases Wisdom?
+Scroll of Lost Echoes
+The Eyes of the Raven
+The Immortal Alucard
+[ghost] In the cursed castle library, which thick black-bound tome with gold lettering teaches strength through a giant's legend?
+The Cyclops Might
+The Weeping Wolfman
+The Immortal Alucard
+[ghost] Which obsidian-bound volume in the ghost library holds dark rites whispered to grant the speed and agility of a werewolf?
+The Weeping Wolfman
+The Cyclops Might
+The Eyes of the Raven
+[ghost] Which pale-blue velvet manuscript in the ghost library chronicles a vampire's centuries-long vitality?
+The Immortal Alucard
+The Cyclops Might
+The Weeping Wolfman
+[ghost] Which deep crimson volume in the ghost library bears a watchful bird emblem to grant supernatural insight and Observation?
+The Eyes of the Raven
+The Immortal Alucard
+The Weeping Wolfman
+[ghost] Woven from shadows with tattered robes and intense blue eyes, which spectral guardian tests your mind in the haunted chest chamber?
+Athelon, the Specter
+Razul, the Sandshaper
+Count Dracula
+[ghost] Blocking the misty opening alcove of the Haunted Halls, which rotting undead sentinel refuses to fall to a single ordinary killing blow?
+The Restless Zombie
+The Werewolf
+The Specter
+[ghost] What battle trait lets the Restless Zombie cling to 1 HP once unless destroyed by a Heavy Strike, critical hit, or Class Ability?
+Undying Resilience
+Blood Frenzy
+Blood Siphon
+[ghost] Which dark-furred, blood-eyed predator rises from fog-drenched earth to block room eight of the Haunted Halls?
+The Werewolf
+The Restless Zombie
+The Crypt Hound
+[ghost] Once the Werewolf drops below half Health, what ferocious trait gives it 1.45x counter damage and full counter lifesteal?
+Blood Frenzy
+Undying Resilience
+Blood Siphon
+[ghost] Who steps out of flickering candlelight in a flowing black cloak as the aristocratic vampire guardian of the Haunted Halls?
+Count Dracula
+Ahmose the Pharaoh
+Athelon the Specter
+[ghost] Every third turn in the haunted castle, Count Dracula retaliates for 1.5x damage and heals double the damage dealt. What is this intent named?
+Blood Siphon
+Blood Frenzy
+Crimson Gaze
+[ghost] On turn two of Count Dracula's fight, what chilling intent warns that Blood Siphon will strike on the following turn?
+Crimson Gaze
+Eternal Night
+Shadow Cloak
+[ghost] Why is Guard Strike especially vital on turn three against Count Dracula's Blood Siphon?
+Cutting counter damage starves his heal
+It breaks his silver armor permanently
+It doubles your gold reward
+[ghost] What grim hazard is dragging the Princess's terrified butler downward inside the shadowy crypt of the Haunted Halls?
+An open, yawning grave
+A shifting quicksand sinkhole
+A flooding dungeon well
+[ghost] What faintly glowing item rests at the edge of the open grave if you abandon the butler to the dark earth?
+An old dust-covered vial
+A silver crucifix
+A jewelled dagger
+[ghost] In the eerie ghost respite chamber, what cracked stone centerpiece holds mirror-still dark waters etched with glowing runes?
+An ancient haunted fountain
+A clear desert spring
+A wooden moss-covered well
+[ghost] What unsettling sound hums faintly from the depths of the still waters inside the haunted respite fountain?
+Lost souls murmuring below
+Running mountain rapids
+Hammers striking an anvil
+[ghost] Adorned across the cold stone walls of Count Dracula's hall, what eerie decorations seem to follow your every step?
+Portraits of long-dead ancestors
+Tapestries of desert chariots
+Banners of House Luminari
+[ghost] When Count Dracula falls in the castle mist, what shocking secret does he gasp with his dying breath?
+Sophie meets Malvel as a willing partner
+Malvel trapped him for a thousand years
+The King sent Dracula to guard the stairs
+[ghost] What metal has folklore long prized for forging blades and arrowheads capable of slaying a shapeshifting werewolf?
+Silver
+Bronze
+Copper
+[ghost] I toll slowly in ivy-draped stone spires when a funeral procession enters the misty churchyard. What mournful sound am I?
+A death knell
+A fanfare
+A lullaby
+[ghost] I am a tall wrought-iron fence tipped with spearheads, circling old mausoleums to keep the living out and rumors in. What boundary am I?
+A churchyard gate
+A drawbridge
+A stockade
+[ghost] I am a small silver or gold box inlaid with jewels that holds the sacred bones of long-dead saints inside abbey vaults. What vessel am I?
+A reliquary
+A tankard
+A flagon
+[ghost] I hang in dusty grey curtains from neglected crypt beams, spun by silent eight-legged tenants long after mourners depart. What am I?
+Cobwebs
+Tapestries
+Banners
+[ghost] I am a linen winding-sheet wrapped around the silent dead before they are laid inside cold stone vaults. What burial cloth am I?
+A shroud
+A surcoat
+A doublet
+[ghost] I am a pale nocturnal moth whose thorax bears the eerie pattern of a human skull, fluttering toward lonely crypt lamps. What insect am I?
+A death's-head moth
+A monarch
+A firefly
+[ghost] I am an above-ground stone house built with heavy bronze doors solely for the silent rest of noble families. What tomb am I?
+A mausoleum
+A granary
+A tavern
+[ghost] I am a faint ghostly glow seen hovering over damp graveyard soil at midnight, whispered by villagers to be wandering souls. What light am I?
+Corpse candle
+Hearthfire
+Starlight
+[ghost] I am a sharp wooden stake and a spray of pungent white cloves, kept beneath pillows in haunted valleys when nights grow long. What defense am I?
+Vampire wards
+Siege tools
+Hunting snares
+[ghost] I am a hooded skeletal figure of medieval woodcuts, carrying a curved harvest blade and an hourglass for king and beggar alike. Who am I?
+The Grim Reaper
+The Green Knight
+The Wandering Bard
+[ghost] I am a mournful wailing spirit of Celtic folklore whose midnight cry outside a castle window foretells a death within. What phantom am I?
+A banshee
+A dryad
+A selkie
+[ghost] I am a soulless animated corpse raised from the churchyard soil by forbidden dark rites, moving with stiff, hollow limbs. What undead am I?
+A zombie
+A griffin
+A centaur
+[ghost] I am a hollow echoing voice that lingers in empty stone corridors long after the speaker has vanished into the mist. What haunting sound am I?
+A whisper
+A thunderclap
+A fanfare
+[ghost] I am the cold white vapour that blankets graveyards and moors before dawn, swallowing lanterns ten paces away. What shroud of air am I?
+Fog
+Soot
+Smoke
+[ghost] I am a tall iron stand holding a ring of dripping white tapers beside stone coffins during midnight vigils. What fixture am I?
+A candelabra
+A windlass
+A loom
+[ghost] I am a carved stone angel weeping silently beside mossy graves, untouched by rain or passing centuries. What memorial am I?
+A statue
+A gargoyle
+A milestone
+[ghost] I am a bitter herb of ancient superstition hung above cottage thresholds to turn back hexes and restless ghosts. What plant am I?
+Rue
+Barley
+Clover
+[ghost] I am a ghostly black hound with burning red eyes said in northern legends to prowl lonely crossroads on moonless nights. What omen am I?
+A hellhound
+A sheepdog
+A greyhound
+[ghost] I am a dusty, cobwebbed underground hall lined with rows of stacked bones beneath an ancient cathedral. What chamber am I?
+Catacombs
+Stables
+Armories
+[ghost] I am a chilling dread that crawls down the spine when candle flames bend in a draftless crypt. What feeling am I?
+A shiver
+A fever
+A slumber
+Who was the leader of House Falkreath with whom Princess Sophie secretly fell in love, according to the rescued butler?
+Eldred
+Sir Henry
+Surtees
+Why did Princess Sophie abandon her loyal butler to die inside the Floor 2 dungeon chamber?
+He knew her secret about Eldred
+He stole gold from the treasury
+He lost her royal signet ring
+In the Floor 2 sealed chest vision, what magical object reveals Malvel and Sophie conspiring in a candlelit room?
+A glowing orb
+A silver mirror
+A cracked hourglass
+In the glowing orb vision on Floor 2, what harsh word does Malvel use to describe the hero marching through the dungeon?
+A pawn
+A rival
+A brother
+According to the Floor 2 orb vision, why did Sophie and Malvel stage her abduction?
+To make Aethoria tear itself apart
+To ransom her for five ships
+To test the King's Guard recruits
+What was the real cause of the war between Aethoria and House Falkreath, according to Surtees' Book of Knowledge?
+Heavy taxes and greedy royal demands
+Falkreath raiding Aethoria's ships
+A border duel over a crown jewel
+How does the damp hidden letter found at the Floor 1 respite well describe the King's view of Sophie and Eldred's love?
+He would never approve of them
+He blessed their wedding publicly
+He sent Eldred to rule the north
+What base countdown timer governs every Floor 2 Medium riddle before Wisdom adds bonus seconds?
+Fifteen seconds
+Twenty seconds
+Ten seconds
+On Floor 2, how many sealed treasure chests must be unlocked separately through timed riddles?
+Two chests
+One chest
+Four chests
+Which Floor 2 room's sealed chest unlocks both the orb vision and a point of reputation when solved?
+Room five
+Room one
+Room nine
+How much does a correct Medium riddle on Floor 2 raise all stats before class multipliers and streak bonuses?
++1.5 to all stats
++0.75 to all stats
++5 to all stats
+How much does an incorrect Medium riddle answer deduct from all stats on Floor 2 before clamping at zero?
+-3 to all stats
+-1 to all stats
+-0.5 to all stats
+How much does letting a Floor 2 riddle timer expire deduct from all stats?
+-1 to all stats
+-3 to all stats
+-4.5 to all stats
+At what Observation threshold does a hero automatically eliminate one false answer on every timed riddle?
+Above thirty
+Above five
+Above ninety
+How does Wisdom calculate the bonus seconds added to every timed dungeon riddle?
+Floor of Wisdom divided by two
+Double your Strength score
+Equal to your current Health
+How does Agility determine how many extra combat strikes a hero receives per battle?
+Floor of Agility divided by ten
+One strike per point of Agility
+Half of your Observation stat
+How does Accuracy determine a hero's probability of landing a double-damage critical hit?
+Accuracy divided by fifty, max 95%
+Always exactly twenty percent
+Strength divided by ten
+Which combat action spends two strikes to deal amplified damage and pierce enemy shields or armor plates?
+Heavy Strike
+Guard Strike
+Standard Strike
+When using Guard Strike, how much of an enemy's normal counterattack damage gets through your guard?
+Twenty-five percent
+One hundred percent
+Zero percent always
+Which hero's once-per-battle ability restores Health mid-fight while piercing defensive wards?
+The Mage's Arcane Surge
+The Warrior's Shield Bash
+The Ranger's Precision Shot
+Which hero's once-per-battle ability deals a guaranteed 2.5x Accuracy critical strike that pierces boss wards?
+The Ranger's Precision Shot
+The Rogue's Shadow Step
+The Mage's Arcane Surge
+Which hero's once-per-battle ability completely evades retaliation and refunds the combat strike spent?
+The Rogue's Shadow Step
+The Warrior's Shield Bash
+The Ranger's Precision Shot
+Which hero's once-per-battle ability staggers the foe and completely blocks its counterattack for that exchange?
+The Warrior's Shield Bash
+The Mage's Arcane Surge
+The Ranger's Precision Shot
+On Floor 2, what happens to your Health and stats when you descend the stairway from Floor 1?
+They carry over unchanged
+They reset to starting values
+Health refills to one hundred
+On Floor 2, which encounter choice rewards reputation and reveals why the princess betrayed her servant?
+Saving the wounded butler
+Taking the half-buried vial
+Sneaking past the crypt
+If you drink at the Floor 2 respite instead of searching for supplies, does drinking award reputation like Floor 1 did?
+No, it grants Health only
+Yes, it grants two reputation
+No, it lowers your Wisdom
+What happens to the fifth-room orb vision and its reputation if you fail that chest's riddle on Floor 2?
+Both vision and reputation are lost
+The orb still plays without loot
+You may retry the seal once
+Which two doors wait at the bottom of the Floor 1 stairway when entering Floor 2?
+Desert and Ghost
+Ice and Jungle
+Lava and Swamp
+In Floor 2's opening three rooms, which three chamber types are shuffled once when you enter the floor?
+Library, chest, and battle
+Shop, boss, and respite
+Encounter, boss, and chest
+How many total cumulative riddles have you faced once you clear both Floor 1 and Floor 2?
+Sixteen riddles
+Eight riddles
+Twenty-four riddles
+Why are Floor 2 riddles filtered dynamically based on your Floor 1 biome choice?
+To exclude lore from unvisited routes
+To make the timer run faster
+To remove all boss riddles
+What all-stat bonus do you gain if you abandon the Floor 2 butler and claim the glowing vial instead?
++3 to all stats, no reputation
++10 Health and two reputation
++1 Wisdom only
+When you defeat either Floor 2 guardian, what besides passage downward do they bestow with their dying revelation?
+One point of reputation
+A second class ability
+Full stat reset
+What happens if you choose to sneak past the room-eight monster on Floor 2?
+You skip combat reward but face a riddle
+You avoid both combat and riddle
+You automatically fight the boss
+Which stat receives a 1.5x growth bonus on all-stat rewards for every one of the four hero classes?
+Health
+Strength
+Observation
+What happens to your current riddle streak counter if you pick a wrong answer or run out of time?
+It resets to zero
+It drops by one
+It stays frozen for one room
+What happens to stats if a wrong riddle penalty is larger than a stat's current value?
+They stop at zero, never negative
+They turn negative and halve speed
+They drain extra Health instead
+At what consecutive correct-riddle streak does the five-percent streak reward bonus activate?
+Five or more in a row
+Two in a row
+Twelve in a row
+Which Floor 2 battle features an enemy whose opening room and room eight numbering swap between story files in the desert?
+Sandwyrm first, Giant Scorpion eighth
+Yeti first, Glacier Troll eighth
+Dracula first, Zombie eighth
+In the Book of Knowledge, how did House Falkreath's people earn their livelihood before Aethoria's crushing levies?
+Rich lands, crops, and hard work
+Piracy along the western coast
+Mining obsidian beneath volcanoes
+What final demand from Aethoria's king broke House Falkreath's patience and sparked war?
+Land, crops, and soldiers for his war
+Converting their castle into an abbey
+Surrendering their ancient library
+When a hero answers a Floor 2 chest seal correctly, what all-stat treasure bonus can they claim once?
++4 to all stats before multipliers
++2 to all stats before multipliers
++10 Health only
+Why is Pause unavailable once a dungeon riddle countdown begins?
+Timed riddles cannot be paused
+The keyboard is locked completely
+Only the Mage may pause timers
+Which merchant's wares on Floor 2 offer Phantom's Breath for an all-stat boost instead of single-stat Strength?
+Morwen in the Haunted Halls
+Khalil in the Sunken Sands
+Surtees on Floor 1
+What do both Ahmose the Pharaoh and Count Dracula independently warn you about as they collapse?
+You are playing into Sophie and Malvel's hands
+The stairway to Floor 3 is collapsed
+Surtees is secretly a dark sorcerer
+I am stripped of my fleece, scraped with pumice, ruled in straight lines, and scarred by a bird's feather so kings' deeds outlive their bones. What am I?
+A manuscript
+A tapestry
+A shield
+Swallowed by earth I lie buried in silence; drowned by rain I wake green and rise golden to feed castle and cottage alike. What humble life am I?
+A wheat seed
+An iron ore
+A river stone
+I drink from no spring yet weep hot wax; I eat my own white body to drive darkness from the monastery desk. What am I?
+A taper
+A brazier
+A lantern
+Born in the forest with iron teeth, I bite through oak trunks back and forth until giants fall to build warships. What woodworker's blade am I?
+A saw
+A chisel
+A plane
+Two iron sisters joined at the waist, we never quarrel yet snap shut together to clip wool from sheep and silk for banners. What tool am I?
+Shears
+Tongs
+Calipers
+I have a wooden belly, a single iron eye, and I glide across rough planks shaving curls of fragrant cedar like ribbons. What carpenter's tool am I?
+A wood plane
+An adze
+A mallet
+I spin in dizzy circles on a slender point while nimble fingers draw raw wool into long strong threads for cloaks. What humble tool am I?
+A spindle
+A shuttle
+A bobbin
+I dart back and forth between taut linen threads like a wooden boat crossing a woven sea. What weaver's tool am I?
+A shuttle
+A needle
+A distaff
+I am forged hollow with a clapper for a heart; hung in a wooden yoke, I call farmers from the field and monks to midnight prayer. What am I?
+A church bell
+A warhorn
+A cymbal
+Wound tight with twisted sinew and cranked by iron gears, I loose short heavy bolts that punch straight through plate armor. What siege weapon am I?
+A crossbow
+A sling
+A javelin
+Mounted on creaking wheels like a giant crossbow, my twin torsion arms hurl iron-tipped spears across entire castle courtyards. What siege engine am I?
+A ballista
+A trebuchet
+A mangonel
+I am a wheeled wooden tower taller than fortress walls, wrapped in wet hides so besiegers can drop a bridge onto the battlements. What siege engine am I?
+A siege tower
+A battering ram
+A palisade
+I am a sharp iron-headed spear nearly twenty feet long, braced in dense ranks by foot soldiers to halt charging knights. What polearm am I?
+A pike
+A dirk
+A mace
+I am a flanged club of solid steel built not to slice chainmail, but to cave in iron helms and shatter shields by sheer weight. What weapon am I?
+A mace
+A foil
+A stiletto
+I am a small round shield held in a single fist, danced swiftly in duels to deflect swift thrusts rather than heavy lances. What defense am I?
+A buckler
+A pavise
+A tower shield
+I am a tall curved wooden shield propped on the ground to shelter crossbowmen while they crank and reload beneath enemy arrows. What shield am I?
+A pavise
+A buckler
+A gorget
+I am a collar of curved steel buckled snugly around a knight's throat to turn aside stray blades and bodkin shafts. What armor piece am I?
+A gorget
+A greave
+A sabaton
+I am armored steel shoes jointed like a lobster's tail so a mounted knight's feet remain nimble in the stirrups. What armor piece am I?
+Sabatons
+Gauntlets
+Pauldrons
+I am broad rounded plates strapped over a warrior's shoulders to shed downward greatsword blows. What armor piece am I?
+Pauldrons
+Vambraces
+Cuisses
+I am a padded quilted jacket worn beneath iron mail so the heavy rings do not bruise skin or freeze against the ribs. What garment am I?
+A gambeson
+A tabard
+A mantle
+I am a sleeveless cloth tunic emblazoned with a house's colors and beasts, worn over armor to tell friend from foe in battle dust. What garment am I?
+A tabard
+A shroud
+A cassock
+I am the woven iron hood draped beneath a helmet to guard a soldier's skull, ears, and neck in melee. What armor part am I?
+A coif
+A crest
+A plume
+I am a heavy iron grate dragged across plowed soil behind oxen to break stubborn clods and cover freshly sown grain. What farm engine am I?
+A harrow
+A sickle
+A flail
+I am a sturdy two-wheeled cart drawn by horses across cobbled roads to haul barrels, timber, and siege stones. What vehicle am I?
+A wain
+A barge
+A skiff
+I am a flat-bottomed river boat poled through shallow canals laden with wool bales, limestone blocks, and casks of wine. What vessel am I?
+A barge
+A caravel
+A galleon
+I am a nimble three-masted ocean ship with triangular sails that lets medieval explorers tack against headwinds. What ship am I?
+A caravel
+A raft
+A coracle
+I am a heavy iron claw tethered to thick rope and dropped into ocean mud to hold a tall warship steady against the tide. What nautical gear am I?
+An anchor
+A rudder
+A bowsprit
+I am a flat wooden blade hinged to a ship's stern, turned by the helmsman to steer the entire vessel across dark waves. What ship part am I?
+A rudder
+A keel
+A mast
+I am the long stout timber spine running beneath a vessel's hull from bow to stern, keeping the ship upright in wild swells. What ship part am I?
+The keel
+The crow's nest
+The yardarm
+I am a small lookout basket lashed high atop a ship's mainmast where a keen-eyed sailor watches for reefs and pirates. What perch am I?
+The crow's nest
+The forecastle
+The bilge
+I am a brass disk etched with horizons and star pointers, held up to the night sky so mariners measure latitude far from shore. What instrument am I?
+An astrolabe
+An hourglass
+A barometer
+I am a magnetized iron needle balanced on a cork or brass pin, forever pointing toward the cold northern pole through fog and storm. What guide am I?
+A compass
+A sextant
+A sundial
+I am a carved stone dial mounted in a monastery garden whose silent shadow walks across Roman numerals as the sun crosses heaven. What timepiece am I?
+A sundial
+A pendulum
+A water clock
+I am a brass tripod and hollow glass bulb heated over charcoal to separate pure spirits and herbal essences drop by drop. What alchemist's vessel am I?
+An alembic
+A crucible
+A mortar
+I am a thick clay cup built to withstand white-hot furnace flames while melting gold, silver, or bronze into glowing liquid. What vessel am I?
+A crucible
+A flagon
+A decanter
+I am a heavy stone bowl paired with a rounded club, grinding dried roots, saffron, and sulfur into fine apothecary dust. What pair am I?
+Mortar and pestle
+Anvil and hammer
+Quern and spindle
+I am the medieval healer and mixer of dried roots, tinctures, poultices, and bitter tonics behind rows of labelled glass jars. What trade am I?
+An apothecary
+A chandler
+A scrivener
+I am a skilled court copyist bent over a slanted desk, dipping goose quills into oak-gall ink and vermilion pigment all day. What trade am I?
+A scrivener
+A cooper
+A farrier
+I am the blacksmith specialized in trimming hooves, fitting curved iron shoes, and tending lame warhorses. What trade am I?
+A farrier
+A fletcher
+A fuller
+I am an association of master artisans in a medieval town who set fair prices, test apprentices, and guard craft secrets. What body am I?
+A guild
+A fief
+A shire
+I am a tract of land and peasants granted by a king to a loyal lord in exchange for military service and sworn homage. What feudal holding am I?
+A fief
+A tithe
+A charter
+I am a royal parchment stamped with the great wax seal granting a growing town the right to hold markets and govern itself. What document am I?
+A charter
+A writ
+A ballad
+I am a wandering knight of romance who rides across realms without a fixed manor, seeking tournaments, monsters, and honor. What title am I?
+A knight-errant
+A castellan
+A reeve
+I am the trusted governor left in charge of a great fortress, its garrison, and its drawbridge whenever the lord rides to war. What office am I?
+A castellan
+A minstrel
+A page
+I am a noble boy sent at age seven to serve at table, learn court manners, and wait on lords before becoming a squire. What rank am I?
+A page
+A herald
+A seneschal
+I am a medieval ceremony where a kneeling squire receives a flat sword tap upon each shoulder and rises a sworn knight. What rite am I?
+The accolade
+The vigil
+The coronation
+I am a royal fee collected at stone bridges, river ferries, and town gates from every merchant cart passing through. What medieval charge am I?
+A toll
+A ransom
+A dowry
+I am a solemn pause in warfare agreed by rival commanders so both armies may tend the wounded and bury their dead. What agreement am I?
+A truce
+A siege
+A levy
+I am the curved stone arch propping up the tall outer walls of a Gothic cathedral so wide stained-glass windows can flood the nave with light. What structure am I?
+A flying buttress
+A portcullis
+A drawbridge
+I am the peaceful covered walkway wrapping around a monastery's square herb garden where monks stroll in silent meditation. What place am I?
+A cloister
+A dungeon
+A bailey
+I am the outer walled courtyard of a castle where smithies, stables, kitchens, and barracks shelter villagers during raids. What castle area am I?
+The bailey
+The keep
+The crypt
+I am the projecting stone gallery atop castle walls with floor openings through which defenders drop boiling pitch and rocks on sappers. What defense am I?
+Machicolations
+Arrow slits
+Crenellations
+I am a secret small doorway hidden in a fortress wall, letting messengers slip out or defenders launch a surprise sally during a siege. What gate am I?
+A postern gate
+A barbican
+A drawbridge
+I am a fortified stone gatehouse jutting forward before a castle's main entrance to trap attackers in a narrow kill zone. What fortress part am I?
+A barbican
+A belfry
+A cloister
+I am an earthen trench dug secretly beneath enemy castle walls by miners who prop the tunnel with timber and set it ablaze to collapse the stone. What siege tactic am I?
+Sapping
+Jousting
+Foraging
+I am a bright heraldic bird painted with wings spread on shields, yet in nature I stoop faster than any living creature to strike prey mid-air. What hunter am I?
+A peregrine falcon
+A golden eagle
+A barn owl
+I am the noble medieval sport of training hooded hawks on thick leather gauntlets to hunt wildfowl across open moors. What pastime am I?
+Falconry
+Archery
+Jousting
+I am a dark sticky black resin boiled from pine wood to waterproof wooden ship planks and coat flaming siege arrows. What substance am I?
+Pitch
+Tallow
+Chalk
+I am rendered mutton or beef fat poured into molds to make humble smokier candles for peasant cottages instead of pricey beeswax. What wax am I?
+Tallow
+Amber
+Resin
+I am a yellow fossilized tree resin washed ashore from northern seas, prized in amulets because rubbing me makes straw cling like magic. What stone am I?
+Amber
+Quartz
+Obsidian
+I am a sharp volcanic black glass chipped into keen blades and scrying mirrors when iron is scarce. What dark stone am I?
+Obsidian
+Granite
+Limestone
+I am a bright scarlet mineral ground by medieval illuminators to paint bold red capital letters at the start of manuscript chapters. What pigment am I?
+Vermilion
+Ochre
+Indigo
+I am a deep sky-blue pigment prized more costly than gold by medieval painters, ground from rare stone hauled over mountain trade routes. What color am I?
+Ultramarine
+Charcoal
+Chalk white
+I am a bitter yellow volcanic stone that smells of rotten eggs and burns with a choking blue flame in alchemists' furnaces. What element am I?
+Sulfur
+Saltpeter
+Tin
+I am a white crystalline mineral scraped from damp cellar walls, combined with charcoal and sulfur to wake thunderous black powder. What ingredient am I?
+Saltpeter
+Alum
+Gypsum
+I am a woven wall hanging larger than a banquet table, dyed in madder and woad to keep winter drafts out and illustrate royal victories. What art am I?
+A tapestry
+A fresco
+A mosaic
+I am pictures painted straight onto wet lime plaster so my colors bond permanently into abbey ceilings and chapel walls. What art am I?
+A fresco
+An etching
+A woodcut
+I am tiny cubes of colored glass and stone set patiently into mortar to form glittering saints and lions across basilica floors. What art am I?
+A mosaic
+A tapestry
+A relief
+I am a tall stained-glass wheel set high above cathedral doors, turning afternoon sunlight into jewel-toned petals across the flagstones. What window am I?
+A rose window
+A lancet
+A dormer
+I am a wooden stringed box cranked with a handle instead of a bow, droning medieval dance tunes across village fairs. What instrument am I?
+A hurdy-gurdy
+A psaltery
+A shawm
+I am a loud double-reed woodwind played alongside drums in castle courtyards to herald feasts and royal processions. What medieval horn am I?
+A shawm
+A lyre
+A harp
+I am a wandering poet-composer of southern courts who writes songs of courtly love, chivalry, and distant crusades. Who am I?
+A troubadour
+A beadle
+A bailiff
+I am a medieval morality play performed on wheeled pageant wagons in market squares to teach townsfolk of virtue and folly. What drama am I?
+A mystery play
+A tournament
+A masque
+I am a long narrow banquet hall table set on removable wooden frames so servants can clear the floor for dancing after supper. What furniture am I?
+A trestle table
+A lectern
+A pulpit
+I am a thick slice of stale coarse bread used in medieval halls as a plate to soak up gravy before being given to the poor. What table item am I?
+A trencher
+A flagon
+A pewter bowl
+I am a seasoned sweet-spiced wine warmed with cinnamon, cloves, and honey to chase away winter chills in stone castles. What drink am I?
+Hippocras
+Verjuice
+Perry
+I am a bitter green herb steeped with malted barley in abbey brewhouses to preserve golden ale for long months. What plant am I?
+Hops
+Thyme
+Saffron
+I am three crimson threads plucked by hand from purple autumn crocuses, worth my weight in silver to spice royal stews and dye robes gold. What spice am I?
+Saffron
+Ginger
+Clove
+I am dried dark berries hauled from distant eastern isles in velvet sacks, prized by medieval lords to mask salted winter meats and pay noble rents. What spice am I?
+Black pepper
+Wild thyme
+Dried fennel
+I am the silent white powder ground from limestone and fired in hot kilns, mixed with sand and water to glue castle blocks together for a thousand years. What binder am I?
+Mortar
+Clay
+Pitch
+I walk on four legs at dawn, two legs at noon, and three legs when dusk gathers over my brow. What creature am I?
+A human
+A centaur
+A sphinx
+I have a hundred eyes that never blink, yet I am slain each night by winter frost and wake green every spring on palace lawns. What proud bird am I?
+A peacock
+A heron
+A crane
+I am born in water, yet water destroys me at once; I season the banquet of kings and guard winter larders from rot. What white mineral am I?
+Salt
+Chalk
+Snow
+I have no wings, yet I fly; I have no eyes, yet I weep; wherever I travel, darkness trails beneath me across the hills. What sky wanderer am I?
+A cloud
+A shadow
+A raven
+I swallow steel without teeth, eat timber without a belly, and climb stone towers without hands, yet die the instant air is stolen from me. What am I?
+Flame
+Rust
+Wind
+I run through valleys all day and night without tiring, yet I never take a single step; I murmur constantly, yet speak no tongue. What am I?
+A stream
+A wind
+A road
+I have golden locks in summer fields, am cut down by curved steel in autumn, beaten with wooden clubs, and crushed between stones to feed the realm. What am I?
+Grain
+Flax
+Wool
+I stand tall in the meadow with a blue flower crown, am drowned in ponds, combed with iron teeth, and spun into fine summer shirts. What plant am I?
+Flax
+Hemp
+Barley
+I am a silent twin trapped behind polished silvered glass: raise your right hand to greet me, and I answer with my left. What am I?
+A reflection
+A shadow
+An echo
+I am bought by the foot, burned by the hour, and weep straight down my sides until nothing remains of me but a tiny pool of grease. What am I?
+A wax candle
+A torch
+A lantern
+I am forged with teeth that never chew bread, yet I bite smoothly through tangled manes and noble ladies' tresses. What daily tool am I?
+A comb
+A saw
+A key
+I have a head of iron, a slender steel spine, and a pointed foot, driven headfirst into oak planks until only my cap shows. What fastener am I?
+A nail
+A rivet
+A peg
+I am born from red clay spun dizzy on a kicking wheel, hardened in fierce fire until I can hold cool well water for a hundred years. What vessel am I?
+A pitcher
+A barrel
+A wineskin
+I wear no crown yet rule the night sky's silver pull, lifting vast oceans twice a day and dropping them softly back onto the sand. What force am I?
+The tide
+The wind
+A squall
+I am a thin strip of painted leather or silk slipped between vellum leaves so a scholar finds his interrupted passage at a glance. What small aid am I?
+A bookmark
+A seal
+A clasp
+I am a pair of iron rings linked by a short bar, locked around a prisoner's wrists so steel swords remain forever out of reach. What restraint am I?
+Shackles
+Bracers
+Spurs
+I am an iron hook and wooden wheel mounted above castle wells and mine shafts, turning weak arms strong enough to lift heavy buckets. What engine am I?
+A pulley
+A lever
+A wedge
+I am an old legend of knights seated around a circular oak board where no lord sat higher than his brother-in-arms. What famous table am I?
+The Round Table
+The Iron Throne
+The High Bench
+I am a twisted silver horn blown by medieval foresters to signal when the stag is sighted or when lost hunters must gather. What call am I?
+A hunting horn
+A war drum
+A lute
+I am the narrow stone bridge of old riddles that has no railings and no water beneath, yet bears every traveler's weight from birth to grave. What invisible span am I?
+Time's passage
+A causeway
+A drawbridge

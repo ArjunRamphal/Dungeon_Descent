@@ -278,3 +278,1123 @@ When strength runs dry and monsters loom across the cavern floor, which stat gra
 Agility
 Wisdom
 Observation
+[ice] Towering twelve feet tall with shaggy snow-caked fur and furious red eyes, what colossal guardian blocks the exit of the Frozen Depths?
+The Yeti
+The Glacier Troll
+The Ice Golem
+[ice] Crafted from glittering snow and crystal, which stern sentinel speaks in a chilling voice before letting you open a frozen treasure chest?
+Kael, the Icekeeper
+Surtees the Merchant
+The Frost Warden
+[ice] Which frost-covered monster grips a heavy runic club in the opening high-ceilinged chamber of the Frozen Depths?
+The Glacier Troll
+The Yeti
+The Snow Wolf
+[ice] Its jagged frozen body cracks with every step and sends shockwaves of bitter cold across the floor. What lumbering titan guards room five of the Frozen Depths?
+The Ice Golem
+The Glacier Troll
+The Yeti
+[ice] Pale blue flames light the stone walls of this quiet frozen chamber, where a crystalline bucket hangs over dark sapphire water. What stands at its centre?
+An ancient well of ice
+A marble fountain
+A sunken cauldron
+[ice] Hanging from chains coated in frost inside a bitterly cold cell, who pleads for your help before enemy sentinels return?
+A captured kingdom warrior
+A lost royal minstrel
+A runaway apprentice
+[ice] In the frost-lit library of the Frozen Depths, what kind of wood were the towering, rime-covered bookshelves carved from?
+Frozen oak
+Black cedar
+Silver birch
+[ice] Which slender sky-blue leather book in the frozen library bears the silver emblem of a feather?
+The Whispering Winds
+The Art of Warfare
+The Ancient Lore
+[ice] Which dark black-leather volume in the frozen library is stamped with the symbol of a sword?
+The Art of Warfare
+The Heart of the Forest
+The Whispering Winds
+[ice] Which green-bound volume in the frozen library carries the silver emblem of an eagle?
+The Heart of the Forest
+The Ancient Lore
+The Art of Warfare
+[ice] Which heavy brown-leather tome in the frozen library is covered with strange mystical symbols?
+The Ancient Lore
+The Whispering Winds
+The Heart of the Forest
+[ice] What jagged winter daggers hang from the stone ceilings of the frozen prison corridors?
+Icicles
+Stalactites of iron
+Frozen lanterns
+[ice] What bright colour glows inside the piercing eyes of Kael, the Icekeeper?
+Blue
+Emerald green
+Molten gold
+[ice] What furious colour burns in the eyes of the towering Yeti beneath the frozen cavern?
+Deep red
+Pale silver
+Warm amber
+[ice] What gem-like colour does the still water inside the frozen respite well resemble by blue flame?
+Liquid sapphire
+Molten ruby
+Cloudy jade
+[ice] I fall silently from grey winter clouds in six-pointed white stars, blanketing mountains and towers alike. What am I?
+Snowflake
+Pebble
+Ash
+[ice] I hang like a crystal dagger from frozen eaves, growing longer whenever melting drops refreeze in winter wind. What am I?
+An icicle
+A spearhead
+A glass wand
+[ice] I am a slow river of ancient blue ice that grinds mountain stone to dust over long centuries. What am I?
+A glacier
+A waterfall
+A marsh
+[ice] I lock lakes under a clear winter roof so boots may cross where fish swim beneath. What solid sheet am I?
+Ice
+Slate
+Marble
+[ice] I roar across northern peaks, blinding travelers with howling wind and stinging drifts of white. What winter storm am I?
+A blizzard
+A drizzle
+A monsoon
+[ice] I am the steaming white cloud that leaves a hero's lips whenever they exhale in freezing air. What am I?
+Winter breath
+Chimney soot
+Incense smoke
+[ice] I bite exposed fingers and cheeks in subzero halls, turning pale skin numb and dark if left uncovered. What cold affliction am I?
+Frostbite
+Sunburn
+Fever
+[ice] Strapped beneath thick leather boots, my wide wooden frames keep northern scouts from sinking into deep drifts. What winter gear am I?
+Snowshoes
+Spurs
+Sandals
+[ice] Pulled across frozen wastes by sturdy hounds or reindeer, I glide on twin runners instead of wheels. What winter vehicle am I?
+A sled
+A galley
+A wheelbarrow
+[ice] I wear a thick white coat that hides me in northern drifts, hunting seals and travelers across frozen shores. What Arctic beast am I?
+A polar bear
+A wild boar
+A desert fox
+[ice] My wide antlers branch like winter trees as I pull northern caravans across the snowy tundra. What cold-land creature am I?
+A reindeer
+A camel
+A panther
+[ice] I sweep silent white wings over frozen pines at midnight, turning my head far round to spot prey in the drifts. What winter bird am I?
+A snowy owl
+A peacock
+A parrot
+[ice] I coat every cold railing, shield, and stone with glittering silver lace after a freezing night. What icy crust am I?
+Rime
+Rust
+Moss
+[ice] I am a flat, treeless northern plain where frozen soil stays locked hard beneath the snow. What cold landscape am I?
+Tundra
+Savanna
+Orchard
+[ice] I crash down steep snowy cliffs in a thundering white wave that buries trails and camps in seconds. What mountain peril am I?
+An avalanche
+A whirlpool
+A drought
+[ice] Thick and lined with sheepskin or wolf pelt, I wrap a northern traveler's shoulders to keep freezing drafts at bay. What winter garment am I?
+A fur cloak
+A linen tunic
+A silk sash
+[ice] Carved from packed blocks of hard snow in a dome, I shelter northern hunters from the howling gale. What icy dwelling am I?
+An igloo
+A windmill
+A pagoda
+[ice] I am the crisp frozen pellets that rattle like pebbles on iron helms during a cold tempest. What storm-born ice am I?
+Hail
+Dew
+Pollen
+[ice] Stretched over boots and tied with sinew, my iron spikes bite into slick frozen floors so warriors do not slip. What climbing gear am I?
+Crampons
+Stirrups
+Bracers
+[ice] Built from dry pine logs in a freezing cavern, my crackling orange heart warms numb hands and melts snow for drinking. What am I?
+A campfire
+A cistern
+A sundial
+[ice] I am the glowing curtain of green and violet light that dances silently across cold northern winter skies. What celestial wonder am I?
+The aurora
+A rainbow
+A comet
+[ice] Filled with hot spiced broth or mulled wine, I steam inside a traveler's pack to drive winter chill from the bones. What container am I?
+A flask
+A quiver
+A scabbard
+[ice] I cover frozen stone passages with a thin, nearly invisible glaze that sends careless knights sprawling. What winter hazard am I?
+Black ice
+Dry sand
+Soft clay
+[ice] Woven from thick sheep's yarn, I slip over chilled fingers so an archer or scout can endure the northern wind. What winter gear am I?
+Wool mittens
+Iron greaves
+Leather belts
+[ice] When warm spring returns to the northern peaks, I am the gentle warming that turns snowdrifts back into rushing streams. What am I?
+A thaw
+A freeze
+A drought
+[jungle] Towering nearly thirty feet tall with vine-wrapped arms and golden eyes, what ape-like monarch rules the Overgrown Halls?
+The Jungle Warden
+The Glacier Troll
+The Minotaur
+[jungle] Woven from writhing leaves and green glowing eyes, which guardian tests your wit before a mossy stone pedestal?
+Zha'thik, the Jungleheart
+Kael, the Icekeeper
+Surtees the Merchant
+[jungle] What hulking moss-covered monster blocks the opening humid chamber of the Overgrown Halls with a vine-twined club?
+The Jungle Troll
+The Jungle Golem
+The Giant Ape
+[jungle] Rising from twisted tree roots with glowing amber crystals set in its stone chest, what nature-bound titan bars room five?
+The Jungle Golem
+The Jungle Troll
+The Stone King
+[jungle] In the overgrown clearing before Zha'thik, what forgotten monument rests atop the massive stone pedestal?
+A statue of a king
+A silver dragon egg
+A broken warship
+[jungle] What warm, verdant colour spills through the vine-covered doors of the jungle library?
+Emerald light
+Scarlet mist
+Pale blue frost
+[jungle] What sturdy natural material were the towering bookshelves of the jungle library carved from?
+Colossal tree trunks
+Polished marble slabs
+Beaten bronze plates
+[jungle] In the serene jungle respite chamber, what hangs over the calm wooden well from a rusty iron chain?
+A wooden bucket
+A golden goblet
+A crystal lamp
+[jungle] Whose ruthless hunters does the shackled prisoner in the mossy jungle cell fear will soon return?
+The Jungle Warden's hunters
+The Royal Tax Collectors
+The Palace Guards
+[jungle] Which glowing colour burns inside the furious eyes of the opening Jungle Troll?
+Yellow
+Frost blue
+Ash grey
+[jungle] What colour crystals shine within the mossy stone chest of the Jungle Golem?
+Amber
+Sapphire
+Snow white
+[jungle] What soft green carpet grows thick over damp jungle stones, fallen logs, and shady cavern walls?
+Moss
+Sand
+Soot
+[jungle] I twist up ancient trunks and hang like green ropes between tall branches, tripping careless travelers below. What forest plant am I?
+A vine
+A cactus
+A reed
+[jungle] High above the shadowed forest floor, my interlocking leafy branches form a living green roof that catches the rain. What layer am I?
+The canopy
+The riverbed
+The cavern floor
+[jungle] I am a dappled golden predator of dense tropical woods, stalking silently from high branches before leaping onto prey. What beast am I?
+A jaguar
+A walrus
+A mountain goat
+[jungle] I uncoil without legs along damp leafy trails, flickering a forked tongue to taste the humid air. What forest creature am I?
+A serpent
+A stag
+A falcon
+[jungle] Bright of plumage and loud of voice, I chatter among tropical treetops and mimic words I hear below. What colorful bird am I?
+A parrot
+A penguin
+A vulture
+[jungle] My wide curved blade clears thick tangled brush and thorny creepers when knights march through overgrown ruins. What tool am I?
+A machete
+A lance
+A trowel
+[jungle] I bloom in vivid scarlet and gold high on wet bark, drinking mist from the warm jungle air instead of soil. What tropical flower am I?
+An orchid
+A thistle
+A snowdrop
+[jungle] With eight spindly legs I spin sticky silk nets across mossy archways to trap passing insects. What forest weaver am I?
+A spider
+A beetle
+A frog
+[jungle] I leap across wet stones near shaded woodland pools, croaking my chorus whenever warm rain falls. What small amphibian am I?
+A frog
+A hawk
+A badger
+[jungle] My fragile painted wings flutter silently through sunbeams in damp forest clearings after I wake from a cocoon. What creature am I?
+A butterfly
+A hornet
+A scorpion
+[jungle] I anchor giant rainforest trees deep in dark wet earth, drinking rainwater and cracking old temple stones apart. What plant part am I?
+Roots
+Petals
+Thorns
+[jungle] I sprout overnight in damp shaded hollows like a tiny pale umbrella, though some of my kin carry deadly toxins. What fungus am I?
+A mushroom
+An acorn
+A pinecone
+[jungle] Warm and sudden, I drum upon broad green leaves every afternoon and fill jungle streams to the brim. What weather am I?
+Tropical rain
+Winter sleet
+Sandstorm
+[jungle] I am a sharp wooden needle hidden along wild rose stems and jungle briars to guard plants from hungry beasts. What am I?
+A thorn
+A leaf
+A seed
+[jungle] My scaly green body lies motionless like a mossy log in muddy jungle rivers until careless prey steps too close. What beast am I?
+A crocodile
+An elk
+A crane
+[jungle] I buzz in golden-striped swarms through blooming forest groves, turning sweet flower nectar into liquid gold. What insect am I?
+A honeybee
+A moth
+A cricket
+[jungle] I carry a small coiled shell upon my back and leave a silver trail across wet mossy flagstones after rain. What slow creature am I?
+A snail
+A lizard
+A hare
+[jungle] I cling to tree trunks with soft feathered fronds that unfurl in tight green spirals on the shady forest floor. What plant am I?
+A fern
+A willow
+A wheat stalk
+[jungle] Hanging upside down in dark mossy caves by day, I wake at dusk to flutter through the trees hunting moths. What winged mammal am I?
+A bat
+A robin
+A swan
+[jungle] I swing swiftly from branch to branch with a long curling tail, chattering warnings when strangers enter the woods. What creature am I?
+A monkey
+A badger
+A tortoise
+[jungle] My hollow green stalks grow tall and fast in dense tropical groves, strong enough to build bridges, shafts, and huts. What giant grass am I?
+Bamboo
+Barley
+Clover
+[jungle] I am the thick sticky juice that bleeds slowly from wounded tree bark and hardens into golden resin. What tree liquid am I?
+Sap
+Dew
+Brine
+[jungle] I am a small glowing beetle that drifts like a floating spark through warm jungle nights. What tiny lantern am I?
+A firefly
+A locust
+A weevil
+[jungle] Wet, heavy, and warm, I cling to armor and fog iron visors throughout dense tropical halls. What air condition am I?
+Humidity
+Frost
+Drought
+[jungle] Built of twisted rope and weathered wooden planks, I sway high above rushing jungle ravines to let scouts cross safely. What am I?
+A rope bridge
+A stone dike
+A windmill
+[jungle] My sweet red or golden flesh hides seeds within, feeding hungry wanderers beneath overhanging orchard and jungle boughs. What am I?
+Fruit
+Bark
+Gravel
+[jungle] I am a wild open patch inside dense forest where tall trees part and daylight reaches the mossy ground. What place am I?
+A clearing
+A cellar
+A moat
+[jungle] I drift across warm morning swamps and shadowed groves like a pale curtain, hiding predators a few paces away. What am I?
+Mist
+Ember
+Sleet
+When you first wake inside the damp opening room of the dungeon, upon what stone structure do the four hero weapons rest?
+A pedestal
+An iron throne
+A wooden wagon
+Which four hero weapons gleam in torchlight at the very beginning of every descent?
+Sword, knife, wand, longbow
+Axe, spear, staff, sling
+Hammer, whip, mace, crossbow
+Whose abduction sets every hero on their desperate descent beneath the mountains of Aethoria?
+Princess Sophie
+Lady Rowena
+Queen Eleanor
+What is the name of the kingdom from which Princess Sophie was taken?
+Aethoria
+Valoria
+Northmarch
+Behind the counter of a cozy, spice-scented shop on Floor 1 stands a jovial bearded merchant. What is his name?
+Surtees
+Bramwell
+Aldric
+Which three wares does Surtees offer to weary adventurers inside his first-floor shop?
+Health Potion, Stat Potion, Book of Knowledge
+Iron Shield, Map Scroll, Torch
+Ruby Ring, Silver Key, Rope
+What red-tinted brew does Surtees sell to seal wounds and boost a hero's Health on Floor 1?
+Health Potion
+Ink Draught
+Salt Tonic
+What rare flask in Surtees' shop enhances every one of a hero's stats at once?
+Stat Increase Potion
+Vial of Smoke
+Bitter Ale
+What worn, well-thumbed volume in Surtees' shop records the troubled history between House Falkreath and Aethoria?
+Book of Knowledge
+Manual of Archery
+Ledger of Taxes
+Before choosing a door on Floor 1, which two elemental biomes await at the dungeon entrance?
+Ice and Jungle
+Desert and Ghost
+Lava and Swamp
+In the Warrior's lore, what humble trade did Cassio's parents work in Aethoria's outer districts?
+Farming
+Blacksmithing
+Sea trading
+While serving in the King's Guard, what personal duty brought Cassio close to Princess Sophie?
+Serving as her personal guard
+Tutoring her in runes
+Steering her royal ship
+What kind of steel was forged into Cassio's greatsword before he entered the dungeon?
+Dragon steel
+Silver bronze
+Obsidian glass
+Which combat stat determines the Warrior's primary attack damage during battle?
+Strength
+Wisdom
+Observation
+Which tactical class ability lets Cassio stagger an enemy and block its counterattack once per battle?
+Shield Bash
+Arcane Surge
+Shadow Step
+From which freezing region of Aethoria did Halt the Ranger hail before joining the elite ranger corps?
+The northernmost province
+The southern coast
+The eastern desert
+What trusty ranged weapon does Halt carry into the dungeon depths?
+Hunting longbow
+Iron crossbow
+Slingstaff
+Which stat governs both Halt the Ranger's primary attack damage and every hero's critical-hit chance?
+Accuracy
+Strength
+Wisdom
+Which once-per-battle ability lets Halt loose a guaranteed critical arrow that pierces defensive wards?
+Precision Shot
+Shield Bash
+Arcane Surge
+In the Mage's lore, what weapon does Elian wield alongside his arcane studies?
+Runic wand
+Battleaxe
+Curved scimitar
+Which noble family of magic scholars does Elian belong to?
+House Luminari
+House Ironcrest
+House Stormhold
+What famed hall of scrolls and forgotten tomes trained Elian in the arcane arts?
+The Ancient Library of Wan
+The Tower of Bells
+The Citadel of Frost
+Which hero begins the descent with the highest starting Health of all four classes?
+The Mage
+The Rogue
+The Ranger
+Which stat boosts both Elian's spell damage and the bonus seconds added to every riddle timer?
+Wisdom
+Strength
+Agility
+Which once-per-battle ability lets Elian unleash an arcane burst while healing himself mid-fight?
+Arcane Surge
+Precision Shot
+Shield Bash
+Where did Asher the Rogue grow up before sneaking into the royal palace?
+The slums of the capital
+A mountain abbey
+A coastal fortress
+What slim weapons does Asher rely on for swift, deadly strikes in the dungeon?
+Throwing knives
+Heavy halberds
+Great hammers
+Which stat powers Asher the Rogue's primary attack damage and grants extra combat strikes?
+Agility
+Wisdom
+Observation
+Which once-per-battle ability lets Asher evade a counterattack completely and refund the strike spent?
+Shadow Step
+Arcane Surge
+Precision Shot
+How many total rooms make up Floor 1 before you can descend the stairway below?
+Nine rooms
+Five rooms
+Twelve rooms
+How many timed riddles must a hero face across the non-boss rooms of Floor 1?
+Eight riddles
+Four riddles
+Twelve riddles
+Which room on Floor 1 has no timed riddle after it ends?
+The guardian boss room
+The sealed chest room
+The first library
+What happens to a sealed treasure chest if you answer its riddle incorrectly or run out of time?
+Its treasure cannot be claimed
+It opens for double loot
+You get a free retry
+In a Floor 1 library, how many ancient volumes stand on the shelves for you to choose one from?
+Four books
+Two books
+Seven books
+Which stat can eliminate one false riddle answer automatically once raised above thirty?
+Observation
+Strength
+Health
+What happens to a hero's Health stat if it drops to zero during combat or after a failed riddle?
+The descent ends in defeat
+The hero wakes in the shop
+The room resets cleanly
+What is the base countdown timer on Floor 1 Easy riddles before Wisdom adds bonus seconds?
+Twenty seconds
+Five seconds
+Sixty seconds
+Which combat move reduces an enemy's counterattack to a quarter while dealing steady damage?
+Guard Strike
+Heavy Strike
+Standard Strike
+Which combat move costs two strikes to unleash a powerful blow that can shatter shields and wards?
+Heavy Strike
+Guard Strike
+Standard Strike
+What happens if you choose to sneak past an ordinary monster in room five?
+You skip combat reward but still face a riddle
+You gain double loot and skip the riddle
+You immediately clear the floor
+What penalty strikes your stats if you run out of strikes and must retreat from an ordinary battle?
+All stats decrease
+You lose all reputation
+Your weapon breaks forever
+What happens if you run out of strikes against a floor's guardian boss?
+The descent ends in defeat
+You retreat safely to the shop
+You skip to the next floor
+What happens to enemy retaliation if your strike delivers a killing blow?
+The enemy cannot counterattack
+The enemy deals double damage
+Your strike is refunded
+How many strikes does every hero receive at minimum before Agility adds extra strikes?
+Three to five base strikes
+One base strike
+Twenty base strikes
+What bonus do you earn when you land a critical hit in combat?
+Double damage
+Triple reputation
+Full health restore
+When you drink from a Floor 1 respite well instead of searching the chamber, what do you gain?
+Health and a story clue
+A spare sword and shield
+Two extra boss strikes
+When you answer a Floor 1 riddle correctly, which stats receive an increase?
+All six stats
+Only Strength
+Only Health
+If you pause and leave the window while a dungeon riddle timer is ticking, what does the clock do?
+It keeps counting down
+It freezes until you return
+It resets to twenty seconds
+Which choice at the Floor 1 prison cell earns you reputation and a grim confession?
+Freeing the captive warrior
+Taking his vitality
+Locking the cell tighter
+What do consecutive correct riddle answers build during a descent?
+A riddle streak bonus
+A louder drumbeat
+An extra chest key
+Which option at a respite chamber grants an all-stat boost instead of healing and a clue?
+Searching the room
+Sleeping until morning
+Calling the shopkeeper
+Which hero begins the descent with the highest starting Strength?
+The Warrior
+The Mage
+The Ranger
+Which hero begins the descent with the highest starting Accuracy?
+The Ranger
+The Warrior
+The Mage
+Which hero begins the descent with the highest starting Agility?
+The Rogue
+The Mage
+The Warrior
+Which passive specialty gives Elian his initial +3 Wisdom bonus at the start of a descent?
+Arcane Insight
+Steady Aim
+Runic Might
+When you solve three riddles in a row without a miss, what special counter appears on screen?
+Your riddle streak
+Your coin purse
+Your armor weight
+Which key on the keyboard lets you toggle fullscreen mode during your descent?
+F11
+Tab
+Backspace
+Which button lets you inspect your route and remaining chambers between timed riddles?
+The Map button
+The Attack button
+The Retreat button
+After defeating the Floor 1 guardian, what structure leads down toward the second floor?
+The stairway
+A rope ladder
+A river barge
+What is the one thing a hero can never do during an active timed dungeon riddle?
+Pause the countdown
+Read the question
+Press a number key
+I am a broad slab of oak bound with iron bands, held on a knight's left arm to turn away swords and arrows. What am I?
+A shield
+A saddle
+A banner
+I am a long wooden pole tipped with steel, couched beneath a rider's arm when cavalry charge across the field. What weapon am I?
+A lance
+A flute
+A ladle
+I have a heavy iron head on a sturdy ash handle, swung to crush plate armor or drive wooden stakes. What weapon am I?
+A warhammer
+A sickle
+A quill
+I am a short double-edged blade worn at a belt for close quarters or cutting ropes in the dark. What weapon am I?
+A dagger
+A pike
+A staff
+With curved wood and taut string I wait in silence until a hunter pulls me back to launch a feathered shaft. What weapon am I?
+A longbow
+A cauldron
+A buckler
+I have a heavy steel blade on a long shaft, combining spear and axe in the hands of castle guards. What polearm am I?
+A halberd
+A rapier
+A sling
+I am a heavy iron ball chained to a wooden handle, swung in wild arcs to smash through wooden shields. What weapon am I?
+A flail
+A harp
+A lantern
+I protect a knight's shins and calves with shaped plates of polished steel during pitched battle. What armor piece am I?
+Greaves
+Sandals
+Ribbons
+I am the hinged metal flap on a knight's helmet that drops down to shield the eyes and face. What armor part am I?
+A visor
+A buckle
+A tassel
+Strapped to a rider's heels with small toothed wheels, I urge a warhorse to gallop faster into the fray. What knightly gear am I?
+Spurs
+Braces
+Cuffs
+I sit upon a warhorse's back in padded leather, letting a knight stay steady when lances collide. What riding gear am I?
+A saddle
+A hammock
+A satchel
+I am the iron bit and leather straps fitted around a horse's head so its rider can steer left or right. What gear am I?
+A bridle
+A leash
+A garter
+Nailed gently to a horse's hooves by a village smith, my curved iron arc keeps steeds sure-footed on stony roads. What am I?
+A horseshoe
+A buckle
+A bracelet
+I am the tall central stone tower of a fortress, where the lord lives and defenders make their last stand. What castle building am I?
+The keep
+The barn
+The dock
+I am a narrow vertical slit cut into thick fortress walls so archers can shoot outward while staying safe inside. What am I?
+An arrow slit
+A chimney
+A cellar door
+I am the warm stone fireplace where logs roar at the heart of a castle hall or village tavern. What am I?
+A hearth
+A cistern
+A belfry
+I am the grand long room where lords feast on roast boar, bards sing, and heralds speak before the whole court. What room am I?
+The great hall
+The root cellar
+The stables
+I am the round stone pit dug deep into a courtyard so a castle garrison never runs out of fresh drinking water. What am I?
+A well
+A kiln
+A trench
+I am a sturdy timber barn filled with hay and stalls where knights house their destriers and pack mules. What building am I?
+The stables
+The crypt
+The armory
+I am the vaulted room lined with racks of spears, swords, helms, and shields ready for a siege. What castle chamber am I?
+The armory
+The pantry
+The chapel
+I am a heavy iron pot hung over hearth flames to bubble with stew, broth, or bubbling herbal brews. What vessel am I?
+A cauldron
+A goblet
+A platter
+I am a wide clay or pewter cup with a sturdy handle, raised high in taverns for foaming ale. What drinking vessel am I?
+A tankard
+A funnel
+A mortar
+I am a dried calfskin or sheepskin sheet scraped smooth for scribes to ink royal laws and ancient maps. What writing surface am I?
+Parchment
+Burlap
+Slate
+Plucked from a goose wing and cut to a sharp nib, I drink dark ink to trace treaties and hero chronicles. What writing tool am I?
+A quill
+A needle
+A chisel
+I am the dark fluid brewed from oak galls and soot, bottled beside a scribe's desk to turn thoughts into words. What am I?
+Ink
+Mead
+Wax
+I am a rolled length of parchment tied with ribbon, carrying a royal order or a wizard's incantation. What am I?
+A scroll
+A banner
+A carpet
+I am a wooden wheel turned by flowing river water or blowing gusts to grind ripe wheat into fine white flour. What building am I?
+A mill
+A watchtower
+A granary
+I am the sturdy stone storehouse where villages hoard sacks of threshed grain against harsh winters and sieges. What building am I?
+A granary
+A smithy
+A tavern
+I am the noisy, smoky workshop where iron bars glow orange in coals and hammers ring from dawn to dusk. What building am I?
+A smithy
+A bakery
+A library
+I am a pair of leather lungs squeezed by a smith's apprentice to blow fresh air onto glowing furnace coals. What tool am I?
+Bellows
+Tongs
+Wedges
+I am a long-handled iron pinchers used by smiths to grip red-hot sword blades without burning their palms. What tool am I?
+Tongs
+Shears
+Rakes
+I am a spinning sandstone wheel spun wet so a soldier can grind a dull sword edge back to razor sharpness. What tool am I?
+A whetstone
+A loom
+A spindle
+I am a round iron coin stamped with a king's face, traded at market stalls for bread, horses, and steel. What currency am I?
+A silver coin
+A glass bead
+A clay tile
+I am a sturdy oak box banded in iron straps and fastened with a padlock to guard gold and jewels. What container am I?
+A chest
+A cradle
+A trough
+I am a heavy brass ring hinged to an oak door, lifted and dropped by visitors to announce their arrival. What door piece am I?
+A knocker
+A bolt
+A latch
+I am a heavy row of interlocking iron links strong enough to haul up a fortress gate or anchor a warship. What am I?
+A chain
+A ribbon
+A twine
+I am a braided length of hemp fibers tossed down cliffs or tied to grappling hooks by nimble thieves. What gear am I?
+A rope
+A flute
+A cloak
+I am a three-pronged iron claw tied to hemp cord, hurled up onto battlements so scouts can climb high walls. What tool am I?
+A grappling hook
+A pitchfork
+A butter knife
+I am a tiny forked steel pick slipped into keyholes by clever rogues to open doors without a key. What thief's tool am I?
+A lockpick
+A thimble
+A hairpin
+I am a soft leather pouch cinched tight with drawstrings at a traveler's waist to keep coins from jingling. What am I?
+A purse
+A holster
+A collar
+I am a sweet golden drink fermented from honey and spring water, poured generously at winter feasts. What tavern drink am I?
+Mead
+Vinegar
+Brine
+I am a round loaf baked crisp inside a brick oven, broken at every meal from peasant hut to royal table. What staple food am I?
+Bread
+Tallow
+Chalk
+I am a seasoned cured leg of pork or salted strip of beef packed into saddlebags for long mountain marches. What road food am I?
+Jerky
+Porridge
+Honeycomb
+I am a small sharp steel bar struck against hard stone to throw bright sparks onto dry tinder. What fire-starting tool am I?
+A striker
+A spoon
+A buckle
+I am dry shaved bark, moss, and flax kept inside a metal box so a traveler's sparks catch flame at once. What fire starter am I?
+Tinder
+Gravel
+Clay
+I am a wooden frame strung with threads where villagers weave wool and flax into cloaks and banners. What craft machine am I?
+A loom
+A plow
+A press
+I am a curved iron blade swung by harvest hands to reap tall golden fields of ripe wheat and barley. What farm tool am I?
+A scythe
+A trowel
+A hammer
+I am a wooden instrument with a pear-shaped body and plucked strings, carried from inn to inn by wandering singers. What am I?
+A lute
+A gong
+A trumpet
+I am a long brass horn blown from castle battlements to announce a king's arrival or sound a charge. What instrument am I?
+A trumpet
+A harp
+A bell
+I am a graceful wooden frame strung with dozens of shimmering cords, plucked softly in royal halls to calm tired lords. What am I?
+A harp
+A drum
+A fife
+I am a lively fool dressed in motley bells and pointed cap, allowed to joke freely before the monarch's throne. What court role am I?
+A jester
+A bailiff
+A mason
+I am a master builder who cuts and fits heavy limestone blocks into soaring arches, towers, and bridges. What medieval craftsman am I?
+A stonemason
+A chandler
+A cooper
+I am the skilled woodworker who bends oak staves and binds them with iron hoops to craft casks and tubs. What medieval craftsman am I?
+A cooper
+A fletcher
+A miller
+I am the craftsman who shapes straight ash shafts, glues goose feathers, and mounts bodkin tips for archers. What medieval trade am I?
+A fletcher
+A tanner
+A baker
+I am the craftsman who dips linen wicks into melted beeswax and tallow to light castles and cottages alike. What medieval trade am I?
+A chandler
+A potter
+A weaver
+I am the trade of curing raw animal hides in oak-bark pits until they become supple boots, belts, and armor straps. What craft am I?
+Tanning
+Masonry
+Brewing
+I am a busy open square where farmers, peddlers, and smiths pitch awnings each week to trade goods and gossip. What town place am I?
+A market
+A dungeon
+A quarry
+I am a lively roadside house marked by a painted wooden sign, offering hot stew, ale, and warm beds to travelers. What building am I?
+A tavern
+A fortress
+A crypt
+I am a peaceful walled house where hooded monks copy old manuscripts, tend herb gardens, and chant at dawn. What building am I?
+A monastery
+A barracks
+A shipyard
+I am a steep winding staircase built inside a round stone tower, turning clockwise so defenders have the sword-arm advantage. What am I?
+A spiral stair
+A drawbridge
+A courtyard
+I am a heavy iron cage hung over a castle wall or dungeon pit, built to hold captives where escape is impossible. What am I?
+An iron cage
+A dovecote
+A lantern
+I am a small stone booth built atop outer walls where watchmen stand through wind and rain scanning the horizon. What am I?
+A watchtower
+A cellar
+A pantry
+I am a wooden bridge rolled on heavy wheels with a roof of wet hides, pushed against walls to shatter fortress doors. What siege tool am I?
+A battering ram
+A windlass
+A plowshare
+I am a pointed metal cap hammered onto the end of a flagstaff or lance so it gleams in sunlight. What am I?
+A finial
+A stirrup
+A hinge
+I am a carved stone channel running along rooftops to carry rainwater clear of fortress walls. What building part am I?
+A gutter
+A hearth
+A lintel
+I am the broad flat stone laid across the top of a doorway to bear the heavy weight of the wall above. What stone block am I?
+A lintel
+A cobble
+A milestone
+I am a tall carved stone post planted every league along royal highways to tell travelers how far the capital lies. What marker am I?
+A milestone
+A tombstone
+A sundial
+I am a small wooden coop built into castle roofs where messenger birds roost between carrying rolled notes across realms. What am I?
+A dovecote
+A kennel
+A granary
+I am a carved ivory or wooden tile moved across sixty-four black and white squares as kings practice battlefield tactics. What game piece am I?
+A chess piece
+A die
+A domino
+I am a six-sided cube dotted with pips from one to six, rattled in leather cups across every tavern table. What gaming piece am I?
+A die
+A coin
+A marble
+I rise in the east each morning in blinding gold, chasing shadows from the valleys and warming every road. What celestial light am I?
+The sun
+The moon
+A comet
+I change my silver shape each night from thin crescent to round pearl, pulling the ocean tides as I sail the dark sky. What am I?
+The moon
+A cloud
+A lantern
+We are thousands of tiny silver pinpricks scattered across velvet midnight, guiding sailors and scouts far from home. What are we?
+Stars
+Sparks
+Raindrops
+I stretch in seven bright painted bands across the sky whenever sunlight breaks through clearing rain. What sky arch am I?
+A rainbow
+A stormcloud
+A tornado
+I flash like a jagged spear of white fire from dark storm clouds, splitting tall oaks in a single heartbeat. What sky bolt am I?
+Lightning
+Fog
+Dew
+I am the deep booming drumbeat that rolls across the hills moments after a bright bolt splits the storm sky. What sound am I?
+Thunder
+An echo
+A whisper
+I drift white and soft across the blue heavens, turning dark grey before pouring fresh water onto thirsty fields. What am I?
+A cloud
+A mountain
+A glacier
+I settle in tiny sparkling drops across grass blades and spider webs during cool, quiet nights before sunrise. What moisture am I?
+Dew
+Sleet
+Ash
+I am the vast rolling blue expanse of salt water that swallows rivers whole and tests the hulls of wooden ships. What am I?
+The ocean
+A pond
+A puddle
+I am a towering peak of bare granite and crags whose snowy crown pierces the clouds above the realm. What landform am I?
+A mountain
+A meadow
+A ditch
+I am a low green cradle tucked between steep hills where villages farm and clear streams wind along the floor. What landform am I?
+A valley
+A cliff
+A plateau
+I am a hollow dark chamber carved deep into rock hills where bears hibernate and dragons hoard ancient gold. What place am I?
+A cave
+A bridge
+A glade
+I am a narrow stream of water tumbling suddenly over a steep rocky cliff in roaring white spray. What natural sight am I?
+A waterfall
+A bog
+A dune
+I am soft golden grains piled in rippling waves along windy shores and dry deserts, slipping right through closed fingers. What am I?
+Sand
+Gravel
+Chalk
+I am wet spongy ground tangled with reeds where careless knights in heavy armor can sink to their knees. What terrain am I?
+A swamp
+A cliff
+A ridge
+I am a piece of dry land surrounded on every side by crashing waves, reached only by boat or wings. What landmass am I?
+An island
+A canyon
+A pasture
+I arrive with warm breezes, blooming apple boughs, and melting streams after winter loosens its grip. What season am I?
+Spring
+Autumn
+Winter
+I paint woodland leaves in crimson, russet, and gold before crisp gusts strip the branches bare for harvest end. What season am I?
+Autumn
+Summer
+Spring
+I bring the longest golden days, buzzing meadows, and scorching noon skies when grain ripens tall in the fields. What season am I?
+Summer
+Winter
+Autumn
+I am the quiet dark hours between dusk and dawn when owls hunt, torches burn, and honest folk lock their doors. What time am I?
+Night
+Noon
+Morning
+I am the rosy blush along the eastern rim that wakes roosters and ends the watchman's cold vigil. What hour am I?
+Dawn
+Midnight
+Dusk
+I am the soft purple hush when the sun slips below the western ridge and the first evening stars blink awake. What hour am I?
+Dusk
+Midday
+Sunrise
+I have tall woody trunks, leafy crowns, and rings hidden inside my bark that count every year I have lived. What giant plant am I?
+A tree
+A fern
+A weed
+I start as a tiny hard nut dropped by a giant forest oak, yet hold an entire tree sleeping inside my shell. What am I?
+An acorn
+A pebble
+A berry
+I am the pale dry powder left behind in a cold hearth after every glowing ember and log has finished burning. What am I?
+Ash
+Flour
+Snow
+I am a glowing red coal buried beneath white hearth dust, waiting for a breath of air to wake the flame again. What am I?
+An ember
+A pebble
+A gem
+I am a clear six-sided crystal found in deep mines, prized by jewelers and kings for my rainbow flash and hardness. What gem am I?
+A diamond
+Coal
+Clay
+I am a smooth white sphere grown quietly inside an oyster's shell beneath the deep blue sea. What treasure am I?
+A pearl
+A coin
+A pebble
+I am a deep crimson jewel that glows like a drop of firelight when set into royal crowns and sword pommels. What gem am I?
+A ruby
+An emerald
+An onyx
+I am a lush green gemstone prized by forest lords, sparkling like sunlight filtered through leaves. What gem am I?
+An emerald
+A sapphire
+A topaz
+I am a bright moon-white precious metal mined from deep veins, prized for royal coins, mirrors, and holy chalices. What metal am I?
+Silver
+Lead
+Rust
+I am the dark grey metal smelted from iron ore and charcoal to make strong swords, shields, and armor plate. What alloy am I?
+Steel
+Brass
+Tin
+I am the reddish-brown metal mined from hills and mixed with tin to cast ancient bells, statues, and shields. What metal am I?
+Copper
+Quartz
+Chalk
+I am a fierce four-legged king of golden plains with a shaggy mane and a roar heard miles away, painted on royal crests. What beast am I?
+A lion
+A hare
+A badger
+I am a proud forest deer crowned with branching antlers, swift on slender hooves through misty glades. What woodland beast am I?
+A stag
+A boar
+A fox
+I am a fierce bristly woodland pig with curved ivory tusks that charges hunters when cornered in thickets. What beast am I?
+A wild boar
+A lamb
+A squirrel
+I am a clever russet hunter with a bushy white-tipped tail, famous in fables for outsmarting hounds and farmers alike. What creature am I?
+A fox
+A goat
+A beaver
+I am a massive brown forest dweller who fishes rushing rivers in autumn and sleeps inside dark caves all winter long. What beast am I?
+A bear
+A deer
+A ferret
+I am a sharp-eyed golden bird of prey who nests on high crags and dives from the clouds like a living arrow. What sky hunter am I?
+An eagle
+A duck
+A pigeon
+I am a noble white bird with a graceful curved neck who glides silently across castle ponds and royal lakes. What bird am I?
+A swan
+A crow
+A vulture
+I am a bald-necked scavenger circling patiently in high warm drafts above battlefields and dry deserts. What bird am I?
+A vulture
+A wren
+A robin
+I am a clever dark-feathered bird that hoards shiny trinkets and coins in high nests, famed for a chatter of mischief. What bird am I?
+A magpie
+A heron
+A goose
+I am a swift messenger bird trained to fly straight home across hundreds of miles with tiny notes tied to my leg. What bird am I?
+A pigeon
+An ostrich
+A pelican
+I am a small armored creature of midnight woods who rolls into a tight ball of sharp spines whenever wolves draw near. What am I?
+A hedgehog
+A rabbit
+A weasel
+I am a slow gentle walker who carries a domed roof of mottled shell everywhere I go, tucking head and feet inside at danger. What am I?
+A tortoise
+A lizard
+A mink
+I am a swift river swimmer with sleek brown fur and webbed paws who plays along clear streams and hunts trout. What animal am I?
+An otter
+A mole
+A mole cricket
+I am a striped woodland digger with strong claws who sleeps in underground setts and fiercely guards its burrow. What beast am I?
+A badger
+A fawn
+A swan
+I am a scaly winged serpent of legend, smaller than a true dragon, with two strong legs and a barbed poisonous tail. What fantasy beast am I?
+A wyvern
+A griffin
+A centaur
+I have the head, wings, and sharp talons of an eagle joined to the muscular body and tail of a mighty lion. What mythical beast am I?
+A griffin
+A phoenix
+A kraken
+I am a gleaming white steed of woodland legend with a single spiraled ivory horn growing from my brow. What mythical creature am I?
+A unicorn
+A minotaur
+A chimera
+I am a radiant bird of crimson and gold feathers who bursts into flames at life's end and rises young again from my own ashes. What am I?
+A phoenix
+A harpy
+A roc
+I am a winged white horse of ancient myth who leaps from mountain crags straight into the clouds. What mythical steed am I?
+A pegasus
+A centaur
+A sphinx
+I am half swift horse and half skilled archer, galloping across ancient plains with bow drawn tight. What mythical warrior am I?
+A centaur
+A satyr
+A cyclops
+I am a hulking bull-headed beast of legend trapped inside a twisting stone labyrinth beneath an ancient palace. What monster am I?
+A minotaur
+A hydra
+A goblin
+I am a towering one-eyed giant of ancient tales who forges thunderbolts and hurls huge boulders at passing ships. What monster am I?
+A cyclops
+An imp
+A sprite
+I am a many-headed serpent monster whose neck sprouts two new snapping heads whenever a warrior severs one. What beast am I?
+A hydra
+A basilisk
+A manticore
+I am a giant many-armed sea monster of sailors' nightmares, dragging wooden warships straight down into dark ocean trenches. What am I?
+A kraken
+A mermaid
+A seahorse
+I am a crowned serpent of dark legend whose deadly gaze is said to turn careless dungeon explorers into solid stone. What beast am I?
+A basilisk
+A sparrow
+A badger
+I am a small green-skinned trickster with pointed ears who lurks in damp caves, hoarding stolen trinkets and setting crude traps. What am I?
+A goblin
+A paladin
+A titan
+I am a stout bearded craftsman of deep mountain halls, famous in fantasy tales for mining gold and forging unbreakable axes. What folk am I?
+A dwarf
+An elf
+A giant
+I am a graceful long-lived archer of ancient woods with keen sight, pointed ears, and silent footsteps on dry leaves. What folk am I?
+An elf
+An ogre
+A troll
+I am a lumbering giant of swamps and dark bridges with thick hide, terrible hunger, and a heavy wooden club. What fantasy brute am I?
+An ogre
+A fairy
+A halfling
+I am a pale translucent ghost who floats silently through moonlit corridors, passing straight through locked oak doors. What spirit am I?
+A phantom
+A knight
+A merchant
+I am a restless warrior of rattling white bones held together by dark sorcery, swinging a rusted sword without flesh or breath. What am I?
+A skeleton
+A golem
+A satyr
+I am a towering servant sculpted from clay, stone, or iron and brought to lumbering life by carved runes. What construct am I?
+A golem
+A wisp
+A siren
+I am a tiny flickering blue ball of marsh light that dances over dark bogs to lure lost travelers off the safe road. What phantom am I?
+A will-o'-the-wisp
+A phoenix
+A dragon
+I am a singing sea maiden of old sailors' tales whose sweet voice lures wooden ships onto jagged coastal reefs. What mythical being am I?
+A siren
+A dryad
+A gnome
+I am a gentle tree spirit bound to an ancient oak, guarding sacred woodland groves from axes and fire. What forest spirit am I?
+A dryad
+A lich
+A gargoyle
+I have a lion's body, an eagle's wings, and a wise human face, guarding ancient temple gates with clever questions. What mythical guardian am I?
+A sphinx
+A werewolf
+A goblin
+I am a small sharp-toothed creature of dark dungeon ceilings who hangs upside down, hides in shadow, and drinks blood at night. What beast am I?
+A vampire bat
+A skylark
+A songbird

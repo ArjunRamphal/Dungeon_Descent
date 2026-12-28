@@ -26,7 +26,7 @@ Enemy combat numbers below describe **Easy**. Other modes use the [combat balanc
 
 | Rule | Floor 2 |
 | --- | --- |
-| Question bank | 37 original medium riddles; eight selected without replacement. |
+| Question bank | 350 route-filtered medium riddles; eight selected without replacement. |
 | Time per riddle | `15 + floor(Wisdom / 2)` seconds. |
 | Correct answer | All stats `+1.5`, before class multipliers. |
 | Incorrect answer / timeout | All stats `-3` / `-1`, clamped to zero. |

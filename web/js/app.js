@@ -705,8 +705,9 @@ class DungeonWebApp {
     this.render();
   }
 
-  // Riddle Gauntlet
+  // Riddle Gauntlet (90-riddle random draw: 30 Easy, 30 Medium, 30 Hard per run)
   startGauntlet() {
+    const GAUNTLET_PER_TIER = 30;
     const deck = [];
     for (let tier = 0; tier < 3; tier++) {
       const copy = this.assets.sourceRiddles[tier].map((r) => ({
@@ -715,7 +716,8 @@ class DungeonWebApp {
         correct: r.correct
       }));
       this.gauntletRng.shuffle(copy);
-      for (const r of copy) {
+      const selected = copy.slice(0, GAUNTLET_PER_TIER);
+      for (const r of selected) {
         const correctText = r.answers[r.correct];
         this.gauntletRng.shuffle(r.answers);
         r.correct = r.answers.indexOf(correctText);
@@ -1356,10 +1358,11 @@ class DungeonWebApp {
       </button>`;
 
     const totalRiddles = this.assets.sourceRiddles.reduce((sum, bank) => sum + bank.length, 0);
+    const gauntletDraw = this.assets.sourceRiddles.reduce((sum, bank) => sum + Math.min(30, bank.length), 0);
     const savedGauntlet = this.store.loadGauntlet();
     const gauntletLabel = savedGauntlet
       ? `Riddle Gauntlet (Resume #${savedGauntlet.index + 1})`
-      : `Riddle Gauntlet (${totalRiddles} Riddles)`;
+      : `Riddle Gauntlet (${gauntletDraw} of ${totalRiddles})`;
 
     const menuPoster = this.assets.assetUrl("images/startscreen/startscreen1.jpg");
     const menuBgMarkup = this.isReducedMotion()

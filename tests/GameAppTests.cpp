@@ -684,10 +684,10 @@ class GameAppTests {
                   "Settings persist across fresh GameApp instances");
         }
 
-        // 11. Riddle Gauntlet Mode (220-riddle standalone mode with Pause, Save & Resume, and Discard)
+        // 11. Riddle Gauntlet Mode (90-riddle random draw from 1,050 riddles with Pause, Save & Resume, and Discard)
         click(app, "gauntlet");
-        check(app.screen_ == GameApp::Screen::Gauntlet && app.gauntlet_.active && app.gauntlet_.lives == 3 && app.gauntlet_.deck.size() == 220,
-              "Riddle Gauntlet starts with 3 lives and all 220 riddles");
+        check(app.screen_ == GameApp::Screen::Gauntlet && app.gauntlet_.active && app.gauntlet_.lives == 3 && app.gauntlet_.deck.size() == 90,
+              "Riddle Gauntlet starts with 3 lives and a 90-riddle random draw (30 Easy, 30 Medium, 30 Hard)");
         capture(app, captures, "Riddle_Gauntlet");
         const auto correctIdx = app.gauntlet_.deck[app.gauntlet_.index].second.correct;
         click(app, "choice-" + std::to_string(correctIdx));
